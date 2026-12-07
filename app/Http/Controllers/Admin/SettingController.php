@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Setting;
+use App\Rules\IsraeliPhone;
+use App\Services\ActivityLogger;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class SettingController extends Controller
+{
+    public function index()
+    {
+        $schedule = working_schedule();
+        $dayNames = __('ui.days');
+        $contact = [
+            'phone' => format_phone(showroom_contact('phone')),
+            'city' => showroom_city_key(),
+            'address' => showroom_contact('address'),
+            'email' => showroom_contact('email'),
+        ];
+
+        $cities = config('showroom.cities', []);
+
+        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities'));
+    }
+
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'showroom' => ['required', 'array'],
+            'showroom.phone' => ['required', 'string', new IsraeliPhone],
+            'showroom.city' => ['required', Rule::in(array_keys(config('showroom.cities', [])))],
+            'showroom.address' => ['required', 'string', 'max:200'],
+            'showroom.email' => ['required', 'email', 'max:120'],
+            'working_hours' => ['required', 'array'],
+            'working_hours.*' => ['array'],
+            'working_hours.*.open' => ['nullable', 'date_format:H:i'],
+            'working_hours.*.close' => ['nullable', 'date_format:H:i'],
+        ]);
+
+        $contactBefore = [
+            'phone' => normalize_phone(showroom_contact('phone')),
+            'city' => showroom_city_key(),
+            'address' => showroom_contact('address'),
+            'email' => showroom_contact('email'),
+        ];
+
+        $validated['showroom']['phone'] = normalize_phone($validated['showroom']['phone']);
+
+        $schedule = [];
+        $errors = [];
+        $openDays = 0;
+
+        for ($day = 0; $day <= 6; $day++) {
+            $row = $request->input("working_hours.{$day}", []);
+            $closed = ! empty($row['closed']);
+            $open = $row['open'] ?? null;
+            $close = $row['close'] ?? null;
+
+            if ($closed) {
+                $schedule[$day] = null;
+
+                continue;
+            }
+
+            if (! $open || ! $close) {
+                $errors["working_hours.{$day}.open"] = __('ui.admin.settings.errors.time_required');
+
+                continue;
+            }
+
+            if ($close <= $open) {
+                $errors["working_hours.{$day}.close"] = __('ui.admin.settings.errors.close_after_open');
+
+                continue;
+            }
+
+            $schedule[$day] = ['open' => $open, 'close' => $close];
+            $openDays++;
+        }
+
+        if ($openDays === 0 && $errors === []) {
+            $errors['working_hours'] = __('ui.admin.settings.errors.at_least_one_day');
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        foreach ($schedule as $day => $hours) {
+            Setting::put("working_hours.{$day}", json_encode($hours));
+        }
+
+        foreach (['phone', 'city', 'address', 'email'] as $field) {
+            Setting::put("showroom.{$field}", trim((string) $validated['showroom'][$field]));
+        }
+
+        ActivityLogger::log(
+            'UPDATE',
+            'settings',
+            'showroom',
+            ['contact' => $contactBefore],
+            ['contact' => [
+                'phone' => $validated['showroom']['phone'],
+                'city' => $validated['showroom']['city'],
+                'address' => $validated['showroom']['address'],
+                'email' => $validated['showroom']['email'],
+            ]],
+            'ui.activity.descriptions.settings_updated',
+        );
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', __('ui.flash.settings_saved'));
+    }
+
+    public function updateLogos(Request $request)
+    {
+        $request->validate([
+            'brand' => ['nullable', 'array'],
+            'brand.logo_dark' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'brand.logo_light' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'brand.mark' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'brand.favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'brand.reset_logo_dark' => ['nullable', 'boolean'],
+            'brand.reset_logo_light' => ['nullable', 'boolean'],
+            'brand.reset_mark' => ['nullable', 'boolean'],
+            'brand.reset_favicon' => ['nullable', 'boolean'],
+        ]);
+
+        $variants = [
+            'logo_dark' => 'dark',
+            'logo_light' => 'light',
+            'mark' => 'mark',
+            'favicon' => 'favicon',
+        ];
+        $oldValues = [];
+        $newValues = [];
+        $disk = Storage::disk('public');
+
+        foreach ($variants as $variant => $asset) {
+            $key = "brand.{$asset}";
+            $current = Setting::get($key);
+            $file = $request->file("brand.{$variant}");
+            $reset = $request->boolean("brand.reset_{$variant}");
+
+            if ($file) {
+                $path = $file->store('brand', 'public');
+
+                if ($current && $disk->exists($current)) {
+                    $disk->delete($current);
+                }
+
+                Setting::put($key, $path);
+                $oldValues[$variant] = $current;
+                $newValues[$variant] = $path;
+
+                continue;
+            }
+
+            if ($reset && $current) {
+                if ($disk->exists($current)) {
+                    $disk->delete($current);
+                }
+
+                Setting::query()->whereKey($key)->delete();
+                $oldValues[$variant] = $current;
+                $newValues[$variant] = null;
+            }
+        }
+
+        if ($newValues !== []) {
+            ActivityLogger::log(
+                'UPDATE',
+                'settings',
+                'brand',
+                $oldValues,
+                $newValues,
+                'ui.activity.descriptions.logos_updated',
+            );
+        }
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', __('ui.flash.logos_saved'));
+    }
+}

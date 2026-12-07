@@ -1,0 +1,39 @@
+@startuml
+title Nahya Luxury Motors - Component Diagram
+
+package "Client" {
+  [Public Catalog UI\n(Blade + CSS)] as Web
+  [Admin Dashboard\n(Blade + CSS)] as Admin
+  [Postman / Swagger Client] as ApiClient
+}
+
+package "Laravel Application" {
+  [Routes\nweb.php / api.php] as Routes
+  [Middleware\nauth, admin, CSRF] as Middleware
+  [Controllers\nWeb + API] as Controllers
+  [Services\nSaleService] as Services
+  [Eloquent Models] as Models
+  [Validation &\nAPI Resources] as Validation
+}
+
+package "Database (MariaDB / MySQL)" {
+  database "Tables\n(12 relations)" as Tables
+  [Views\nv_available_cars, v_sales_summary, ...] as Views
+  [Stored Procedures\nsp_create_sale, sp_monthly_report, ...] as Procs
+  [Triggers\ntrg_sales_after_insert, ...] as Triggers
+}
+
+Web --> Routes
+Admin --> Routes
+ApiClient --> Routes
+Routes --> Middleware
+Middleware --> Controllers
+Controllers --> Validation
+Controllers --> Services
+Controllers --> Models
+Services --> Procs
+Models --> Tables
+Controllers --> Views
+Procs --> Tables
+Triggers --> Tables
+@enduml

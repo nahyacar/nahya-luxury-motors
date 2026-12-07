@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+title Nahya Luxury Motors - Use Case Diagram
+
+actor "Public Visitor" as Visitor
+actor "Administrator" as Admin
+
+rectangle "Nahya Luxury Motors System" {
+  usecase "Browse car catalog" as UC1
+  usecase "View car details" as UC2
+  usecase "Submit inquiry" as UC3
+  usecase "Book test drive" as UC4
+  usecase "Login to admin panel" as UC5
+  usecase "Manage cars" as UC6
+  usecase "Manage customers" as UC7
+  usecase "Record a sale" as UC8
+  usecase "Manage bookings and inquiries" as UC9
+  usecase "View reports and statistics" as UC10
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+
+UC8 .> UC6 : <<include>>
+UC8 .> UC7 : <<include>>
+UC10 .> UC8 : <<extend>>
+@enduml

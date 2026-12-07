@@ -1,0 +1,377 @@
+{
+  "info": {
+    "name": "Nahya Luxury Motors API",
+    "description": "End-to-end collection for the Nahya Luxury Motors showroom API.\n\n1. Run **Auth > Login** first — the token is stored automatically in the collection variable `token`.\n2. All protected requests use `Authorization: Bearer {{token}}`.\n3. Adjust `baseUrl` if the application runs on another port.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8100/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "carId", "value": "1" },
+    { "key": "brandId", "value": "1" },
+    { "key": "customerId", "value": "1" },
+    { "key": "saleId", "value": "1" },
+    { "key": "testDriveId", "value": "1" },
+    { "key": "inquiryId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "    console.log('Token saved');",
+                  "}",
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@nahya.com\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "List cars (public, filters, English)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/cars?per_page=12&sort=price_desc&locale=en",
+              "host": ["{{baseUrl}}"],
+              "path": ["cars"],
+              "query": [
+                { "key": "per_page", "value": "12" },
+                { "key": "sort", "value": "price_desc" },
+                { "key": "locale", "value": "en" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Car details (public, Hebrew)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/cars/{{carId}}?locale=he", "host": ["{{baseUrl}}"], "path": ["cars", "{{carId}}"], "query": [ { "key": "locale", "value": "he" } ] }
+          }
+        },
+        {
+          "name": "Create car",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand_id\": {{brandId}},\n  \"title\": \"Porsche Panamera Turbo S\",\n  \"year\": 2025,\n  \"price\": 980000,\n  \"cost_price\": 900000,\n  \"mileage\": 1500,\n  \"previous_owners\": 0,\n  \"transmission\": \"automatic\",\n  \"fuel_type\": \"petrol\",\n  \"body_type\": \"sedan\",\n  \"color\": \"Carrara White\",\n  \"engine\": \"4.0L V8 Twin-Turbo\",\n  \"horsepower\": 630,\n  \"seats\": 4,\n  \"condition\": \"new\",\n  \"status\": \"available\",\n  \"is_featured\": true,\n  \"description\": \"Created from Postman\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/cars", "host": ["{{baseUrl}}"], "path": ["cars"] }
+          }
+        },
+        {
+          "name": "Update car",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brand_id\": {{brandId}},\n  \"title\": \"Porsche Panamera Turbo S\",\n  \"year\": 2025,\n  \"price\": 960000,\n  \"mileage\": 1500,\n  \"previous_owners\": 0,\n  \"transmission\": \"automatic\",\n  \"fuel_type\": \"petrol\",\n  \"body_type\": \"sedan\",\n  \"color\": \"Carrara White\",\n  \"condition\": \"new\",\n  \"status\": \"available\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/cars/{{carId}}", "host": ["{{baseUrl}}"], "path": ["cars", "{{carId}}"] }
+          }
+        },
+        {
+          "name": "Delete car",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/cars/{{carId}}", "host": ["{{baseUrl}}"], "path": ["cars", "{{carId}}"] }
+          }
+        },
+        {
+          "name": "Upload car images",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "images[]", "type": "file", "src": [] }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/cars/{{carId}}/images", "host": ["{{baseUrl}}"], "path": ["cars", "{{carId}}", "images"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brands",
+      "item": [
+        {
+          "name": "List brands (public)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/brands", "host": ["{{baseUrl}}"], "path": ["brands"] }
+          }
+        },
+        {
+          "name": "Create brand",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maserati\",\n  \"country\": \"Italy\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/brands", "host": ["{{baseUrl}}"], "path": ["brands"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List customers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/customers", "host": ["{{baseUrl}}"], "path": ["customers"] }
+          }
+        },
+        {
+          "name": "Create customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Yossi Cohen\",\n  \"email\": \"yossi.cohen@example.com\",\n  \"phone\": \"+972521110011\",\n  \"city\": \"Tel Aviv\",\n  \"national_id\": \"034567891\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/customers", "host": ["{{baseUrl}}"], "path": ["customers"] }
+          }
+        },
+        {
+          "name": "Customer details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["customers", "{{customerId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "List sales",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/sales", "host": ["{{baseUrl}}"], "path": ["sales"] }
+          }
+        },
+        {
+          "name": "Record a sale (stored procedure)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) { pm.collectionVariables.set('saleId', body.data.id); }",
+                  "pm.test('sale created', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"car_id\": {{carId}},\n  \"customer_id\": {{customerId}},\n  \"sale_price\": 775000,\n  \"discount\": 15000,\n  \"payments\": [\n    { \"method\": \"bank_transfer\", \"amount\": 700000, \"reference\": \"TRX-88421\" },\n    { \"method\": \"check\", \"amount\": 60000, \"reference\": \"Cheque 1042\" }\n  ],\n  \"notes\": \"Created from Postman\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/sales", "host": ["{{baseUrl}}"], "path": ["sales"] }
+          }
+        },
+        {
+          "name": "Sale details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/sales/{{saleId}}", "host": ["{{baseUrl}}"], "path": ["sales", "{{saleId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inquiries",
+      "item": [
+        {
+          "name": "Submit inquiry (public)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"car_id\": {{carId}},\n  \"name\": \"Postman Buyer\",\n  \"email\": \"buyer@example.com\",\n  \"phone\": \"0544444444\",\n  \"message\": \"Is the price negotiable?\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/inquiries", "host": ["{{baseUrl}}"], "path": ["inquiries"] }
+          }
+        },
+        {
+          "name": "List inquiries",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/inquiries", "host": ["{{baseUrl}}"], "path": ["inquiries"] }
+          }
+        },
+        {
+          "name": "Update inquiry status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"replied\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/inquiries/{{inquiryId}}/status", "host": ["{{baseUrl}}"], "path": ["inquiries", "{{inquiryId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Dashboard KPIs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/dashboard", "host": ["{{baseUrl}}"], "path": ["reports", "dashboard"] }
+          }
+        },
+        {
+          "name": "Inventory view",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/inventory", "host": ["{{baseUrl}}"], "path": ["reports", "inventory"] }
+          }
+        },
+        {
+          "name": "Sales summary view",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/sales", "host": ["{{baseUrl}}"], "path": ["reports", "sales"] }
+          }
+        },
+        {
+          "name": "Monthly view",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/monthly", "host": ["{{baseUrl}}"], "path": ["reports", "monthly"] }
+          }
+        },
+        {
+          "name": "Monthly procedure",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/reports/monthly-procedure?year=2026&month=11",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "monthly-procedure"],
+              "query": [
+                { "key": "year", "value": "2026" },
+                { "key": "month", "value": "11" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Brand stock procedure",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/brand-stock/{{brandId}}", "host": ["{{baseUrl}}"], "path": ["reports", "brand-stock", "{{brandId}}"] }
+          }
+        },
+        {
+          "name": "Customer purchases view",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/reports/customer-purchases", "host": ["{{baseUrl}}"], "path": ["reports", "customer-purchases"] }
+          }
+        },
+        {
+          "name": "Audit logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/audit-logs", "host": ["{{baseUrl}}"], "path": ["audit-logs"] }
+          }
+        }
+      ]
+    }
+  ]
+}

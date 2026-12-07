@@ -1,0 +1,26 @@
+@startuml
+title Nahya Luxury Motors - Sequence Diagram: Admin Login
+
+actor "Administrator" as Admin
+participant "Web UI (Blade)" as UI
+participant "LoginController" as Ctrl
+participant "Auth (Session Guard)" as Auth
+database "MySQL: users" as DB
+
+Admin -> UI : enter email and password
+UI -> Ctrl : POST /login (email, password, CSRF)
+Ctrl -> Ctrl : validate request
+Ctrl -> Auth : Auth::attempt(credentials)
+Auth -> DB : SELECT * FROM users WHERE email = ?
+DB --> Auth : user record
+Auth -> Auth : Hash::check(password)
+Auth --> Ctrl : authenticated
+Ctrl -> Ctrl : verify role = admin and is_active
+Ctrl --> UI : regenerate session + redirect /admin
+UI --> Admin : dashboard rendered
+
+alt invalid credentials
+  Ctrl --> UI : 422 validation error
+  UI --> Admin : error message
+end
+@enduml

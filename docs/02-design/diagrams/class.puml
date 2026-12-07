@@ -1,0 +1,136 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+title Nahya Luxury Motors - Class Diagram
+
+class User {
+  - id : Long
+  - name : String
+  - email : String
+  - role : String
+  - isActive : boolean
+  + isAdmin() : boolean
+  + sales() : List<Sale>
+}
+
+class Car {
+  - id : Long
+  - stockNo : String
+  - title : String
+  - year : int
+  - price : BigDecimal
+  - mileage : int
+  - status : CarStatus
+  - transmission : String
+  - fuelType : String
+  - engine : String
+  - horsepower : int
+  - torque : int
+  - drivetrain : String
+  - seats : int
+  + brand() : Brand
+  + carModel() : CarModel
+  + images() : List<CarImage>
+  + primaryImage() : CarImage
+  + sales() : List<Sale>
+  + scopeAvailable()
+  + scopeSearch(term)
+  + scopeFilter(filters)
+}
+
+class Brand {
+  - id : Long
+  - name : String
+  - country : String
+  + cars() : List<Car>
+  + carModels() : List<CarModel>
+}
+
+class CarModel {
+  - id : Long
+  - name : String
+  - bodyType : String
+}
+
+class CarImage {
+  - id : Long
+  - path : String
+  - isPrimary : boolean
+  + url() : String
+}
+
+class Customer {
+  - id : Long
+  - fullName : String
+  - phone : String
+  - email : String
+  + sales() : List<Sale>
+}
+
+class Sale {
+  - id : Long
+  - invoiceNo : String
+  - salePrice : BigDecimal
+  - discount : BigDecimal
+  - totalAmount : BigDecimal
+  - paymentMethod : String
+  - paymentStatus : String
+  + car() : Car
+  + customer() : Customer
+  + payments() : List<Payment>
+}
+
+class Payment {
+  - id : Long
+  - amount : BigDecimal
+  - method : String
+  + sale() : Sale
+}
+
+class TestDrive {
+  - id : Long
+  - fullName : String
+  - preferredDate : Date
+  - preferredTime : Time
+  - status : String
+}
+
+class Inquiry {
+  - id : Long
+  - name : String
+  - message : String
+  - status : String
+}
+
+class AuditLog {
+  - id : Long
+  - action : String
+  - tableName : String
+  - oldValues : Json
+  - newValues : Json
+}
+
+class SaleService {
+  + createSale(data, userId) : Sale
+}
+
+class ReportController {
+  + dashboard()
+  + inventory()
+  + monthlyReport()
+}
+
+Brand "1" --> "0..*" Car
+Brand "1" --> "0..*" CarModel
+CarModel "1" --> "0..*" Car
+Car "1" --> "0..*" CarImage
+Car "1" --> "0..*" Sale
+Customer "1" --> "0..*" Sale
+Sale "1" --> "0..*" Payment
+User "1" --> "0..*" Sale
+Car "1" --> "0..*" TestDrive
+Car "1" --> "0..*" Inquiry
+
+SaleService ..> Sale : <<create>>
+SaleService ..> Sale
+@enduml

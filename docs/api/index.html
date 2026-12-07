@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nahya Luxury Motors — API Reference</title>
+    <link rel="stylesheet" href="vendor/swagger-ui.css">
+    <style>
+        body { margin: 0; background: #fafafa; }
+        .topbar { display: none; }
+        .header-bar {
+            background: #0b0f16;
+            color: #eef2f8;
+            padding: 18px 28px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-bar .mark {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: linear-gradient(135deg, #d4af37, #8a6d1f);
+            color: #0b0f16; font-weight: 800;
+            display: grid; place-items: center;
+        }
+        .header-bar strong { font-size: 17px; }
+        .header-bar span { color: #9aa8bb; font-size: 13px; }
+        .hint {
+            background: #fff8e1; border-bottom: 1px solid #f0e2b6;
+            color: #6b5a1e; padding: 10px 28px;
+            font-family: "Segoe UI", Arial, sans-serif; font-size: 13px;
+        }
+        #swagger-ui { max-width: 1280px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <div class="mark">N</div>
+        <div>
+            <strong>Nahya Luxury Motors API</strong><br>
+            <span>OpenAPI 3.0 · Laravel 12 · Sanctum</span>
+        </div>
+    </div>
+
+    <div class="hint">
+        To call protected endpoints: <code>POST /auth/login</code> with
+        <code>{"email":"admin@nahya.com","password":"Admin@12345"}</code>,
+        then click <b>Authorize</b> and paste the returned token.
+    </div>
+
+    <div id="swagger-ui"></div>
+
+    <script src="vendor/swagger-ui-bundle.js"></script>
+    <script>
+        window.ui = SwaggerUIBundle({
+            url: 'openapi.yaml',
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            presets: [SwaggerUIBundle.presets.apis],
+            layout: 'BaseLayout',
+            tryItOutEnabled: true
+        });
+    </script>
+</body>
+</html>

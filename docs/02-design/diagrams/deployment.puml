@@ -1,0 +1,30 @@
+@startuml
+title Nahya Luxury Motors - Deployment Diagram
+
+node "Client Device" {
+  node "Web Browser" as Browser {
+    artifact "Nahya Web UI"
+  }
+  node "Postman / Swagger UI" as ApiTool {
+    artifact "REST Client"
+  }
+}
+
+node "Application Server (Windows)" {
+  node "PHP 8.3 Runtime" as PHP {
+    artifact "Laravel 12 Application\n(php artisan serve :8100)"
+  }
+  database "MariaDB 11.4\nport 3307" as DB {
+    artifact "nahya_luxury_motors"
+  }
+}
+
+node "File Storage" {
+  folder "storage/app/public/cars" as Files
+}
+
+Browser --> PHP : HTTP (session + CSRF)
+ApiTool --> PHP : HTTPS/HTTP (Bearer token)
+PHP --> DB : PDO / MySQL protocol
+PHP --> Files : car images
+@enduml

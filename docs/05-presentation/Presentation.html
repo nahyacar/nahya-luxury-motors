@@ -1,0 +1,376 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nahya Luxury Motors — Project Presentation</title>
+    <style>
+        :root {
+            --bg: #080b11;
+            --panel: #131b26;
+            --gold: #d4af37;
+            --text: #eef2f8;
+            --muted: #9aa8bb;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+        .deck { width: 100vw; height: 100vh; position: relative; }
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: 70px 90px;
+            display: none;
+            flex-direction: column;
+            background:
+                radial-gradient(900px 420px at 85% -10%, rgba(212, 175, 55, 0.16), transparent 60%),
+                var(--bg);
+        }
+        .slide.active { display: flex; }
+        .slide h1 { font-size: 52px; line-height: 1.2; margin-bottom: 18px; }
+        .slide h1 span { color: var(--gold); }
+        .slide h2 { font-size: 34px; margin-bottom: 26px; }
+        .slide h2 span { color: var(--gold); }
+        .slide p.lead { font-size: 20px; color: var(--muted); max-width: 880px; line-height: 1.7; }
+        .kicker { color: var(--gold); letter-spacing: 4px; text-transform: uppercase; font-size: 13px; margin-bottom: 18px; }
+        ul.points { margin-top: 10px; }
+        ul.points li {
+            font-size: 20px;
+            color: #cbd5e1;
+            margin-bottom: 14px;
+            padding-right: 0;
+            list-style: none;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        ul.points li::before { content: "◆"; color: var(--gold); font-size: 13px; margin-top: 7px; }
+        .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex: 1; align-items: center; }
+        .cols.three { grid-template-columns: repeat(3, 1fr); }
+        .card {
+            background: var(--panel);
+            border: 1px solid rgba(212, 175, 55, 0.16);
+            border-radius: 16px;
+            padding: 26px;
+        }
+        .card h3 { color: var(--gold); font-size: 19px; margin-bottom: 10px; }
+        .card p { color: var(--muted); font-size: 16px; line-height: 1.6; }
+        .card .big { font-size: 40px; font-weight: 800; color: var(--gold); }
+        .diagram { background: #fff; border-radius: 14px; padding: 12px; display: grid; place-items: center; }
+        .diagram img { max-width: 100%; max-height: 62vh; object-fit: contain; }
+        table.small { width: 100%; border-collapse: collapse; font-size: 16px; }
+        table.small th, table.small td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        table.small th { color: var(--gold); font-weight: 600; }
+        table.small td { color: #cbd5e1; }
+        code { background: rgba(255,255,255,0.07); padding: 2px 7px; border-radius: 6px; font-size: 0.9em; color: var(--gold); }
+        .footer-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 90px;
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            background: rgba(8, 11, 17, 0.85);
+        }
+        .dots { display: flex; gap: 6px; }
+        .dots span { width: 7px; height: 7px; border-radius: 50%; background: #2b3646; }
+        .dots span.on { background: var(--gold); }
+        .title-slide { justify-content: center; align-items: flex-start; }
+        .title-slide .mark {
+            width: 64px; height: 64px; border-radius: 16px;
+            background: linear-gradient(135deg, var(--gold), #8a6d1f);
+            color: #0b0f16; font-weight: 800; font-size: 28px;
+            display: grid; place-items: center; margin-bottom: 28px;
+        }
+        .title-slide .meta { margin-top: 34px; color: var(--muted); font-size: 16px; line-height: 1.9; }
+        .title-slide .meta strong { color: var(--text); }
+        .arabic { direction: rtl; font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+        @media (max-width: 1100px) {
+            .slide { padding: 40px 36px; }
+            .slide h1 { font-size: 36px; }
+            .slide h2 { font-size: 28px; }
+            ul.points li { font-size: 17px; }
+            .cols { grid-template-columns: 1fr; }
+            .footer-bar { padding: 0 36px; }
+        }
+        @media print {
+            body { overflow: visible; background: #fff; }
+            .slide { display: block !important; position: relative; page-break-after: always; height: 100vh; background: #0b0f16; }
+            .footer-bar { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="deck">
+
+    <section class="slide title-slide active">
+        <div class="mark">N</div>
+        <div class="kicker">Software Engineering Project</div>
+        <h1>Nahya <span>Luxury Motors</span></h1>
+        <p class="lead">A car showroom management system built with a REST API, a relational database and advanced SQL objects.</p>
+        <div class="meta">
+            <strong>Laravel 12 · MariaDB 11.4 · OpenAPI 3.0</strong><br>
+            Presented on 30 November 2026<br>
+            <span class="arabic">معرض نحيا للسيارات الفاخرة — تل أبيب، إسرائيل</span>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">01 · Context</div>
+        <h2>Problem and <span>Objectives</span></h2>
+        <div class="cols">
+            <ul class="points">
+                <li>Showrooms track luxury inventory in spreadsheets — duplicated listings and lost leads.</li>
+                <li>No guarantee that a car is sold only once.</li>
+                <li>No instant view of revenue and stock value.</li>
+                <li>Customers cannot browse without calling the showroom.</li>
+            </ul>
+            <div class="card">
+                <h3>Project objectives</h3>
+                <p>
+                    A normalised database (3NF), advanced SQL objects, a documented REST API,
+                    a trilingual Arabic / English / Hebrew interface and a tested sales workflow.
+                </p>
+                <div style="display: flex; gap: 26px; margin-top: 18px;">
+                    <div><div class="big">12</div><p>Tables</p></div>
+                    <div><div class="big">5</div><p>Views</p></div>
+                    <div><div class="big">4</div><p>Triggers</p></div>
+                    <div><div class="big">3</div><p>Procedures</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">02 · Scope</div>
+        <h2>What the system <span>does</span></h2>
+        <div class="cols three">
+            <div class="card">
+                <h3>Public visitor</h3>
+                <p>Browse the catalogue, filter by brand, body type and price, open full details and send an inquiry.</p>
+            </div>
+            <div class="card">
+                <h3>Administrator</h3>
+                <p>Manage inventory and images, register customers, record sales, follow up bookings and inquiries, and read reports.</p>
+            </div>
+            <div class="card">
+                <h3>Out of scope</h3>
+                <p>Online payments, multi-branch operations, auctions and notifications — listed as future work.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">03 · Methodology</div>
+        <h2>Incremental <span>SDLC</span></h2>
+        <table class="small">
+            <tr><th>Phase</th><th>Artefact</th><th>Outcome</th></tr>
+            <tr><td>Requirements</td><td>IEEE 830 SRS</td><td>48 functional + 12 non-functional requirements</td></tr>
+            <tr><td>Analysis &amp; design</td><td>Use cases, class model, ERD, sequences</td><td>Design document with PlantUML models</td></tr>
+            <tr><td>Implementation</td><td>Laravel application</td><td>API + trilingual interface + database objects</td></tr>
+            <tr><td>Testing</td><td>PHPUnit + manual cases</td><td>37 automated tests, 40 manual cases</td></tr>
+            <tr><td>Delivery</td><td>Report, slides, SQL dump, Postman</td><td>Complete, reproducible package</td></tr>
+        </table>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">04 · Architecture</div>
+        <h2>Three-tier <span>architecture</span></h2>
+        <div class="diagram"><img src="../02-design/images/component.svg" alt="Component diagram"></div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">05 · Data</div>
+        <h2>Entity relationship <span>model</span></h2>
+        <div class="diagram"><img src="../02-design/images/erd.svg" alt="ERD"></div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">06 · SQL</div>
+        <h2>Advanced database <span>objects</span></h2>
+        <div class="cols">
+            <ul class="points">
+                <li><strong>Views</strong> — available cars, inventory value, sales summary, monthly sales, customer ranking.</li>
+                <li><strong>Procedures</strong> — <code>sp_create_sale</code>, <code>sp_monthly_report</code>, <code>sp_brand_stock</code>.</li>
+                <li><strong>Triggers</strong> — mark cars sold, audit price changes, block double bookings, audit inquiries.</li>
+                <li><strong>Functions</strong> — <code>fn_car_age</code>, <code>fn_profit_margin</code>.</li>
+            </ul>
+            <div class="card">
+                <h3>Why inside the database?</h3>
+                <p>
+                    Guarantees hold even if another application writes to the tables.
+                    The API, the seeders and manual SQL all obey the same rules.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">07 · Business rules</div>
+        <h2>One sale, one <span>owner</span></h2>
+        <div class="diagram"><img src="../02-design/images/sequence-sale.svg" alt="Sale sequence"></div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">08 · API</div>
+        <h2>Documented REST <span>API</span></h2>
+        <div class="cols">
+            <ul class="points">
+                <li>35 endpoints under <code>/api/v1</code>.</li>
+                <li>Sanctum bearer tokens; public catalogue and lead capture are open.</li>
+                <li>Consistent envelope: <code>success</code>, <code>message</code>, <code>data</code>.</li>
+                <li>OpenAPI 3.0 specification, Swagger UI and a Postman collection.</li>
+                <li>HTTP semantics: 201 created, 401 unauthenticated, 409 conflict, 422 validation.</li>
+            </ul>
+            <div class="card">
+                <h3>Example</h3>
+                <p style="font-family: Consolas, monospace; font-size: 14px; line-height: 1.8; direction: ltr; text-align: left;">
+                    POST /api/v1/sales<br>
+                    Authorization: Bearer 1|zCIw...<br><br>
+                    { "car_id": 2, "customer_id": 1,<br>
+                    &nbsp;&nbsp;"sale_price": 775000,<br>
+                    &nbsp;&nbsp;"discount": 15000 }
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">09 · Interface</div>
+        <h2>Trilingual <span>interface</span></h2>
+        <div class="cols">
+            <ul class="points">
+                <li>Arabic (default, RTL), English (LTR) and Hebrew (RTL) with a header switcher.</li>
+                <li>White showroom theme with gold accents, navy gradient hero, full brand lockup and a responsive card grid.</li>
+                <li>Light and dark themes with a persisted moon/sun switch in the header, sign-in card and admin sidebar.</li>
+                <li>Listing cards with an in-card photo gallery, year and mileage pills and a gold starting price.</li>
+                <li>Public catalogue with a five-field filter bar and pagination.</li>
+                <li>Detail page with a full multi-image gallery, specifications and two lead forms.</li>
+                <li>Searchable brand and model comboboxes backed by the complete Yad2 Israel catalogue — 127 brands, 1,118 unique models with Hebrew names.</li>
+                <li>Previous-owner count recorded on the car form and shown on the public specification grid.</li>
+                <li>Admin dashboard: KPIs, inventory, sales, customers, bookings, reports.</li>
+                <li>Showroom settings: phone, city selected from a fixed Israeli list, separate street address, email and weekly opening hours; the footer shows the combined address and the home page and car cards show the selected city.</li>
+                <li>Administrator and staff accounts: assign roles, add, edit, suspend and delete accounts, plus a personal profile and password page.</li>
+                <li>Staff role: full daily operations (cars, sales, customers, bookings, reports) with showroom settings and account management hidden and denied.</li>
+                <li>Prices in Israeli shekels (₪); no external CSS or JavaScript required.</li>
+            </ul>
+            <div class="card">
+                <h3>Live demonstration</h3>
+                <p>
+                    http://127.0.0.1:8100 — public showroom<br>
+                    http://127.0.0.1:8100/login — dashboard<br><br>
+                    <code>admin@nahya.com</code> / <code>Admin@12345</code>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">10 · Quality</div>
+        <h2>Testing and <span>evidence</span></h2>
+        <div class="cols three">
+            <div class="card">
+                <div class="big">31</div>
+                <p>Automated feature tests - 139 assertions, 0 failures.</p>
+            </div>
+            <div class="card">
+                <div class="big">37</div>
+                <p>Manual test cases covering every requirement.</p>
+            </div>
+            <div class="card">
+                <div class="big">9</div>
+                <p>SQL objects verified against the business rules.</p>
+            </div>
+        </div>
+        <p class="lead" style="margin-top: 28px;">
+            Every functional requirement is traceable to at least one automated or manual test case.
+        </p>
+    </section>
+
+    <section class="slide">
+        <div class="kicker">11 · Roadmap</div>
+        <h2>Future <span>work</span></h2>
+        <div class="cols">
+            <ul class="points">
+                <li>Multiple staff roles and granular permissions.</li>
+                <li>Online payments and a financing calculator.</li>
+                <li>E-mail and SMS notifications for bookings.</li>
+                <li>Object storage and CDN for car images.</li>
+                <li>Mobile application consuming the same API.</li>
+            </ul>
+            <div class="card">
+                <h3>Conclusion</h3>
+                <p>
+                    A complete, tested and documented showroom system. Business invariants live in the
+                    database, the API is the integration contract, and the interface serves both the
+                    customer and the owner.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide title-slide">
+        <div class="mark">N</div>
+        <h1>Thank <span>you</span></h1>
+        <p class="lead">Questions and live demonstration.</p>
+        <div class="meta">
+            <span class="arabic">شكراً لكم — Nahya Luxury Motors</span>
+        </div>
+    </section>
+
+</div>
+
+<div class="footer-bar">
+    <span>Nahya Luxury Motors · Software Engineering Project</span>
+    <div class="dots" id="dots"></div>
+    <span id="counter">1 / 13</span>
+</div>
+
+<script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dots = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    let index = 0;
+
+    slides.forEach((_, i) => {
+        const dot = document.createElement('span');
+        if (i === 0) dot.classList.add('on');
+        dots.appendChild(dot);
+    });
+
+    function show(next) {
+        index = Math.max(0, Math.min(slides.length - 1, next));
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+        Array.from(dots.children).forEach((dot, i) => dot.classList.toggle('on', i === index));
+        counter.textContent = (index + 1) + ' / ' + slides.length;
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+            event.preventDefault();
+            show(index + 1);
+        }
+        if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+            event.preventDefault();
+            show(index - 1);
+        }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+    });
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('a')) return;
+        show(index + (event.clientX > window.innerWidth / 2 ? 1 : -1));
+    });
+</script>
+</body>
+</html>
+

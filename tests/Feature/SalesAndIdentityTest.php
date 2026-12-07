@@ -1,0 +1,224 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditLog;
+use App\Models\Brand;
+use App\Models\Car;
+use App\Models\Customer;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SalesAndIdentityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(array $overrides = []): User
+    {
+        return User::factory()->create(array_merge([
+            'name' => 'Sales Admin',
+            'email' => 'sales@example.com',
+            'password' => 'password',
+            'role' => 'admin',
+            'is_active' => true,
+        ], $overrides));
+    }
+
+    private function car(array $overrides = []): Car
+    {
+        $brand = Brand::firstOrCreate(
+            ['name' => 'IdentityBrand'],
+            ['slug' => 'identity-brand', 'country' => 'Germany']
+        );
+
+        return Car::create(array_merge([
+            'brand_id' => $brand->id,
+            'stock_no' => 'NLM-ID-'.uniqid(),
+            'title' => 'Identity Test Car',
+            'year' => 2024,
+            'price' => 1000000,
+            'mileage' => 1000,
+            'transmission' => 'automatic',
+            'fuel_type' => 'petrol',
+            'body_type' => 'sedan',
+            'color' => 'Black',
+            'condition' => 'used',
+            'status' => 'available',
+        ], $overrides));
+    }
+
+    public function test_israeli_identity_helpers_validate_and_normalize(): void
+    {
+        $this->assertSame('034567891', normalize_national_id('٠٣٤٥٦٧٨٩١'));
+        $this->assertTrue(is_valid_israeli_id('034567891'));
+        $this->assertTrue(is_valid_israeli_id('034-567-891'));
+        $this->assertFalse(is_valid_israeli_id('034567892'));
+
+        $this->assertSame('0521234567', normalize_phone('+972 52 123 4567'));
+        $this->assertSame('052-123-4567', format_phone('+972521234567'));
+        $this->assertTrue(is_valid_israeli_phone('052-123-4567'));
+
+        $this->assertSame(1250000, parse_number('1,250,000'));
+        $this->assertSame(1250000, parse_number('١٢٥٠٠٠٠'));
+    }
+
+    public function test_customer_can_be_looked_up_and_quick_added_by_national_id(): void
+    {
+        $admin = $this->admin();
+        $customer = Customer::create([
+            'full_name' => 'Existing Buyer',
+            'phone' => '052-123-4567',
+            'national_id' => '034567891',
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson(route('admin.customers.lookup', ['national_id' => '034567891']))
+            ->assertOk()
+            ->assertJsonPath('found', true)
+            ->assertJsonPath('customer.id', $customer->id);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.customers.quick'), [
+                'full_name' => 'New Buyer',
+                'phone' => '٠٥٣-٢٢٢-٣٣٤٤',
+                'national_id' => '٠٣٤-٥٦٧-٩٠٩',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('customer.national_id', '034567909')
+            ->assertJsonPath('customer.phone', '053-222-3344');
+
+        $this->assertDatabaseHas('customers', [
+            'full_name' => 'New Buyer',
+            'phone' => '0532223344',
+            'national_id' => '034567909',
+        ]);
+    }
+
+    public function test_sale_can_be_paid_with_multiple_methods_and_partially(): void
+    {
+        $admin = $this->admin();
+        $car = $this->car();
+        $customer = Customer::create([
+            'full_name' => 'Split Payment Buyer',
+            'phone' => '052-123-4567',
+            'national_id' => '034567891',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.sales.store'), [
+                'car_id' => $car->id,
+                'national_id' => '034567891',
+                'sale_price' => '1,000,000',
+                'discount' => '0',
+                'payments' => [
+                    ['method' => 'cash', 'amount' => '300,000', 'reference' => 'CASH-1'],
+                    ['method' => 'check', 'amount' => '200,000', 'reference' => 'CHQ-77'],
+                ],
+            ])
+            ->assertRedirect(route('admin.sales.index'))
+            ->assertSessionHas('success')
+            ->assertSessionHas('sale_customer_id', $customer->id);
+
+        $this->assertDatabaseHas('sales', [
+            'car_id' => $car->id,
+            'customer_id' => $customer->id,
+            'payment_method' => 'mixed',
+            'payment_status' => 'partial',
+        ]);
+
+        $this->assertDatabaseCount('payments', 2);
+        $this->assertDatabaseHas('payments', ['method' => 'check', 'amount' => 200000, 'reference' => 'CHQ-77']);
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'status' => 'sold']);
+    }
+
+    public function test_payments_cannot_exceed_the_invoice_total(): void
+    {
+        $admin = $this->admin();
+        $car = $this->car();
+        Customer::create([
+            'full_name' => 'Overpay Buyer',
+            'phone' => '052-123-4567',
+            'national_id' => '034567891',
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.sales.create'))
+            ->post(route('admin.sales.store'), [
+                'car_id' => $car->id,
+                'national_id' => '034567891',
+                'sale_price' => '100,000',
+                'payments' => [
+                    ['method' => 'cash', 'amount' => '120,000'],
+                ],
+            ])
+            ->assertRedirect(route('admin.sales.create'))
+            ->assertSessionHasErrors('payments');
+
+        $this->assertDatabaseCount('sales', 0);
+    }
+
+    public function test_activity_page_shows_structured_sale_entries_for_admins_only(): void
+    {
+        $admin = $this->admin();
+        $car = $this->car();
+        $customer = Customer::create([
+            'full_name' => 'Activity Buyer',
+            'phone' => '052-123-4567',
+            'national_id' => '034567891',
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.sales.store'), [
+            'car_id' => $car->id,
+            'national_id' => '034567891',
+            'sale_price' => '1,000,000',
+            'payments' => [
+                ['method' => 'cash', 'amount' => '1,000,000'],
+            ],
+        ]);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'SALE',
+            'table_name' => 'sales',
+            'user_name' => $admin->name,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.activity.index'))
+            ->assertOk()
+            ->assertSee(__('ui.admin.activity.heading'))
+            ->assertSee($admin->name)
+            ->assertSee('Sale INV-');
+
+        $staff = User::factory()->create([
+            'role' => 'staff',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($staff)
+            ->get(route('admin.activity.index'))
+            ->assertForbidden();
+    }
+
+    public function test_successful_login_is_recorded_in_the_activity_log(): void
+    {
+        $admin = $this->admin(['email' => 'activity.login@example.com']);
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'action' => 'LOGIN',
+            'table_name' => 'users',
+        ]);
+
+        $log = AuditLog::where('action', 'LOGIN')->firstOrFail();
+
+        $this->assertSame($admin->email, $log->new_values['email']);
+        $this->assertSame($admin->name, $log->user_name);
+        $this->assertNotNull($log->ip_address);
+    }
+}

@@ -1,0 +1,191 @@
+@extends('layouts.admin')
+
+@section('title', __('ui.admin.settings.title'))
+
+@section('content')
+<div class="page-head">
+    <div>
+        <h1>{{ __('ui.admin.settings.heading') }}</h1>
+        <p>{{ __('ui.admin.settings.subtitle') }}</p>
+    </div>
+    <a href="{{ route('admin.dashboard') }}" class="btn btn-outline">{{ __('ui.common.back') }}</a>
+</div>
+
+<form method="POST" action="{{ route('admin.settings.update') }}" class="panel">
+    @csrf
+    @method('PUT')
+
+    <h2>{{ __('ui.admin.settings.contact_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.contact_desc') }}</p>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="showroom-phone">{{ __('ui.admin.settings.phone') }}</label>
+            <input type="text" id="showroom-phone" name="showroom[phone]" class="input"
+                   value="{{ old('showroom.phone', $contact['phone']) }}" dir="ltr" required>
+        </div>
+
+        <div class="field">
+            <label for="showroom-email">{{ __('ui.admin.settings.email') }}</label>
+            <input type="email" id="showroom-email" name="showroom[email]" class="input"
+                   value="{{ old('showroom.email', $contact['email']) }}" dir="ltr" required>
+        </div>
+
+        <div class="field">
+            <label for="showroom-city">{{ __('ui.admin.settings.city') }}</label>
+            <select id="showroom-city" name="showroom[city]" class="input" required>
+                @foreach ($cities as $key => $names)
+                    <option value="{{ $key }}" @selected(old('showroom.city', $contact['city']) === $key)>
+                        {{ $names[app()->getLocale()] ?? $names['en'] ?? $key }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="showroom-address">{{ __('ui.admin.settings.address') }}</label>
+            <input type="text" id="showroom-address" name="showroom[address]" class="input"
+                   value="{{ old('showroom.address', $contact['address']) }}" required>
+        </div>
+
+        <p class="muted text-sm" style="grid-column: 1 / -1; margin: 0;">
+            {{ __('ui.admin.settings.address_hint') }}
+        </p>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--line); margin: 26px 0;">
+
+    <h2>{{ __('ui.admin.settings.working_hours_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.working_hours_desc') }}</p>
+
+    <div class="days-grid">
+        @foreach ($dayNames as $index => $name)
+            @php
+                $hours = $schedule[$index] ?? null;
+                $isClosed = (bool) old("working_hours.{$index}.closed", $hours === null);
+                $openValue = old("working_hours.{$index}.open", $hours['open'] ?? '09:00');
+                $closeValue = old("working_hours.{$index}.close", $hours['close'] ?? '19:00');
+            @endphp
+            <div class="day-row">
+                <div class="day-label">
+                    <strong>{{ $name }}</strong>
+                </div>
+                <div class="day-times">
+                    <label class="checkbox-inline">
+                        <input type="checkbox" name="working_hours[{{ $index }}][closed]" value="1" @checked($isClosed)>
+                        {{ __('ui.admin.settings.closed') }}
+                    </label>
+                    <div class="time-inputs" @if ($isClosed) style="display: none;" @endif>
+                        <div class="time-pair">
+                            <label>{{ __('ui.admin.settings.open') }}</label>
+                            <input type="time" name="working_hours[{{ $index }}][open]" class="input input-sm" value="{{ $openValue }}">
+                        </div>
+                        <div class="time-pair">
+                            <label>{{ __('ui.admin.settings.close') }}</label>
+                            <input type="time" name="working_hours[{{ $index }}][close]" class="input input-sm" value="{{ $closeValue }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="flex-between" style="margin-top: 22px;">
+        <p class="muted text-sm" style="margin: 0;">{{ __('ui.admin.settings.hint') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.save') }}</button>
+    </div>
+</form>
+
+<form method="POST" action="{{ route('admin.settings.logos') }}" enctype="multipart/form-data" class="panel" style="margin-top: 20px;">
+    @csrf
+    @method('PUT')
+
+    <h2>{{ __('ui.admin.settings.logos_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.logos_desc') }}</p>
+
+    @php
+        $logoFields = [
+            'logo_dark' => [
+                'variant' => 'dark',
+                'label' => __('ui.admin.settings.logo_dark'),
+                'hint' => __('ui.admin.settings.logo_dark_hint'),
+                'preview' => 'light',
+            ],
+            'logo_light' => [
+                'variant' => 'light',
+                'label' => __('ui.admin.settings.logo_light'),
+                'hint' => __('ui.admin.settings.logo_light_hint'),
+                'preview' => 'dark',
+            ],
+            'mark' => [
+                'variant' => 'mark',
+                'label' => __('ui.admin.settings.logo_mark'),
+                'hint' => __('ui.admin.settings.logo_mark_hint'),
+                'preview' => 'light',
+            ],
+            'favicon' => [
+                'variant' => 'favicon',
+                'label' => __('ui.admin.settings.logo_favicon'),
+                'hint' => __('ui.admin.settings.logo_favicon_hint'),
+                'preview' => 'light',
+            ],
+        ];
+    @endphp
+
+    <div class="logo-grid">
+        @foreach ($logoFields as $field => $logo)
+            <div class="logo-card">
+                <div>
+                    <strong>{{ $logo['label'] }}</strong>
+                    <p class="muted text-sm" style="margin-top: 4px;">{{ $logo['hint'] }}</p>
+                </div>
+
+                <div class="logo-preview logo-preview--{{ $logo['preview'] }}">
+                    <img src="{{ brand_asset_url($logo['variant']) }}" alt="{{ $logo['label'] }}">
+                </div>
+
+                <div class="field" style="margin: 0;">
+                    <label for="brand-{{ $field }}">{{ __('ui.admin.settings.logo_choose') }}</label>
+                    <input type="file" id="brand-{{ $field }}" name="brand[{{ $field }}]" class="input"
+                           accept="image/png,image/jpeg,image/webp">
+                </div>
+
+                <label class="checkbox-inline">
+                    <input type="checkbox" name="brand[reset_{{ $field }}]" value="1" @checked(old('brand.reset_'.$field))>
+                    {{ __('ui.admin.settings.logo_reset') }}
+                </label>
+            </div>
+        @endforeach
+    </div>
+
+    <p class="muted text-sm" style="margin-top: 14px;">{{ __('ui.admin.settings.logo_formats') }}</p>
+
+    <div class="flex-between" style="margin-top: 18px;">
+        <p class="muted text-sm" style="margin: 0;">{{ __('ui.admin.settings.logo_hint') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.logos_save') }}</button>
+    </div>
+</form>
+
+@push('scripts')
+<script>
+document.querySelectorAll('.day-row').forEach(function (row) {
+    var checkbox = row.querySelector('input[type="checkbox"]');
+    var times = row.querySelector('.time-inputs');
+
+    if (! checkbox || ! times) {
+        return;
+    }
+
+    function sync() {
+        times.style.display = checkbox.checked ? 'none' : 'flex';
+        times.querySelectorAll('input').forEach(function (input) {
+            input.disabled = checkbox.checked;
+        });
+    }
+
+    checkbox.addEventListener('change', sync);
+    sync();
+});
+</script>
+@endpush
+@endsection

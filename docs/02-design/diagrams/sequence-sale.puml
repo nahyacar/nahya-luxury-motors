@@ -1,0 +1,29 @@
+@startuml
+title Nahya Luxury Motors - Sequence Diagram: Record a Sale
+
+actor "Administrator" as Admin
+participant "SaleController" as Ctrl
+participant "SaleService" as Service
+participant "sp_create_sale\n(Stored Procedure)" as Proc
+database "MySQL\n(cars, sales, payments)" as DB
+
+Admin -> Ctrl : POST /admin/sales (car, customer, price, method)
+Ctrl -> Ctrl : validate input
+Ctrl -> Service : createSale(data, userId)
+Service -> Proc : CALL sp_create_sale(...)
+Proc -> DB : SELECT status FROM cars FOR UPDATE
+alt car not available
+  Proc --> Service : SIGNAL SQLSTATE '45000'
+  Service --> Ctrl : QueryException
+  Ctrl --> Admin : error message
+else car available
+  Proc -> DB : INSERT INTO sales
+  DB -> DB : trigger trg_sales_after_insert\nUPDATE cars SET status = 'sold'
+  Proc -> DB : INSERT INTO payments
+  Proc -> DB : UPDATE cars SET status = 'sold'
+  Proc --> Service : OUT new_sale_id
+  Service -> DB : SELECT sale with relations
+  Service --> Ctrl : Sale model
+  Ctrl --> Admin : redirect with success + invoice number
+end
+@enduml

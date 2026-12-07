@@ -1,0 +1,43 @@
+@startuml
+title Nahya Luxury Motors - Activity Diagram: Car Listing Lifecycle
+
+start
+:Administrator logs in;
+:Open "Manage Cars";
+if (New car?) then (yes)
+  :Enter car details and upload images;
+  :System generates stock number;
+  :Car saved with status = AVAILABLE;
+else (no)
+  :Select existing car;
+  :Update price or details;
+  note right
+    trg_cars_price_audit writes the
+    old and new values to audit_logs
+  end note
+endif
+
+:Car visible in public catalog;
+
+fork
+  :Visitor views car details;
+  :Visitor submits inquiry;
+  :Inquiry stored (status = NEW);
+fork again
+  :Visitor books a test drive;
+  if (slot already booked?) then (yes)
+    :Trigger rejects the booking;
+    :Visitor sees an error message;
+    stop
+  else (no)
+    :Booking stored (status = PENDING);
+    :Admin approves the booking;
+  endif
+end fork
+
+:Administrator records the sale;
+:sp_create_sale creates invoice and payment;
+:Trigger marks car as SOLD;
+:Car removed from public catalog;
+stop
+@enduml

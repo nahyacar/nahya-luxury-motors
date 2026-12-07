@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Plan and Test Cases — Nahya Luxury Motors</title>
+<style>
+    :root { --gold: #cfa717; --ink: #1a2230; --muted: #5d6b7d; --line: #d9dee6; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: #eef1f5;
+        color: var(--ink);
+        font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .sheet {
+        max-width: 900px;
+        margin: 30px auto;
+        background: #fff;
+        padding: 60px 70px;
+        box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
+    }
+    h1 { font-size: 30px; line-height: 1.3; border-bottom: 4px solid var(--gold); padding-bottom: 14px; margin: 0 0 26px; }
+    h2 { font-size: 22px; margin: 40px 0 14px; color: #14213a; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    h3 { font-size: 17px; margin: 26px 0 10px; color: #1f2f4a; }
+    p { margin: 0 0 12px; }
+    a { color: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: 13.5px; }
+    th { background: #14213a; color: #fff; text-align: left; padding: 9px 11px; font-weight: 600; }
+    td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; }
+    tr:nth-child(even) td { background: #f6f8fb; }
+    code { background: #f1f4f9; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #14213a; color: #dbe4f3; padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+    pre code { background: none; color: inherit; padding: 0; }
+    img { max-width: 100%; height: auto; display: block; margin: 18px auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; }
+    blockquote { border-left: 4px solid var(--gold); background: #fbf7ea; margin: 18px 0; padding: 10px 18px; color: #4b5563; }
+    ul, ol { padding-left: 24px; margin: 0 0 14px; }
+    hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
+    .print-hint {
+        max-width: 900px; margin: 18px auto -10px; font-size: 12px; color: var(--muted);
+        text-align: right;
+    }
+    @page { size: A4; margin: 16mm; }
+    @media print {
+        body { background: #fff; }
+        .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+        .print-hint { display: none; }
+        h2 { page-break-after: avoid; }
+        table, pre, img { page-break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<div class="print-hint">Printed 07 December 2026 — use your browser's Print dialog to export this document as PDF.</div>
+<div class="sheet">
+<h1>Test Plan and Test Cases</h1>
+<h2>Nahya Luxury Motors — Car Showroom Management System</h2>
+<p><strong>Version 1.3 — 5 December 2026</strong></p>
+<hr />
+<h2>1. Objectives</h2>
+<ol>
+<li>Verify that every functional requirement in the SRS is implemented and behaves as specified.</li>
+<li>Verify the integrity rules enforced by the database (foreign keys, procedures, triggers).</li>
+<li>Verify authentication and authorisation boundaries.</li>
+<li>Provide evidence of testing for acceptance.</li>
+</ol>
+<h2>2. Scope</h2>
+<p><strong>In scope:</strong> public catalogue, car details, inquiries, administrator login, inventory CRUD, image upload, customers, customer profiles with deal and payment history, national-ID lookup, sales with split payments, activity log, reports, REST API, SQL objects.</p>
+<p><strong>Out of scope:</strong> payment gateways, email delivery, load testing beyond a local machine, cross-browser pixel-perfect comparison.</p>
+<h2>3. Test Strategy</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Technique</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit / feature</td>
+<td>Automated API tests with database refresh</td>
+<td>PHPUnit 11 + Laravel TestCase</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Stored procedures, views and triggers executed against MariaDB</td>
+<td>Artisan / phpMyAdmin</td>
+</tr>
+<tr>
+<td>System</td>
+<td>Manual end-to-end scenarios through the web UI</td>
+<td>Browser</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Manual request collection</td>
+<td>Postman / Swagger UI</td>
+</tr>
+<tr>
+<td>Acceptance</td>
+<td>Scenario walkthrough with the product owner (instructor)</td>
+<td>Browser</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Test Environment</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>Windows 11</td>
+</tr>
+<tr>
+<td>PHP</td>
+<td>8.3.37</td>
+</tr>
+<tr>
+<td>Laravel</td>
+<td>12.74</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>MariaDB 11.4.8 (port 3307)</td>
+</tr>
+<tr>
+<td>Test database</td>
+<td><code>nahya_luxury_motors_test</code></td>
+</tr>
+<tr>
+<td>Application URL</td>
+<td><a href="http://127.0.0.1:8100">http://127.0.0.1:8100</a></td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>Microsoft Edge / Google Chrome</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Automated Test Results</h2>
+<p>Command: <code>php artisan test</code></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Test</th>
+<th>Requirement</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AT-01</td>
+<td>Public can browse available cars</td>
+<td>FR-01, FR-07</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-02</td>
+<td>Public can view car details</td>
+<td>FR-05</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-03</td>
+<td>Login returns a token</td>
+<td>FR-13, FR-16</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-04</td>
+<td>Guests cannot manage cars</td>
+<td>FR-17</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-05</td>
+<td>Admin can create a car</td>
+<td>FR-19, FR-20</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-06</td>
+<td>Recording a sale marks the car as sold</td>
+<td>FR-26, FR-29, FR-30, FR-32</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-07</td>
+<td>Car cannot be sold twice</td>
+<td>FR-31</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-08</td>
+<td>Customer can be looked up and quick-added by national ID</td>
+<td>FR-10, FR-11</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-09</td>
+<td>Inventory report is served from a view</td>
+<td>FR-37</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-10</td>
+<td>Monthly report uses a stored procedure</td>
+<td>FR-39</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-11</td>
+<td>Cars can be filtered by brand</td>
+<td>FR-02</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-12</td>
+<td>Application home responds successfully</td>
+<td>—</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-13</td>
+<td>API returns shekels and formatted numbers</td>
+<td>FR-44</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-14</td>
+<td><code>?locale=</code> overrides <code>Accept-Language</code></td>
+<td>FR-46</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-15</td>
+<td>Default locale is Arabic and right-to-left</td>
+<td>FR-42, FR-43</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-16</td>
+<td>English page is left-to-right</td>
+<td>FR-42, FR-43</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-17</td>
+<td>Hebrew page is right-to-left</td>
+<td>FR-42, FR-43</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-18</td>
+<td>Language switch stores the locale in the session</td>
+<td>FR-42</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-19</td>
+<td>Unknown locale is rejected</td>
+<td>FR-42</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-20</td>
+<td>Prices are formatted in shekels</td>
+<td>FR-44</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-21</td>
+<td>Car detail page renders the full image gallery</td>
+<td>FR-05, FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-22</td>
+<td>Gallery exposes thumbnails, counter and previous/next controls</td>
+<td>FR-05, FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-23</td>
+<td>Admin can delete a single image</td>
+<td>FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-24</td>
+<td>Admin can promote an image to primary</td>
+<td>FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-25</td>
+<td>Admin can reorder images</td>
+<td>FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-26</td>
+<td>Image actions are scoped to the owning car</td>
+<td>FR-21, FR-17</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-27</td>
+<td>A car may not exceed ten images</td>
+<td>FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-28</td>
+<td>API returns every image with its display order</td>
+<td>FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-29</td>
+<td>Yad2 catalogue import is idempotent</td>
+<td>FR-19, FR-47</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-30</td>
+<td>Import keeps Hebrew names and collapses duplicate spellings</td>
+<td>FR-47</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-31</td>
+<td>Hebrew interface displays the Hebrew brand name</td>
+<td>FR-42, FR-47</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-32</td>
+<td>Admin can save opening hours and the public footer reflects them</td>
+<td>FR-48</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-33</td>
+<td>Invalid or all-closed opening hours are rejected</td>
+<td>FR-48</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-34</td>
+<td>Admin can save the phone, city, street address and email; the footer combines street and city, and the home page shows the selected city</td>
+<td>FR-49</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-35</td>
+<td>Admin can create, edit, suspend and delete accounts with Administrator or Staff roles, while self and last-admin guards hold</td>
+<td>FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-36</td>
+<td>Admin can update their own profile and change their password</td>
+<td>FR-51</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-37</td>
+<td>Admin can create a Staff account, and a Staff account can use the operational sections</td>
+<td>FR-50, FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-38</td>
+<td>A Staff account is denied showroom settings, the activity log and account management, and their navigation links are hidden</td>
+<td>FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-39</td>
+<td>A sale supports split payment methods and partial payment</td>
+<td>FR-26–FR-32</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-40</td>
+<td>The activity page shows structured entries with user and IP and is admin-only</td>
+<td>FR-41, FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-41</td>
+<td>A customer profile lists every deal with its payment methods, amounts, references and dates</td>
+<td>FR-33, FR-35</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-42</td>
+<td>Staff can open a customer profile but only an administrator can edit it</td>
+<td>FR-33, FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-43</td>
+<td>Admin can upload and reset each site logo, and the public site and panel use it immediately</td>
+<td>FR-53</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-44</td>
+<td>Web and API login accept a username as well as an email address, case-insensitively</td>
+<td>FR-13, FR-16</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>AT-45</td>
+<td>Gallery, activity-log and login-back arrows point in the reading direction in Arabic, Hebrew and English</td>
+<td>FR-43</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Summary: 93 tests passed, 415 assertions, 0 failures.</strong></p>
+<h2>6. Manual Test Cases</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Steps</th>
+<th>Expected result</th>
+<th>Req.</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-01</td>
+<td>Home page loads</td>
+<td>Open <code>/</code></td>
+<td>Hero, stats panel, brand wall and 9 available car cards are displayed</td>
+<td>FR-01, FR-04</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-02</td>
+<td>Filter by brand</td>
+<td>Select a brand, apply</td>
+<td>Only that brand's cars appear</td>
+<td>FR-02</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-03</td>
+<td>Filter by maximum price</td>
+<td>Enter <code>1000000</code>, apply</td>
+<td>All results ≤ ₪1,000,000</td>
+<td>FR-02</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-04</td>
+<td>Sort by price ascending</td>
+<td>Choose the option</td>
+<td>Cheapest car first</td>
+<td>FR-02</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-05</td>
+<td>Free-text search</td>
+<td>Type <code>Porsche</code></td>
+<td>Matching car(s) only</td>
+<td>FR-03</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-06</td>
+<td>Pagination</td>
+<td>Open page 2</td>
+<td>Next set of cars, filters preserved</td>
+<td>FR-04</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-07</td>
+<td>Sold cars hidden</td>
+<td>Sell a car, reopen the catalogue</td>
+<td>Car no longer visible</td>
+<td>FR-07</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-08</td>
+<td>Car details</td>
+<td>Open a car</td>
+<td>Specifications, price, status, images</td>
+<td>FR-05</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-09</td>
+<td>Similar cars</td>
+<td>Open a Mercedes</td>
+<td>Up to 3 Mercedes cars shown</td>
+<td>FR-06</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-10</td>
+<td>Submit inquiry</td>
+<td>Fill the inquiry form</td>
+<td>Success message; row in <code>inquiries</code></td>
+<td>FR-08, FR-12</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-11</td>
+<td>Look up a customer by national ID</td>
+<td>On the sale page, enter an existing 9-digit ID and click <strong>Lookup</strong></td>
+<td>The customer card is loaded with name and phone</td>
+<td>FR-10</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-12</td>
+<td>Quick-add a missing customer</td>
+<td>Enter an unused valid national ID, then name and phone</td>
+<td>The customer is saved and selected for the sale</td>
+<td>FR-10, FR-11</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-13</td>
+<td>Reject an invalid national ID</td>
+<td>Enter a 9-digit ID with a wrong check digit</td>
+<td>Validation error; no customer is created</td>
+<td>FR-11</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-14</td>
+<td>Login success</td>
+<td>Valid email or username with the correct password</td>
+<td>Redirect to <code>/admin</code>, dashboard visible</td>
+<td>FR-13, FR-15</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-15</td>
+<td>Login failure</td>
+<td>Wrong password</td>
+<td>Error message, no session</td>
+<td>FR-13</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-16</td>
+<td>Protected page</td>
+<td>Open <code>/admin</code> while logged out</td>
+<td>Redirect to <code>/login</code></td>
+<td>FR-15</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-17</td>
+<td>API without token</td>
+<td><code>POST /api/v1/cars</code></td>
+<td>HTTP 401</td>
+<td>FR-17</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-18</td>
+<td>Create car</td>
+<td>Search and choose a brand and model, enter the previous-owner count, submit with an image</td>
+<td>Car listed with its image and previous-owner count; pickers filtered the catalogue</td>
+<td>FR-19, FR-19a, FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-19</td>
+<td>Auto stock number</td>
+<td>Leave the field empty</td>
+<td><code>NLM-00xx</code> generated</td>
+<td>FR-20</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-20</td>
+<td>Edit price</td>
+<td>Change the price</td>
+<td><code>audit_logs</code> entry with old/new price</td>
+<td>FR-22, FR-32</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-21</td>
+<td>Delete car with sale</td>
+<td>Attempt deletion</td>
+<td>HTTP 409 / error message</td>
+<td>FR-23</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-22</td>
+<td>Record sale</td>
+<td>Select car, customer, price</td>
+<td>Invoice created, car becomes sold</td>
+<td>FR-26–FR-30</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-23</td>
+<td>Sell same car twice</td>
+<td>Repeat TC-22</td>
+<td>Refused with an error</td>
+<td>FR-31</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-24</td>
+<td>Add customer</td>
+<td>Submit the customer form</td>
+<td>Customer listed with 0 purchases</td>
+<td>FR-33</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-25</td>
+<td>Dashboard KPIs</td>
+<td>Open <code>/admin</code></td>
+<td>Revenue, inventory and counts match the database</td>
+<td>FR-36</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-26</td>
+<td>Inventory view</td>
+<td>Open <code>/admin/reports</code></td>
+<td>Table grouped by brand</td>
+<td>FR-37</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-27</td>
+<td>Monthly procedure</td>
+<td>Select year and month</td>
+<td><code>sp_monthly_report</code> values displayed</td>
+<td>FR-39</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-28</td>
+<td>Audit log</td>
+<td>Open <code>/admin/activity</code></td>
+<td>Latest entries listed, each showing the acting user's name</td>
+<td>FR-41</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-29</td>
+<td>Split payment</td>
+<td>Record a sale with cash and cheque rows below the invoice total</td>
+<td>Both payment rows are stored; the sale is <code>mixed</code> and <code>partial</code></td>
+<td>FR-26–FR-32</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-30</td>
+<td>Inquiry status</td>
+<td>Change to <code>replied</code></td>
+<td>Status badge updated</td>
+<td>FR-08</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-31</td>
+<td>Switch to English</td>
+<td>Click <code>English</code> in the header</td>
+<td>Page reloads in English with <code>dir=&quot;ltr&quot;</code> and the choice persists</td>
+<td>FR-42, FR-43</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-32</td>
+<td>Switch to Hebrew</td>
+<td>Click <code>עברית</code> in the header</td>
+<td>Page reloads in Hebrew with <code>dir=&quot;rtl&quot;</code></td>
+<td>FR-42, FR-43</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-33</td>
+<td>Shekel formatting</td>
+<td>Open any car</td>
+<td>Price shown as <code>₪950,000</code> in ILS</td>
+<td>FR-44</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-34</td>
+<td>Local phone format</td>
+<td>Save a customer with <code>+972 52 123 4567</code></td>
+<td>Stored as <code>0521234567</code> and displayed as <code>052-123-4567</code></td>
+<td>FR-46</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-35</td>
+<td>Photo gallery navigation</td>
+<td>Open a car and click a thumbnail, then the arrows</td>
+<td>Main photo changes; counter shows the current position</td>
+<td>FR-05, FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-36</td>
+<td>Manage a car gallery</td>
+<td>As admin, delete a photo, set another as primary and move one left</td>
+<td>Gallery updates immediately and the public page reflects the change</td>
+<td>FR-21</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-37</td>
+<td>Yad2 catalogue</td>
+<td>Run <code>php artisan catalog:import-yad2</code>, then pick a brand in the admin form</td>
+<td>127 brands and 1,118 unique models available; Hebrew UI shows Hebrew names</td>
+<td>FR-47</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-38</td>
+<td>Edit opening hours</td>
+<td>As admin, open <strong>Settings</strong>, set Sunday to <code>08:30–20:00</code> and mark Friday and Saturday closed, then save</td>
+<td>Success message; the public footer shows the new hours and &quot;Closed&quot; for the weekend</td>
+<td>FR-48</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-39</td>
+<td>Reject invalid hours</td>
+<td>Enter a closing time earlier than the opening time and save</td>
+<td>Validation error is shown and the previous hours remain unchanged</td>
+<td>FR-48</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-40</td>
+<td>Keep at least one open day</td>
+<td>Mark all seven days as closed and save</td>
+<td>Validation error asks for at least one working day</td>
+<td>FR-48</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-41</td>
+<td>Edit showroom contact details</td>
+<td>As admin, open <strong>Settings</strong>, change the phone, email, choose a city from the list and enter the street address separately, then save</td>
+<td>Success message; the footer shows the street and city combined, while the home page and car cards show the selected city only</td>
+<td>FR-49</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-42</td>
+<td>Create an administrator account</td>
+<td>Open <strong>Users</strong>, click <strong>Add user</strong>, choose <strong>Administrator</strong>, fill the name, unique email, phone and matching password, then save</td>
+<td>The new account appears in the table and can sign in with full access</td>
+<td>FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-43</td>
+<td>Reject invalid account data</td>
+<td>Reuse an existing email and use a password shorter than eight characters</td>
+<td>Validation errors are shown and no account is created</td>
+<td>FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-44</td>
+<td>Suspend, reactivate and delete an account</td>
+<td>Use the action buttons on another account</td>
+<td>The status badge changes and the deleted account disappears from the list</td>
+<td>FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-45</td>
+<td>Protect your own account</td>
+<td>Open your own row and try to suspend, delete or change your role</td>
+<td>No suspend/delete buttons are shown for your row, and direct requests are rejected</td>
+<td>FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-46</td>
+<td>Block a suspended account</td>
+<td>Suspend a second account, then try to sign in with it</td>
+<td>Login is refused with a clear message</td>
+<td>FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-47</td>
+<td>Edit your own profile</td>
+<td>Open <strong>My account</strong>, change the name, email and phone, then save</td>
+<td>Success message; the sidebar and profile show the new values</td>
+<td>FR-51</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-48</td>
+<td>Change your password</td>
+<td>Open <strong>My account</strong>, enter the current password and a confirmed new password, then save</td>
+<td>Success message; the new password works and the old one is rejected</td>
+<td>FR-51</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-49</td>
+<td>Create a staff account</td>
+<td>Open <strong>Users</strong>, click <strong>Add user</strong>, choose <strong>Staff</strong>, fill the details and save, then sign in with the new account</td>
+<td>The dashboard opens with cars, sales, customers, inquiries and reports only</td>
+<td>FR-50, FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-50</td>
+<td>Deny staff restricted sections</td>
+<td>While signed in as staff, open <code>/admin/settings</code>, <code>/admin/activity</code> and <code>/admin/users</code> directly</td>
+<td>All return <strong>403</strong>, and none of the links appears in the sidebar</td>
+<td>FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-51</td>
+<td>Staff performs daily operations</td>
+<td>As staff, publish a car, update an inquiry status and open the reports</td>
+<td>Every operation succeeds</td>
+<td>FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-52</td>
+<td>Manage site logos</td>
+<td>As admin, open <strong>Settings</strong>, upload a new logo for each variant, save, then reload the public site and panel; afterwards tick <strong>Restore the default logo</strong> and save</td>
+<td>The new logos appear in the header, footer, login page, sidebar and browser tab; resetting restores the bundled artwork and deletes the uploaded files</td>
+<td>FR-53</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-53</td>
+<td>Sign in with a username</td>
+<td>On <code>/login</code>, enter <code>admin</code> (or <code>ADMIN</code>) instead of the email and the correct password</td>
+<td>The dashboard opens for the administrator account</td>
+<td>FR-13</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-54</td>
+<td>Manage usernames</td>
+<td>As admin, create a user with the username <code>frontdesk</code>, then edit another user and leave the username empty</td>
+<td>The first user can sign in with <code>frontdesk</code>; the second username is generated from the email and displayed in the users table</td>
+<td>FR-13, FR-50</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-55</td>
+<td>Change an account role</td>
+<td>As an administrator, promote a staff account to administrator, then demote another administrator; try to demote the last active administrator</td>
+<td>Roles change when another active administrator remains; the last administrator is protected</td>
+<td>FR-50, FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-56</td>
+<td>Select the city separately</td>
+<td>Open <strong>Settings</strong>, choose Herzliya and enter <code>Hamenofim St. 15</code> as the rest of the address, then save and open the home page in Arabic, English and Hebrew</td>
+<td>The footer shows <code>Hamenofim St. 15, Herzliya</code> (localized city), and the hero, page title and car cards show Herzliya instead of Tel Aviv</td>
+<td>FR-49</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-57</td>
+<td>Open a customer profile</td>
+<td>As staff, open <strong>Customers</strong> and click <strong>View profile</strong> on a customer with sales</td>
+<td>Contact details, the deal summary and every invoice with its payment methods, amounts, references and dates are displayed</td>
+<td>FR-33, FR-35</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-58</td>
+<td>Edit a customer from the profile</td>
+<td>As administrator, open the profile, expand <strong>Edit details</strong>, change the phone and save; repeat as staff</td>
+<td>The administrator sees the update and a success message; staff sees no edit controls and a direct request returns 403</td>
+<td>FR-33, FR-52</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>TC-59</td>
+<td>Mirror the carousel arrows</td>
+<td>Switch to Arabic or Hebrew, open the home page and a car detail page, and compare the gallery and login-back arrows with English</td>
+<td>The previous arrow sits on the right and points right, the next arrow sits on the left and points left, and the login back arrow points right; English keeps the opposite orientation</td>
+<td>FR-43</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Traceability Matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Test cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01, FR-04, FR-07</td>
+<td>AT-01, TC-01, TC-06, TC-07</td>
+</tr>
+<tr>
+<td>FR-02, FR-03</td>
+<td>AT-11, TC-02–TC-05</td>
+</tr>
+<tr>
+<td>FR-05, FR-06</td>
+<td>AT-02, TC-08, TC-09</td>
+</tr>
+<tr>
+<td>FR-08, FR-12</td>
+<td>TC-10, TC-30</td>
+</tr>
+<tr>
+<td>FR-09, FR-10, FR-11</td>
+<td>AT-08, TC-11–TC-13</td>
+</tr>
+<tr>
+<td>FR-13–FR-18</td>
+<td>AT-03, AT-04, AT-44, TC-14–TC-17, TC-53</td>
+</tr>
+<tr>
+<td>FR-19–FR-25</td>
+<td>AT-05, TC-18–TC-21</td>
+</tr>
+<tr>
+<td>FR-19a (searchable pickers)</td>
+<td>TC-18</td>
+</tr>
+<tr>
+<td>FR-26–FR-32</td>
+<td>AT-06, AT-07, AT-39, TC-22, TC-23, TC-29</td>
+</tr>
+<tr>
+<td>FR-33–FR-35</td>
+<td>AT-41, AT-42, TC-24, TC-57, TC-58</td>
+</tr>
+<tr>
+<td>FR-36–FR-41</td>
+<td>AT-09, AT-10, AT-40, TC-25–TC-28</td>
+</tr>
+<tr>
+<td>FR-42–FR-46</td>
+<td>AT-13–AT-20, AT-45, TC-31–TC-34, TC-59</td>
+</tr>
+<tr>
+<td>FR-05, FR-21 (gallery)</td>
+<td>AT-21–AT-28, TC-35, TC-36</td>
+</tr>
+<tr>
+<td>FR-19, FR-47 (Yad2 catalogue)</td>
+<td>AT-29-AT-31, TC-37</td>
+</tr>
+<tr>
+<td>FR-48 (opening hours)</td>
+<td>AT-32, AT-33, TC-38-TC-40</td>
+</tr>
+<tr>
+<td>FR-49 (contact details and city)</td>
+<td>AT-34, TC-41, TC-56</td>
+</tr>
+<tr>
+<td>FR-50 (accounts and roles)</td>
+<td>AT-35, AT-37, TC-42-TC-46, TC-49, TC-54, TC-55</td>
+</tr>
+<tr>
+<td>FR-51 (my account)</td>
+<td>AT-36, TC-47, TC-48</td>
+</tr>
+<tr>
+<td>FR-52 (staff restrictions)</td>
+<td>AT-37, AT-38, AT-40, TC-49-TC-51, TC-55</td>
+</tr>
+<tr>
+<td>FR-53 (site logos)</td>
+<td>AT-43, TC-52</td>
+</tr>
+</tbody>
+</table>
+<h2>8. SQL Object Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Verification</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v_available_cars</code></td>
+<td>Catalogue count equals the <code>available</code> cars count</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>v_inventory_value</code></td>
+<td>Sum of <code>stock_value</code> equals the sum of unsold prices</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>v_monthly_sales</code></td>
+<td>Monthly totals equal <code>SUM(total_amount)</code> per month</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>sp_create_sale</code></td>
+<td>Sale + one or more payment rows + partial/paid status change in one call</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>sp_monthly_report</code></td>
+<td>Returns one row with the correct totals</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>trg_sales_after_insert</code></td>
+<td>Car becomes <code>sold</code>, audit row created with the acting user</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>trg_cars_price_audit</code></td>
+<td>Price update writes old/new JSON with the acting user</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td><code>trg_inquiries_after_insert</code></td>
+<td>Inquiry audit row created as a visitor entry</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<h2>9. Known Limitations</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Limitation</th>
+<th>Impact</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Two shared roles (Administrator and Staff)</td>
+<td>Staff share the same operational access</td>
+<td>Granular per-module permissions documented as future work</td>
+</tr>
+<tr>
+<td>2</td>
+<td>No online payment gateway</td>
+<td>Payment is recorded, not processed</td>
+<td>Manual payment at the showroom</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Images stored locally</td>
+<td>Not suitable for multi-server deployment</td>
+<td>Object storage in future work</td>
+</tr>
+<tr>
+<td>4</td>
+<td>No e-mail notifications</td>
+<td>Customers are contacted manually</td>
+<td>Notifications in future work</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</body>
+</html>

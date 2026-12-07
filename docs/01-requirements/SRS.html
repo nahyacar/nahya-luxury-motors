@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Requirements Specification — Nahya Luxury Motors</title>
+<style>
+    :root { --gold: #cfa717; --ink: #1a2230; --muted: #5d6b7d; --line: #d9dee6; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: #eef1f5;
+        color: var(--ink);
+        font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .sheet {
+        max-width: 900px;
+        margin: 30px auto;
+        background: #fff;
+        padding: 60px 70px;
+        box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
+    }
+    h1 { font-size: 30px; line-height: 1.3; border-bottom: 4px solid var(--gold); padding-bottom: 14px; margin: 0 0 26px; }
+    h2 { font-size: 22px; margin: 40px 0 14px; color: #14213a; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    h3 { font-size: 17px; margin: 26px 0 10px; color: #1f2f4a; }
+    p { margin: 0 0 12px; }
+    a { color: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: 13.5px; }
+    th { background: #14213a; color: #fff; text-align: left; padding: 9px 11px; font-weight: 600; }
+    td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; }
+    tr:nth-child(even) td { background: #f6f8fb; }
+    code { background: #f1f4f9; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #14213a; color: #dbe4f3; padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+    pre code { background: none; color: inherit; padding: 0; }
+    img { max-width: 100%; height: auto; display: block; margin: 18px auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; }
+    blockquote { border-left: 4px solid var(--gold); background: #fbf7ea; margin: 18px 0; padding: 10px 18px; color: #4b5563; }
+    ul, ol { padding-left: 24px; margin: 0 0 14px; }
+    hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
+    .print-hint {
+        max-width: 900px; margin: 18px auto -10px; font-size: 12px; color: var(--muted);
+        text-align: right;
+    }
+    @page { size: A4; margin: 16mm; }
+    @media print {
+        body { background: #fff; }
+        .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+        .print-hint { display: none; }
+        h2 { page-break-after: avoid; }
+        table, pre, img { page-break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<div class="print-hint">Printed 07 December 2026 — use your browser's Print dialog to export this document as PDF.</div>
+<div class="sheet">
+<h1>Software Requirements Specification (SRS)</h1>
+<h2>Nahya Luxury Motors — Car Showroom Management System</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Project</strong></td>
+<td>Nahya Luxury Motors</td>
+</tr>
+<tr>
+<td><strong>Document</strong></td>
+<td>Software Requirements Specification</td>
+</tr>
+<tr>
+<td><strong>Version</strong></td>
+<td>1.2</td>
+</tr>
+<tr>
+<td><strong>Prepared by</strong></td>
+<td>Software Engineering Project Team</td>
+</tr>
+<tr>
+<td><strong>Date</strong></td>
+<td>1 December 2026</td>
+</tr>
+<tr>
+<td><strong>Standard</strong></td>
+<td>IEEE 830 (adapted)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. Introduction</h2>
+<h3>1.1 Purpose</h3>
+<p>This document specifies the functional and non-functional requirements of <strong>Nahya Luxury Motors</strong>, a web-based car showroom management system with a REST API and a MySQL relational database. It is the reference for design, implementation, testing and acceptance of the system.</p>
+<h3>1.2 Scope</h3>
+<p>The system supports the daily operations of a luxury car showroom:</p>
+<ul>
+<li>Publishing cars for sale in a public catalogue.</li>
+<li>Letting visitors browse, filter and inspect car details.</li>
+<li>Receiving customer inquiries.</li>
+<li>Allowing administrators and staff to manage the inventory, customers and sales; users are created from the admin panel with an Administrator or Staff role.</li>
+<li>Producing sales and inventory reports.</li>
+<li>Exposing all data operations through a documented REST API.</li>
+</ul>
+<p>The system <strong>does not</strong> process online payments, manage auctions, or support multiple showroom branches. These are recorded in the &quot;Future Work&quot; section of the final report.</p>
+<h3>1.3 Definitions</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Showroom</strong></td>
+<td>The car dealership that owns the inventory (Nahya Luxury Motors).</td>
+</tr>
+<tr>
+<td><strong>Administrator</strong></td>
+<td>The highest authenticated role; one or more administrator accounts manage every business operation, showroom settings and other accounts.</td>
+</tr>
+<tr>
+<td><strong>Staff</strong></td>
+<td>An authenticated role limited to daily operations: inventory, sales, customers, inquiries and reports. Staff cannot open showroom settings, the activity log or manage accounts.</td>
+</tr>
+<tr>
+<td><strong>Public Visitor</strong></td>
+<td>An unauthenticated user who browses the catalogue.</td>
+</tr>
+<tr>
+<td><strong>Car listing</strong></td>
+<td>A vehicle offered for sale, identified by a unique stock number.</td>
+</tr>
+<tr>
+<td><strong>Stock number</strong></td>
+<td>Human-readable identifier of a car, e.g. <code>NLM-0001</code>.</td>
+</tr>
+<tr>
+<td><strong>Sale</strong></td>
+<td>A completed transaction linking one car, one customer and one invoice.</td>
+</tr>
+<tr>
+<td><strong>View / Procedure / Trigger</strong></td>
+<td>Advanced database objects implemented in MySQL.</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 References</h3>
+<ul>
+<li>IEEE Std 830-1998, <em>Recommended Practice for Software Requirements Specifications</em>.</li>
+<li>Laravel 12 documentation — <a href="https://laravel.com/docs">https://laravel.com/docs</a>.</li>
+<li>MySQL 8 / MariaDB 11 reference manual — <a href="https://mariadb.com/kb/en/documentation/">https://mariadb.com/kb/en/documentation/</a>.</li>
+<li>OpenAPI Specification 3.0.3 — <a href="https://spec.openapis.org/oas/v3.0.3">https://spec.openapis.org/oas/v3.0.3</a>.</li>
+</ul>
+<hr />
+<h2>2. Overall Description</h2>
+<h3>2.1 Product Perspective</h3>
+<p>Nahya Luxury Motors is a boutique luxury-car showroom based in Tel Aviv, Israel. The system replaces spreadsheet-based inventory tracking and supports the showroom in three languages: Arabic, English and Hebrew. It is a three-tier application:</p>
+<ol>
+<li><strong>Presentation tier</strong> — a responsive trilingual Blade interface (Arabic, English and Hebrew) plus a documented REST API consumed by tools such as Postman or Swagger UI.</li>
+<li><strong>Application tier</strong> — Laravel 12 controllers, services, validation and Eloquent models.</li>
+<li><strong>Data tier</strong> — a MySQL/MariaDB database containing 11 tables, 5 views, 3 stored procedures, 3 triggers and 2 functions.</li>
+</ol>
+<h3>2.2 Product Functions</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Function</th>
+<th>Actor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Browse and search the public car catalogue</td>
+<td>Public Visitor</td>
+</tr>
+<tr>
+<td>2</td>
+<td>View full car details</td>
+<td>Public Visitor</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Submit an inquiry about a car</td>
+<td>Public Visitor</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Authenticate as administrator or staff</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Create, update, delete and feature cars</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Upload car images</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Register customers</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Record a sale (invoice + payment)</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Follow up on inquiries</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>11</td>
+<td>View inventory, sales and customer reports</td>
+<td>Administrator, Staff</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Edit showroom settings and manage accounts</td>
+<td>Administrator</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 User Classes and Characteristics</h3>
+<table>
+<thead>
+<tr>
+<th>User class</th>
+<th>Technical skill</th>
+<th>Frequency</th>
+<th>Privileges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public Visitor</td>
+<td>Low</td>
+<td>Occasional</td>
+<td>Read-only access to available cars and submit inquiries</td>
+</tr>
+<tr>
+<td>Staff</td>
+<td>Medium</td>
+<td>Daily</td>
+<td>Full operational access to inventory, sales, customers, inquiries and reports; no showroom settings, activity log or account management</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>Medium</td>
+<td>Daily</td>
+<td>Full access to the admin dashboard, showroom settings, account management and the protected API endpoints</td>
+</tr>
+</tbody>
+</table>
+<h3>2.4 Operating Environment</h3>
+<ul>
+<li><strong>Server:</strong> Windows 10/11, PHP ≥ 8.2, MariaDB 11.4 / MySQL 8, Laravel 12.</li>
+<li><strong>Client:</strong> Any modern browser (Chrome, Edge, Firefox, Safari); Postman or Swagger UI for the API.</li>
+<li><strong>Network:</strong> HTTP on port <code>8100</code> for development; the API is stateless and token-based.</li>
+</ul>
+<h3>2.5 Design and Implementation Constraints</h3>
+<ul>
+<li>The database must be relational and normalised to the third normal form (3NF).</li>
+<li>Advanced SQL objects (views, stored procedures, triggers) are mandatory for the course.</li>
+<li>Two authenticated roles are required: Administrator (all operations) and Staff (daily operations without showroom settings or account management); public users must not authenticate.</li>
+<li>All monetary values are stored as <code>DECIMAL(12,2)</code> and presented in Israeli new shekels (ILS), formatted as <code>₪950,000</code>.</li>
+<li>The interface shall be available in Arabic (default), English and Hebrew. Arabic and Hebrew are right-to-left; English is left-to-right.</li>
+<li>Customer national IDs shall be validated with the Israeli check-digit algorithm and stored uniquely.</li>
+</ul>
+<h3>2.6 Assumptions and Dependencies</h3>
+<ul>
+<li>The showroom owns a single branch in Tel Aviv and one or more administrator and staff accounts.</li>
+<li>Car images are supplied by the administrator; seeded data uses freely licensed photographs from Wikimedia Commons (see <code>docs/05-credits/IMAGE_CREDITS.md</code>).</li>
+<li>The server has write access to <code>storage/app/public</code>.</li>
+<li>Prices are quoted in Israeli new shekels and include tax.</li>
+</ul>
+<h3>2.7 Localisation</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Country</td>
+<td>Israel</td>
+</tr>
+<tr>
+<td>Default language</td>
+<td>Arabic (<code>ar</code>), right-to-left</td>
+</tr>
+<tr>
+<td>Additional languages</td>
+<td>English (<code>en</code>, LTR), Hebrew (<code>he</code>, RTL)</td>
+</tr>
+<tr>
+<td>Currency</td>
+<td>Israeli new shekel (ILS), symbol <code>₪</code></td>
+</tr>
+<tr>
+<td>Showroom address</td>
+<td>42 Rothschild Blvd, Tel Aviv-Yafo</td>
+</tr>
+<tr>
+<td>Telephone</td>
+<td>03-555-0180</td>
+</tr>
+<tr>
+<td>Time zone</td>
+<td>Asia/Jerusalem</td>
+</tr>
+</tbody>
+</table>
+<p>The active language is selected with the header switcher, stored in the session, and can also be forced per request with <code>?locale=ar|en|he</code>. API clients may send <code>Accept-Language</code>. Phone numbers are stored and displayed locally with dashes (for example <code>052-123-4567</code>).</p>
+<hr />
+<h2>3. Functional Requirements</h2>
+<p>Priority: <strong>M</strong> = mandatory, <strong>S</strong> = should have, <strong>C</strong> = could have.</p>
+<h3>3.1 Public Catalogue</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>The system shall display all cars whose status is <code>available</code> on the home page.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>The system shall allow filtering by brand, body type, maximum price and sorting by price, year or mileage.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>The system shall allow free-text search by title, stock number or brand.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>The system shall paginate results with 9 cars per page in the UI and 12 in the API.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>The system shall display a detail page containing specifications, images, price and status.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-06</td>
+<td>The system shall show up to three similar cars from the same brand.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>Sold and reserved cars shall not appear in the public catalogue.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Customer Interaction</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-08</td>
+<td>A visitor shall submit an inquiry (name, phone, email, message, optional car).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>A visitor inquiry shall capture name, phone, email and message; phone numbers shall be validated as Israeli numbers.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-10</td>
+<td>Customer records shall be searchable by Israeli national ID.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-11</td>
+<td>The system shall validate national IDs with the Israeli check-digit algorithm and enforce uniqueness.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-12</td>
+<td>The system shall confirm submissions with a success message.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 Authentication and Authorisation</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-13</td>
+<td>The administrator shall log in with an email address or a username and a password.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-14</td>
+<td>The system shall hash passwords with bcrypt and never store plain text.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-15</td>
+<td>The system shall protect admin pages with a session guard and CSRF tokens.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-16</td>
+<td>The system shall issue a Sanctum bearer token for API clients.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-17</td>
+<td>The system shall reject API requests without a valid token with HTTP 401.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-18</td>
+<td>The system shall reject users whose <code>is_active</code> flag is false with HTTP 403.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 Inventory Management</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-19</td>
+<td>The administrator shall create a car with brand, model, year, price, mileage, previous owners, transmission, fuel, body type, colour, engine, horsepower, torque, drivetrain (4x4 or 4x2), seats, condition and status.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-20</td>
+<td>The system shall generate a unique stock number when none is provided.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-21</td>
+<td>The administrator shall upload up to ten images per car (JPEG/PNG/WebP, max 5 MB each), choose the primary image, reorder the gallery and delete individual images.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-22</td>
+<td>The administrator shall edit and soft-delete cars.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-23</td>
+<td>The system shall prevent deleting a car that has sales records (HTTP 409).</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-24</td>
+<td>The administrator shall mark a car as <code>available</code>, <code>reserved</code> or <code>sold</code>.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-25</td>
+<td>The administrator shall mark a car as featured so it is ordered first.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>FR-19a</td>
+<td>The car form shall offer searchable brand and model pickers that filter the catalogue by English or Hebrew name and reload the model list for the chosen brand.</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h3>3.5 Sales Management</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-26</td>
+<td>The administrator shall register a sale by selecting an available car, a customer, price, discount and payment method.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-27</td>
+<td>The system shall generate a unique invoice number of the form <code>INV-YYYYMMDD-#####</code>.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-28</td>
+<td>The system shall compute the total amount as <code>sale_price − discount</code> and reject negative totals.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-29</td>
+<td>The system shall mark the car as <code>sold</code> automatically after the sale.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-30</td>
+<td>The system shall create a payment record for every sale.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-31</td>
+<td>The system shall refuse to sell a car that is not <code>available</code>.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-32</td>
+<td>The system shall record an audit entry for every sale.</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h3>3.6 Customers</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-33</td>
+<td>The administrator shall register and search customers.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-34</td>
+<td>The system shall show the number and total value of purchases per customer.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>FR-35</td>
+<td>The system shall prevent deleting a customer with sales records.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<h3>3.7 Reporting</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-36</td>
+<td>The system shall provide dashboard KPIs: inventory, revenue, customers and new inquiries.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-37</td>
+<td>The system shall provide inventory value grouped by brand.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-38</td>
+<td>The system shall provide monthly sales totals and averages.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-39</td>
+<td>The system shall provide a monthly report for a selected year and month.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-40</td>
+<td>The system shall rank customers by total spending.</td>
+<td>S</td>
+</tr>
+<tr>
+<td>FR-41</td>
+<td>The system shall expose the latest audit-log entries together with the name of the user who performed each operation.</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h3>3.8 Localisation</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-42</td>
+<td>The system shall display the interface in Arabic, English or Hebrew, selected from a language switcher and remembered in the session.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-43</td>
+<td>The system shall set <code>dir=&quot;rtl&quot;</code> for Arabic and Hebrew and <code>dir=&quot;ltr&quot;</code> for English.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-44</td>
+<td>The system shall present all prices in Israeli new shekels with the <code>₪</code> symbol.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-45</td>
+<td>The system shall validate customer national IDs with the Israeli check-digit algorithm and enforce uniqueness.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-46</td>
+<td>The system shall store phone numbers in local Israeli format starting with <code>0</code> and display them with dashes.</td>
+<td>S</td>
+</tr>
+</tbody>
+</table>
+<h3>3.9 Catalogue Data</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-47</td>
+<td>The system shall provide the complete Yad2 Israel brand and model catalogue (127 brands, 1,118 unique models), storing English names in <code>name</code> and Hebrew names in <code>name_he</code>, and display the Hebrew names automatically in the Hebrew interface.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<h3>3.10 Showroom Settings and Accounts</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-48</td>
+<td>The administrator shall edit the showroom's weekly opening hours (opening and closing time per day, or closed) from the admin panel, and the public footer shall display the saved hours in the active language.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-49</td>
+<td>The administrator shall edit the showroom phone number, city (chosen from a fixed list of Israeli cities) and the rest of the address separately, plus the email; the public footer shall show the street address and city combined, while the home page and car cards shall show only the selected city.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-50</td>
+<td>The administrator shall create, edit, suspend, reactivate and delete additional accounts from the admin panel, choosing the Administrator or Staff role, with a unique email, an optional unique username (generated from the email when left empty) and a password of at least eight characters. The system shall prevent an administrator from suspending, deleting or changing the role of their own account and shall keep at least one active administrator.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-51</td>
+<td>The authenticated user shall update their own name, email and phone number and change their password from a personal account page by supplying the current password.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-52</td>
+<td>A Staff account shall access inventory, images, sales, customers, inquiries and reports, but shall be denied the showroom settings, activity log and account-management pages and their navigation links.</td>
+<td>M</td>
+</tr>
+<tr>
+<td>FR-53</td>
+<td>The administrator shall replace the site's four logos (dark-background lockup, light-background lockup, square mark and browser favicon) from the showroom settings page, preview the current asset, upload a PNG, JPG or WebP file, or restore the bundled default; the public site, login page and admin panel shall use the selected logos immediately.</td>
+<td>M</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Non-Functional Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFR-01</td>
+<td>Performance</td>
+<td>Any catalogue page shall respond in under 1 second for 1,000 cars on a local machine.</td>
+</tr>
+<tr>
+<td>NFR-02</td>
+<td>Performance</td>
+<td>Indexes shall exist on <code>cars(status, price)</code>, <code>cars(brand_id, status)</code>, <code>cars(year)</code>, <code>sales(sale_date)</code> and <code>customers(phone)</code>.</td>
+</tr>
+<tr>
+<td>NFR-03</td>
+<td>Security</td>
+<td>Passwords hashed with bcrypt; CSRF protection on all web forms; Sanctum tokens for API.</td>
+</tr>
+<tr>
+<td>NFR-04</td>
+<td>Security</td>
+<td>All inputs validated server-side; mass-assignment restricted through <code>$fillable</code>.</td>
+</tr>
+<tr>
+<td>NFR-05</td>
+<td>Security</td>
+<td>SQL injection prevented by PDO prepared statements and parameter binding.</td>
+</tr>
+<tr>
+<td>NFR-06</td>
+<td>Usability</td>
+<td>Trilingual interface (Arabic, English, Hebrew) with automatic RTL/LTR direction, responsive from 360 px to 1920 px.</td>
+</tr>
+<tr>
+<td>NFR-07</td>
+<td>Reliability</td>
+<td>Database integrity enforced by foreign keys, enums and triggers.</td>
+</tr>
+<tr>
+<td>NFR-08</td>
+<td>Maintainability</td>
+<td>MVC + service layer, PSR-12 formatting, typed models and resource classes.</td>
+</tr>
+<tr>
+<td>NFR-09</td>
+<td>Portability</td>
+<td>Runs on MariaDB 11.4 or MySQL 8 without code changes.</td>
+</tr>
+<tr>
+<td>NFR-10</td>
+<td>Testability</td>
+<td>Automated feature tests cover the critical API flows.</td>
+</tr>
+<tr>
+<td>NFR-11</td>
+<td>Documentation</td>
+<td>The API is described with OpenAPI 3.0 and a Postman collection.</td>
+</tr>
+<tr>
+<td>NFR-12</td>
+<td>Localisation</td>
+<td>Every user-facing string is translatable through <code>lang/{ar,en,he}/ui.php</code>; prices use the ILS symbol and Israeli formatting.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. Use Cases</h2>
+<h3>UC-01 — Browse Catalogue</h3>
+<p><strong>Actor:</strong> Public Visitor
+<strong>Precondition:</strong> None.
+<strong>Main flow:</strong></p>
+<ol>
+<li>The visitor opens the home page.</li>
+<li>The system retrieves all cars with status <code>available</code>.</li>
+<li>The system displays the first page of results with image, title, year, mileage and price.</li>
+<li>The visitor optionally applies filters or sorting.</li>
+<li>The system refreshes the result set.
+<strong>Alternate flow:</strong> No results → the system displays an empty-state message.</li>
+</ol>
+<h3>UC-02 — View Car Details</h3>
+<p><strong>Actor:</strong> Public Visitor
+<strong>Main flow:</strong></p>
+<ol>
+<li>The visitor selects a car.</li>
+<li>The system loads brand, model, images and specifications.</li>
+<li>The system displays price, status and similar cars.</li>
+<li>If the car is available, the inquiry form is shown.</li>
+</ol>
+<h3>UC-03 — Look Up a Customer by National ID</h3>
+<p><strong>Actor:</strong> Administrator, Staff
+<strong>Main flow:</strong></p>
+<ol>
+<li>The operator enters the customer's 9-digit Israeli national ID on the sale page.</li>
+<li>The system validates the check digit and looks up the customer.</li>
+<li>If found, the customer's name and phone are loaded into the sale.</li>
+<li>If not found, the operator can quick-add a customer with name and phone.
+<strong>Alternate flow:</strong> The national ID fails validation → an inline error is shown and the form is not submitted.</li>
+</ol>
+<h3>UC-04 — Submit an Inquiry</h3>
+<p><strong>Actor:</strong> Public Visitor
+<strong>Main flow:</strong></p>
+<ol>
+<li>The visitor writes a message.</li>
+<li>The system stores the inquiry with status <code>new</code>.</li>
+<li>An <code>AFTER INSERT</code> trigger writes an audit entry.</li>
+<li>The system confirms submission.</li>
+</ol>
+<h3>UC-05 — Administrator Login</h3>
+<p><strong>Actor:</strong> Administrator
+<strong>Main flow:</strong></p>
+<ol>
+<li>The administrator submits email and password.</li>
+<li>The system verifies the credentials with <code>Hash::check</code>.</li>
+<li>The system verifies <code>role = admin</code> and <code>is_active = true</code>.</li>
+<li>The session is regenerated and the dashboard is displayed.
+<strong>Alternate flow:</strong> Invalid credentials → HTTP 422 with a validation message.</li>
+</ol>
+<h3>UC-06 — Manage Cars</h3>
+<p><strong>Actor:</strong> Administrator
+<strong>Main flow:</strong></p>
+<ol>
+<li>The administrator opens <em>Manage Cars</em>.</li>
+<li>The system lists cars with filters and pagination.</li>
+<li>The administrator creates or edits a car and uploads images.</li>
+<li>The system validates, stores and redirects with a success message.</li>
+<li>When the price changes, a trigger records old and new values in <code>audit_logs</code>.</li>
+</ol>
+<h3>UC-07 — Record a Sale</h3>
+<p><strong>Actor:</strong> Administrator
+<strong>Precondition:</strong> The car is <code>available</code> and a customer exists.
+<strong>Main flow:</strong></p>
+<ol>
+<li>The administrator selects car, customer, price, discount and payment method.</li>
+<li>The system calls <code>sp_create_sale</code>.</li>
+<li>The procedure verifies availability, creates the invoice, creates the payment and marks the car sold.</li>
+<li>The trigger <code>trg_sales_after_insert</code> writes an audit entry.</li>
+<li>The system redirects to the sales list with the invoice number.
+<strong>Alternate flow:</strong> The car is not available → the procedure raises an error; the system shows a message.</li>
+</ol>
+<h3>UC-08 — View Reports</h3>
+<p><strong>Actor:</strong> Administrator
+<strong>Main flow:</strong></p>
+<ol>
+<li>The administrator opens <em>Reports</em>.</li>
+<li>The system queries the views <code>v_inventory_value</code>, <code>v_monthly_sales</code> and <code>v_customer_purchases</code>.</li>
+<li>The administrator selects a year and month; the system executes <code>sp_monthly_report</code>.</li>
+<li>The system displays the results and the latest audit entries.</li>
+</ol>
+<hr />
+<h2>6. External Interface Requirements</h2>
+<h3>6.1 User Interfaces</h3>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Route</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home / catalogue</td>
+<td><code>/</code></td>
+<td>Hero, filters, car grid, pagination</td>
+</tr>
+<tr>
+<td>Car details</td>
+<td><code>/cars/{id}</code></td>
+<td>Gallery, specifications and inquiry form</td>
+</tr>
+<tr>
+<td>Login</td>
+<td><code>/login</code></td>
+<td>Administrator or staff authentication</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td><code>/admin</code></td>
+<td>KPIs, recent sales, monthly sales, inventory by brand</td>
+</tr>
+<tr>
+<td>Cars</td>
+<td><code>/admin/cars</code></td>
+<td>List, filters, create, edit, delete</td>
+</tr>
+<tr>
+<td>Sales</td>
+<td><code>/admin/sales</code></td>
+<td>Invoice list and sale registration</td>
+</tr>
+<tr>
+<td>Customers</td>
+<td><code>/admin/customers</code></td>
+<td>Customer directory and registration</td>
+</tr>
+<tr>
+<td>Customer profile</td>
+<td><code>/admin/customers/{id}</code></td>
+<td>Contact details, deal history and per-deal payment breakdown; editing is restricted to administrators</td>
+</tr>
+<tr>
+<td>Inquiries</td>
+<td><code>/admin/bookings</code></td>
+<td>Customer inquiries with status updates</td>
+</tr>
+<tr>
+<td>Reports</td>
+<td><code>/admin/reports</code></td>
+<td>Views, stored-procedure report, audit log</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td><code>/admin/settings</code></td>
+<td>Showroom contact details, weekly opening hours and site logos (administrator only)</td>
+</tr>
+<tr>
+<td>Users</td>
+<td><code>/admin/users</code></td>
+<td>Administrator and staff accounts (administrator only)</td>
+</tr>
+<tr>
+<td>My account</td>
+<td><code>/admin/account</code></td>
+<td>Profile and password for any authenticated account</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 API Interface</h3>
+<ul>
+<li>Base URL: <code>http://127.0.0.1:8100/api/v1</code></li>
+<li>Authentication: <code>Authorization: Bearer &lt;token&gt;</code> (Laravel Sanctum)</li>
+<li>Content type: <code>application/json</code></li>
+<li>Success envelope: <code>{ &quot;success&quot;: true, &quot;message&quot;: &quot;...&quot;, &quot;data&quot;: ... }</code></li>
+<li>Error envelope: <code>{ &quot;success&quot;: false, &quot;message&quot;: &quot;...&quot;, &quot;errors&quot;: ... }</code></li>
+<li>Full contract: <code>docs/api/openapi.yaml</code> and Swagger UI at <code>docs/api/index.html</code>.</li>
+</ul>
+<h3>6.3 Database Interface</h3>
+<ul>
+<li>Engine: InnoDB, charset <code>utf8mb4</code>, collation <code>utf8mb4_unicode_ci</code>.</li>
+<li>11 tables, 5 views, 3 stored procedures, 3 triggers, 2 functions.</li>
+<li>Access exclusively through PDO prepared statements.</li>
+</ul>
+<hr />
+<h2>7. Acceptance Criteria</h2>
+<p>The system is accepted when:</p>
+<ol>
+<li>A visitor can browse, filter and open any available car without logging in.</li>
+<li>An inquiry is stored and visible to the administrator.</li>
+<li>A customer can be looked up by national ID and quick-added when missing.</li>
+<li>The administrator can log in and reach the dashboard.</li>
+<li>The administrator can create a car with an image and see it in the public catalogue.</li>
+<li>Recording a sale produces an invoice, supports multiple payment methods and changes the car status to <code>sold</code>.</li>
+<li>Selling the same car twice is refused.</li>
+<li>The reports page displays the stored-procedure result, the views and the audit log.</li>
+<li>The activity page shows structured old → new values with user and IP information.</li>
+<li>A staff account can complete daily operations but is denied showroom settings, activity log and account management.</li>
+<li>All automated tests pass.</li>
+<li>The OpenAPI document validates and the Postman collection runs end-to-end.</li>
+</ol>
+
+</div>
+</body>
+</html>

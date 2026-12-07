@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design Document — Nahya Luxury Motors</title>
+<style>
+    :root { --gold: #cfa717; --ink: #1a2230; --muted: #5d6b7d; --line: #d9dee6; }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: #eef1f5;
+        color: var(--ink);
+        font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .sheet {
+        max-width: 900px;
+        margin: 30px auto;
+        background: #fff;
+        padding: 60px 70px;
+        box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
+    }
+    h1 { font-size: 30px; line-height: 1.3; border-bottom: 4px solid var(--gold); padding-bottom: 14px; margin: 0 0 26px; }
+    h2 { font-size: 22px; margin: 40px 0 14px; color: #14213a; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    h3 { font-size: 17px; margin: 26px 0 10px; color: #1f2f4a; }
+    p { margin: 0 0 12px; }
+    a { color: #1d4ed8; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: 13.5px; }
+    th { background: #14213a; color: #fff; text-align: left; padding: 9px 11px; font-weight: 600; }
+    td { border: 1px solid var(--line); padding: 8px 11px; vertical-align: top; }
+    tr:nth-child(even) td { background: #f6f8fb; }
+    code { background: #f1f4f9; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #14213a; color: #dbe4f3; padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+    pre code { background: none; color: inherit; padding: 0; }
+    img { max-width: 100%; height: auto; display: block; margin: 18px auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; }
+    blockquote { border-left: 4px solid var(--gold); background: #fbf7ea; margin: 18px 0; padding: 10px 18px; color: #4b5563; }
+    ul, ol { padding-left: 24px; margin: 0 0 14px; }
+    hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
+    .print-hint {
+        max-width: 900px; margin: 18px auto -10px; font-size: 12px; color: var(--muted);
+        text-align: right;
+    }
+    @page { size: A4; margin: 16mm; }
+    @media print {
+        body { background: #fff; }
+        .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+        .print-hint { display: none; }
+        h2 { page-break-after: avoid; }
+        table, pre, img { page-break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<div class="print-hint">Printed 07 December 2026 — use your browser's Print dialog to export this document as PDF.</div>
+<div class="sheet">
+<h1>System Design Document</h1>
+<h2>Nahya Luxury Motors — Car Showroom Management System</h2>
+<p><strong>Version 1.1 — 1 December 2026</strong></p>
+<hr />
+<h2>1. Architecture Overview</h2>
+<p>The system follows a <strong>three-tier architecture</strong> with a clear separation between presentation, application and data layers.</p>
+<p><img src="images/component.svg" alt="Component Diagram" /></p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Responsibility</th>
+<th>Technology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Presentation</td>
+<td>Trilingual RTL/LTR web interface for visitors and the administrator</td>
+<td>Blade templates, translation files, custom CSS, vanilla JavaScript</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Routing, authentication, validation, business rules, API resources</td>
+<td>Laravel 12 (PHP 8.3), Sanctum</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Persistent storage, reporting views, business logic in procedures and triggers</td>
+<td>MariaDB 11.4 / MySQL 8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design patterns used</strong></p>
+<ul>
+<li><strong>MVC</strong> — controllers orchestrate, models encapsulate persistence, Blade renders.</li>
+<li><strong>Service layer</strong> — <code>SaleService</code> isolates the stored-procedure call from the controller.</li>
+<li><strong>Repository-like queries</strong> — Eloquent scopes (<code>available</code>, <code>search</code>, <code>filter</code>, <code>sortBy</code>) keep controllers thin.</li>
+<li><strong>API resources</strong> — <code>CarResource</code>, <code>SaleResource</code>, etc. define the JSON contract.</li>
+<li><strong>Middleware</strong> — <code>auth</code>, <code>admin</code>, <code>admin.web</code>, <code>SetLocale</code> and CSRF guard every protected route.</li>
+</ul>
+<p><img src="images/deployment.svg" alt="Deployment Diagram" /></p>
+<hr />
+<h2>2. Technology Stack</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Version</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>PHP</td>
+<td>8.3</td>
+<td>Application runtime</td>
+</tr>
+<tr>
+<td>Framework</td>
+<td>Laravel</td>
+<td>12.74</td>
+<td>MVC, routing, ORM, validation</td>
+</tr>
+<tr>
+<td>API auth</td>
+<td>Laravel Sanctum</td>
+<td>4.5</td>
+<td>Bearer tokens</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>MariaDB</td>
+<td>11.4.8</td>
+<td>Relational storage and SQL objects</td>
+</tr>
+<tr>
+<td>Front end</td>
+<td>Blade + CSS</td>
+<td>—</td>
+<td>Server-rendered trilingual interface (Arabic, English, Hebrew)</td>
+</tr>
+<tr>
+<td>Testing</td>
+<td>PHPUnit</td>
+<td>11.5</td>
+<td>Feature tests</td>
+</tr>
+<tr>
+<td>API docs</td>
+<td>OpenAPI 3.0 + Swagger UI</td>
+<td>—</td>
+<td>Interactive API documentation</td>
+</tr>
+<tr>
+<td>Tooling</td>
+<td>Composer</td>
+<td>2.x</td>
+<td>Dependency management</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Database Design</h2>
+<h3>3.1 Entity Relationship Diagram</h3>
+<p><img src="images/erd.svg" alt="ERD" /></p>
+<h3>3.2 Tables</h3>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Rows (seed)</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td>1+</td>
+<td>Administrator and staff accounts with a unique email, username, role, active flag and last login time</td>
+</tr>
+<tr>
+<td><code>brands</code></td>
+<td>127</td>
+<td>Car manufacturers imported from the Yad2 Israel catalogue</td>
+</tr>
+<tr>
+<td><code>car_models</code></td>
+<td>1,118</td>
+<td>Unique models across all brands (1,119 Yad2 entries; two Hebrew spellings of the Hyundai Trajet collapse to one record)</td>
+</tr>
+<tr>
+<td><code>cars</code></td>
+<td>12</td>
+<td>Showroom inventory with specifications, price and status</td>
+</tr>
+<tr>
+<td><code>car_images</code></td>
+<td>24</td>
+<td>Two photographs per showroom car, with a primary flag and display order</td>
+</tr>
+<tr>
+<td><code>customers</code></td>
+<td>6</td>
+<td>Showroom customers</td>
+</tr>
+<tr>
+<td><code>sales</code></td>
+<td>4</td>
+<td>Invoices linking car, customer and administrator</td>
+</tr>
+<tr>
+<td><code>payments</code></td>
+<td>4</td>
+<td>One or more payment records per sale</td>
+</tr>
+<tr>
+<td><code>inquiries</code></td>
+<td>2</td>
+<td>Customer inquiries</td>
+</tr>
+<tr>
+<td><code>audit_logs</code></td>
+<td>4+</td>
+<td>Structured activity history written by triggers and the activity logger</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>0–15</td>
+<td>Key/value configuration; contact rows, one JSON row per weekday once settings are saved, and up to four brand-logo rows</td>
+</tr>
+</tbody>
+</table>
+<p>Beyond the descriptive fields, <code>cars</code> stores the official performance figures displayed on the detail page:
+<code>torque</code> (Nm) and <code>drivetrain</code> (<code>4x4</code> or <code>4x2</code>). These columns are nullable so that older or commercial
+vehicles can be recorded without performance data. <code>previous_owners</code> (0–99) records how many owners the car had
+before it reached the showroom; <code>0</code> is used for new cars. Customer records store an Israeli national ID
+validated with the check-digit algorithm and a unique index, and every phone number is normalised to the
+local form starting with <code>0</code> and displayed with dashes (for example <code>052-123-4567</code>).</p>
+<p>The brand and model catalogue mirrors the public <strong>Yad2 Israel</strong> vehicle catalogue. A snapshot of
+127 manufacturers and 1,119 model entries is cached in <code>database/data/yad2/</code>; the English model names
+are stored once in <code>model_names_en.json</code> so the importer works offline. <code>brands</code> and <code>car_models</code> keep
+the English name in <code>name</code> and the original Hebrew name in <code>name_he</code>. The <code>display_name</code> accessor
+returns <code>name_he</code> when the active locale is Hebrew and <code>name</code> otherwise, which lets every Blade view
+and API resource use one property. <code>php artisan catalog:import-yad2</code> upserts the catalogue inside a
+transaction, looks models up by <code>name_he</code> first and never modifies existing cars or their links.
+<code>car_models.body_type</code> is nullable because Yad2 does not publish body types for the catalogue.</p>
+<h3>3.3 Localisation Design</h3>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strings</td>
+<td><code>lang/{ar,en,he}/ui.php</code>, nested keys such as <code>ui.car.price_note</code></td>
+</tr>
+<tr>
+<td>Locale resolution</td>
+<td><code>SetLocale</code> middleware: <code>?locale=</code> → session → <code>Accept-Language</code> (API) → <code>config('app.locale')</code> = <code>ar</code></td>
+</tr>
+<tr>
+<td>Direction</td>
+<td><code>locale_dir()</code> reads <code>config('app.locales.{locale}.dir')</code>; layouts render <code>&lt;html lang dir&gt;</code> and CSS uses <code>html[dir=&quot;rtl&quot;]</code> / <code>html[dir=&quot;ltr&quot;]</code></td>
+</tr>
+<tr>
+<td>Switcher</td>
+<td><code>GET /language/{locale}</code> stores the locale in the session and redirects back</td>
+</tr>
+<tr>
+<td>Currency</td>
+<td><code>money()</code> formats with <code>number_format</code> and the <code>₪</code> symbol from <code>config('app.currency')</code></td>
+</tr>
+<tr>
+<td>Car content</td>
+<td>Specifications only; no free-text description columns</td>
+</tr>
+<tr>
+<td>Phone numbers</td>
+<td>Normalised to local format (<code>05X…</code>) and displayed with dashes; Gmail compose link in the footer</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>Structured <code>audit_logs</code> entries with the acting user's id and a stored name snapshot, IP, user agent and old → new values</td>
+</tr>
+<tr>
+<td>Dates/numbers</td>
+<td>English digits and ISO dates; time zone <code>Asia/Jerusalem</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 Showroom Settings Design</h3>
+<p>Opening hours are stored in the <code>settings</code> key/value table as seven rows named
+<code>working_hours.0</code> … <code>working_hours.6</code> (0 = Sunday). Each row holds a JSON object
+<code>{&quot;open&quot;:&quot;09:00&quot;,&quot;close&quot;:&quot;19:00&quot;}</code>; the value <code>null</code> marks a closed day. When no row exists,
+<code>working_schedule()</code> falls back to the defaults in <code>config('app.working_hours.day')</code>
+(Sun–Thu 09:00–19:00, Fri 09:00–14:00, Sat closed). The administrator edits all seven days on one
+screen (<code>GET/PUT admin/settings</code>, plus <code>PUT admin/settings/logos</code> for the brand assets); the controller validates that each open day has both times, that
+closing is after opening, and that at least one day remains open. <code>working_schedule_lines()</code> groups
+consecutive days with identical hours and translates the day names, so the public footer and the
+dashboard summary always render the saved schedule in the active language.</p>
+<p>The same screen edits the showroom contact details, stored as <code>showroom.phone</code>, <code>showroom.city</code>,
+<code>showroom.address</code> and <code>showroom.email</code>. The city is chosen from a fixed list in
+<code>config/showroom.php</code>, stored as a stable key (for example <code>herzliya</code>) and translated through
+<code>showroom_city_name()</code> in the active language. The remaining address line is stored separately.
+<code>showroom_full_address()</code> combines both only for the public footer, while the home hero, page title
+and car-card kicker call <code>showroom_city_name()</code> so they show the selected city alone. The values are
+validated (phone and address required, city must exist in the list, email must be valid) and
+<code>showroom_contact()</code> reads them with the translated defaults in <code>ui.footer</code> as a fallback, so the
+public pages update immediately without editing any view. <code>phone_href()</code> strips spaces and
+punctuation before building the <code>tel:</code> link.</p>
+<p>The same screen manages the four site logos: the dark-background lockup, the light-background
+lockup, the square mark and the browser favicon. Each upload is validated as PNG, JPG or WebP
+(maximum 4 MB, 1 MB for the favicon), stored on the <code>public</code> disk and referenced by a
+<code>brand.&lt;variant&gt;</code> setting. <code>brand_asset_url()</code> resolves the stored file, appends its modification
+time as a cache-buster and falls back to the bundled artwork when no upload exists or the file was
+removed, so the public header, footer, login page, admin sidebar and browser tab always render a
+valid logo. A reset checkbox deletes the uploaded file and restores the bundled default. Both
+settings actions are restricted to administrators and recorded in the activity log.</p>
+<h3>3.5 Accounts and Roles Design</h3>
+<p>The <code>users</code> table stores two authenticated roles in the <code>role</code> column: <code>admin</code> and <code>staff</code>. The
+<code>User</code> model exposes <code>isAdmin()</code> and <code>isStaff()</code>; the public visitor remains unauthenticated.
+Any number of accounts can share either role. Accounts are managed from <code>GET/POST/PUT/PATCH/DELETE admin/users</code> and <code>admin/users/create|edit|toggle|destroy</code>. The controller validates a unique email,
+a unique lower-case username (letters, numbers, dots, dashes and underscores; generated from the
+email when left empty), a role restricted to <code>admin</code> or <code>staff</code>, and a password of at least eight
+characters (hashed by the <code>hashed</code> model cast). The role is never inherited from the request when
+it is missing or invalid. The login form accepts either the email address or the username in the
+same field; <code>LoginController</code> detects the <code>@</code> to choose the matching column and lower-cases
+usernames, so entries such as <code>ADMIN</code> and <code>admin</code> resolve to the same account. The API login
+endpoint applies the same rule.</p>
+<p>Two middleware layers enforce the separation. <code>EnsureAdminWeb</code> lets any active administrator or
+staff account into the panel, so staff can manage cars, images, sales, customers, inquiries and
+reports. <code>EnsureSuperAdmin</code> guards showroom settings, the activity log and account management and admits only active
+administrators; staff requests receive <strong>403</strong> and the sidebar and dashboard hide those links.
+The API mirrors this with <code>EnsureAdmin</code>, which accepts both roles because no settings or account
+endpoints exist under <code>/api/v1</code>.</p>
+<p>Three invariants protect the panel: a user cannot change the role of their own account, cannot
+suspend or delete their own account, and the last active administrator cannot be suspended,
+demoted or deleted. <code>last_login_at</code> is written by <code>LoginController</code> after a successful
+authentication and is shown in the account table.</p>
+<p>The personal page (<code>GET/PUT admin/account</code>) updates the authenticated user's name, email, username
+and phone, for both roles. A password change additionally requires the current password, verified with
+<code>Hash::check</code>, so possessing an open session is not enough to take over the account. Both screens
+use the same validation rules as account creation (unique email and username ignoring the current
+user, minimum password length), and every change is rendered in the active language and theme.</p>
+<h3>3.6 Normalisation</h3>
+<ul>
+<li>Every table has a single-column primary key.</li>
+<li>Repeating groups are removed (<code>car_images</code> instead of an image column; <code>payments</code> instead of payment columns).</li>
+<li>Brand and model names are stored once in <code>brands</code> and <code>car_models</code>, referenced by foreign keys.</li>
+<li>All non-key attributes depend on the whole key and nothing else → <strong>3NF</strong>.</li>
+<li>Referential integrity is enforced with <code>ON DELETE RESTRICT</code> / <code>CASCADE</code> / <code>NULL</code>.</li>
+</ul>
+<h3>3.7 Indexes</h3>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Index</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cars</code></td>
+<td><code>(status, price)</code></td>
+<td>Catalogue filtering and sorting</td>
+</tr>
+<tr>
+<td><code>cars</code></td>
+<td><code>(brand_id, status)</code></td>
+<td>Brand filter</td>
+</tr>
+<tr>
+<td><code>cars</code></td>
+<td><code>year</code></td>
+<td>Model-year filter</td>
+</tr>
+<tr>
+<td><code>cars</code></td>
+<td><code>stock_no</code> (unique)</td>
+<td>Business identifier</td>
+</tr>
+<tr>
+<td><code>sales</code></td>
+<td><code>sale_date</code></td>
+<td>Monthly reports</td>
+</tr>
+<tr>
+<td><code>sales</code></td>
+<td><code>payment_status</code></td>
+<td>Payment filtering</td>
+</tr>
+<tr>
+<td><code>customers</code></td>
+<td><code>(national_id)</code> (unique), <code>phone</code>, <code>full_name</code></td>
+<td>Search by national ID, phone or name</td>
+</tr>
+<tr>
+<td><code>audit_logs</code></td>
+<td><code>(table_name, action, created_at)</code></td>
+<td>Activity log filtering</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Advanced SQL Objects</h2>
+<h3>4.1 Views</h3>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v_available_cars</code></td>
+<td>Available cars with brand, model, primary image and age</td>
+</tr>
+<tr>
+<td><code>v_inventory_value</code></td>
+<td>Inventory count and value grouped by brand</td>
+</tr>
+<tr>
+<td><code>v_sales_summary</code></td>
+<td>Sales joined with car, brand, customer and seller</td>
+</tr>
+<tr>
+<td><code>v_monthly_sales</code></td>
+<td>Monthly revenue, count and average sale</td>
+</tr>
+<tr>
+<td><code>v_customer_purchases</code></td>
+<td>Purchases and spending per customer</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">CREATE OR REPLACE VIEW v_monthly_sales AS
+SELECT
+    DATE_FORMAT(s.sale_date, '%Y-%m') AS period,
+    YEAR(s.sale_date) AS yr,
+    MONTH(s.sale_date) AS mn,
+    COUNT(*) AS cars_sold,
+    SUM(s.total_amount) AS revenue,
+    ROUND(AVG(s.total_amount), 2) AS avg_sale
+FROM sales s
+GROUP BY period, yr, mn;
+</code></pre>
+<h3>4.2 Stored Procedures</h3>
+<table>
+<thead>
+<tr>
+<th>Procedure</th>
+<th>Parameters</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sp_create_sale</code></td>
+<td>car, customer, user, price, discount, JSON payments, notes, <strong>OUT</strong> sale id</td>
+<td>Validates availability, generates the invoice, inserts the sale and one row per payment, computes <code>paid</code>/<code>partial</code>/<code>pending</code>, marks the car sold</td>
+</tr>
+<tr>
+<td><code>sp_monthly_report</code></td>
+<td>year, month</td>
+<td>Returns cars sold, revenue, average and top sale</td>
+</tr>
+<tr>
+<td><code>sp_brand_stock</code></td>
+<td>brand id</td>
+<td>Returns stock statistics for one brand</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">CREATE PROCEDURE sp_create_sale(
+    IN p_car_id BIGINT, IN p_customer_id BIGINT, IN p_user_id BIGINT,
+    IN p_sale_price DECIMAL(12,2), IN p_discount DECIMAL(12,2),
+    IN p_payments JSON, IN p_notes TEXT, OUT p_sale_id BIGINT
+)
+BEGIN
+    DECLARE v_status VARCHAR(20);
+    SELECT status INTO v_status FROM cars WHERE id = p_car_id FOR UPDATE;
+    IF v_status &lt;&gt; 'available' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Car is not available for sale';
+    END IF;
+    -- invoice generation, sale insert, JSON payment rows, paid/partial status, car update
+END
+</code></pre>
+<h3>4.3 Triggers</h3>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Event</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trg_sales_after_insert</code></td>
+<td>AFTER INSERT on <code>sales</code></td>
+<td>Sets the car to <code>sold</code> and writes an audit entry with the acting user</td>
+</tr>
+<tr>
+<td><code>trg_cars_price_audit</code></td>
+<td>AFTER UPDATE on <code>cars</code></td>
+<td>Records old/new price and status with the acting user's name and IP</td>
+</tr>
+<tr>
+<td><code>trg_inquiries_after_insert</code></td>
+<td>AFTER INSERT on <code>inquiries</code></td>
+<td>Writes an audit entry for every inquiry (visitor)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">CREATE TRIGGER trg_sales_after_insert
+AFTER INSERT ON sales
+FOR EACH ROW
+BEGIN
+    UPDATE cars SET status = 'sold', updated_at = NOW() WHERE id = NEW.car_id;
+
+    INSERT INTO audit_logs (user_id, user_name, action, table_name, record_id, description,
+                            new_values, ip_address, user_agent, created_at)
+    VALUES (@audit_user_id, @audit_user_name, 'SALE', 'sales', NEW.id,
+            CONCAT('Sale ', NEW.invoice_no),
+            JSON_OBJECT('invoice_no', NEW.invoice_no, 'total_amount', NEW.total_amount),
+            @audit_ip, @audit_user_agent, NOW());
+END;
+</code></pre>
+<h3>4.4 Functions</h3>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fn_car_age(year)</code></td>
+<td>Age of the car in years</td>
+</tr>
+<tr>
+<td><code>fn_profit_margin(price, cost)</code></td>
+<td>Profit margin percentage</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The complete DDL is available in <code>database/nahya_luxury_motors.sql</code> and in the migration
+<code>2025_01_01_001300_create_advanced_sql_objects.php</code>.</p>
+</blockquote>
+<hr />
+<h2>5. UML Models</h2>
+<h3>5.1 Use Case Diagram</h3>
+<p><img src="images/use-case.svg" alt="Use Case" /></p>
+<h3>5.2 Class Diagram</h3>
+<p><img src="images/class.svg" alt="Class Diagram" /></p>
+<h3>5.3 Sequence — Administrator Login</h3>
+<p><img src="images/sequence-login.svg" alt="Login Sequence" /></p>
+<h3>5.4 Sequence — Record a Sale</h3>
+<p><img src="images/sequence-sale.svg" alt="Sale Sequence" /></p>
+<h3>5.5 Activity — Car Listing Lifecycle</h3>
+<p><img src="images/activity-lifecycle.svg" alt="Activity Diagram" /></p>
+<hr />
+<h2>6. REST API Design</h2>
+<h3>6.1 Conventions</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base path</td>
+<td><code>/api/v1</code></td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td><code>Authorization: Bearer &lt;token&gt;</code> (Sanctum)</td>
+</tr>
+<tr>
+<td>Pagination</td>
+<td><code>?page=</code>, <code>?per_page=</code> (default 15, cars 12)</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td><code>422</code> validation, <code>401</code> unauthenticated, <code>403</code> forbidden, <code>404</code> missing, <code>409</code> conflict</td>
+</tr>
+<tr>
+<td>Envelope</td>
+<td><code>success</code>, <code>message</code>, <code>data</code></td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Endpoints</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Access</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/auth/login</code></td>
+<td>Public</td>
+<td>Obtain a bearer token</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/auth/me</code></td>
+<td>Admin</td>
+<td>Current administrator</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auth/logout</code></td>
+<td>Admin</td>
+<td>Revoke the current token</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/cars</code></td>
+<td>Public</td>
+<td>List available cars with filters</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/cars/{id}</code></td>
+<td>Public</td>
+<td>Car details</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/cars</code></td>
+<td>Admin</td>
+<td>Create a car</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/cars/{id}</code></td>
+<td>Admin</td>
+<td>Update a car</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/cars/{id}</code></td>
+<td>Admin</td>
+<td>Soft-delete a car</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/cars/{id}/images</code></td>
+<td>Admin</td>
+<td>Upload images</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/cars/{id}/images/{image}</code></td>
+<td>Admin</td>
+<td>Delete an image</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/brands</code></td>
+<td>Public</td>
+<td>Brands with models and car counts</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/brands</code></td>
+<td>Admin</td>
+<td>Create a brand</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/customers</code></td>
+<td>Admin</td>
+<td>List customers</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/customers</code></td>
+<td>Admin</td>
+<td>Create a customer</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/customers/{id}</code></td>
+<td>Admin</td>
+<td>Customer with purchase history</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/customers/{id}</code></td>
+<td>Admin</td>
+<td>Update a customer</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/customers/{id}</code></td>
+<td>Admin</td>
+<td>Delete a customer</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sales</code></td>
+<td>Admin</td>
+<td>List sales</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/sales/{id}</code></td>
+<td>Admin</td>
+<td>Sale with payments</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/sales</code></td>
+<td>Admin</td>
+<td>Record a sale through <code>sp_create_sale</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/inquiries/{id}/status</code></td>
+<td>Admin</td>
+<td>Update inquiry status</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/inquiries</code></td>
+<td>Public</td>
+<td>Submit an inquiry</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/inquiries/{id}/status</code></td>
+<td>Admin</td>
+<td>Update inquiry status</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/dashboard</code></td>
+<td>Admin</td>
+<td>KPI summary</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/inventory</code></td>
+<td>Admin</td>
+<td><code>v_inventory_value</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/sales</code></td>
+<td>Admin</td>
+<td><code>v_sales_summary</code> (paginated)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/monthly</code></td>
+<td>Admin</td>
+<td><code>v_monthly_sales</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/monthly-procedure</code></td>
+<td>Admin</td>
+<td><code>sp_monthly_report</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/brand-stock/{brandId}</code></td>
+<td>Admin</td>
+<td><code>sp_brand_stock</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reports/customer-purchases</code></td>
+<td>Admin</td>
+<td><code>v_customer_purchases</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/audit-logs</code></td>
+<td>Admin</td>
+<td>Latest trigger-generated entries</td>
+</tr>
+</tbody>
+</table>
+<h3>6.3 Example — Create a Sale</h3>
+<pre><code class="language-http">POST /api/v1/sales
+Authorization: Bearer 1|zCIwVAWckc...
+Content-Type: application/json
+
+{
+  &quot;car_id&quot;: 2,
+  &quot;national_id&quot;: &quot;034567891&quot;,
+  &quot;sale_price&quot;: 490000,
+  &quot;discount&quot;: 10000,
+  &quot;payments&quot;: [
+    { &quot;method&quot;: &quot;bank_transfer&quot;, &quot;amount&quot;: 300000, &quot;reference&quot;: &quot;TRX-8821&quot; },
+    { &quot;method&quot;: &quot;check&quot;, &quot;amount&quot;: 180000, &quot;reference&quot;: &quot;CHQ-4410&quot; }
+  ]
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Sale completed successfully&quot;,
+  &quot;data&quot;: {
+    &quot;id&quot;: 5,
+    &quot;invoice_no&quot;: &quot;INV-20261130-00005&quot;,
+    &quot;car&quot;: &quot;BMW 740i M Sport&quot;,
+    &quot;customer&quot;: &quot;Faisal Al-Harbi&quot;,
+    &quot;total_amount&quot;: 480000,
+    &quot;payment_status&quot;: &quot;paid&quot;
+  }
+}
+</code></pre>
+<hr />
+<h2>7. Security Design</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Password storage</td>
+<td><code>bcrypt</code> via the <code>hashed</code> cast</td>
+</tr>
+<tr>
+<td>Session security</td>
+<td>Session regeneration on login, CSRF token on every form</td>
+</tr>
+<tr>
+<td>API security</td>
+<td>Sanctum personal access tokens, <code>auth:sanctum</code> + <code>admin</code> middleware (administrator or staff)</td>
+</tr>
+<tr>
+<td>Authorisation</td>
+<td><code>EnsureAdmin</code> (API, administrator or staff), <code>EnsureAdminWeb</code> (panel, administrator or staff) and <code>EnsureSuperAdmin</code> (settings and accounts, administrator only) verify role and active flag</td>
+</tr>
+<tr>
+<td>Account management</td>
+<td>Unique email, minimum 8-character password, role limited to administrator or staff, no change to your own role, self-deletion/suspension guard, at least one active administrator always kept, current-password check when changing a password</td>
+</tr>
+<tr>
+<td>Input validation</td>
+<td>Form requests / <code>$request-&gt;validate()</code> on every write endpoint</td>
+</tr>
+<tr>
+<td>Mass assignment</td>
+<td>Explicit <code>$fillable</code> arrays</td>
+</tr>
+<tr>
+<td>SQL injection</td>
+<td>PDO prepared statements; stored procedures use bound parameters</td>
+</tr>
+<tr>
+<td>File uploads</td>
+<td><code>image</code> rule, JPEG/PNG/WebP, 5 MB per file, at most 10 photos per car, stored outside the public root and served through a symbolic link</td>
+</tr>
+<tr>
+<td>Audit trail</td>
+<td>Triggers record price changes, sales and inquiries</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. User Interface Design</h2>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language</td>
+<td>Arabic (default, RTL), English (LTR), Hebrew (RTL); switcher in the header and sidebar</td>
+</tr>
+<tr>
+<td>Theme</td>
+<td>White and charcoal showroom palette with gold accents (<code>#cfa717</code>), squircle-cornered cards and controls (<code>border-radius</code> plus <code>corner-shape: squircle</code>), navy gradient hero and navy footer; a moon/sun switch toggles a full dark palette stored in <code>localStorage</code></td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>Sticky white (or dark) header, navy gradient hero with a glass stats panel, a brand wall above the catalogue, responsive card grid</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>Cards, badges, panels, data tables, tabs, pagination, searchable comboboxes for brand and model</td>
+</tr>
+<tr>
+<td>Branding</td>
+<td>Supplied emblem and full lockup used in the public header, footer, admin sidebar, sign-in card and favicon</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Semantic headings, labels for every input, visible focus ring</td>
+</tr>
+<tr>
+<td>Responsiveness</td>
+<td>Breakpoints at 980 px, 720 px and 620 px</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td>None at runtime — one local stylesheet, no CDN required</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>CSS uses logical properties (<code>text-align: start</code>) and direction-scoped rules, so the same markup serves RTL and LTR</td>
+</tr>
+</tbody>
+</table>
+<p>The car listing follows the reference showroom layout: a 4:3 photograph with an in-card gallery (previous/next arrows, dots and up to six photographs), a gold year pill and a white mileage pill, a gold showroom line, a centred two-line title, icon specifications, a gold &quot;starting from&quot; price and a full-width outlined details button. Status and featured badges appear only when relevant, so available listings stay clean. Above the catalogue, a brand wall lists the marques with the most available cars and links each one to its filtered inventory.</p>
+<p>Every rectangular surface shares one squircle scale: cards and panels use a 24 px radius, inputs and buttons 14 px, chips and navigation items 10 px, and the sign-in card 30 px. <code>corner-shape: squircle</code> adds continuous superellipse curvature in browsers that support it, while the <code>border-radius</code> values remain the rounded fallback everywhere else.</p>
+<p>The admin car form replaces the long native brand/model selects with accessible comboboxes. The
+brand field filters all 127 manufacturers by English or Hebrew name; selecting a brand loads its
+models, which are filtered in the same way. Arrow keys, Enter and Escape are supported, the list
+shows a translated empty state, and the chosen ids are posted through hidden inputs so validation
+and the controller stay unchanged.</p>
+
+</div>
+</body>
+</html>

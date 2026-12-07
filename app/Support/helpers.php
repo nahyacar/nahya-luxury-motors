@@ -1,0 +1,460 @@
+<?php
+
+use App\Models\Setting;
+use App\Models\User;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+if (! function_exists('is_rtl')) {
+    /**
+     * Whether the active interface language is written right-to-left.
+     */
+    function is_rtl(?string $locale = null): bool
+    {
+        $locale ??= App::getLocale();
+
+        return (config("app.locales.{$locale}.dir") ?? 'ltr') === 'rtl';
+    }
+}
+
+if (! function_exists('locale_dir')) {
+    function locale_dir(?string $locale = null): string
+    {
+        return is_rtl($locale) ? 'rtl' : 'ltr';
+    }
+}
+
+if (! function_exists('money')) {
+    /**
+     * Format an amount in Israeli new shekels, e.g. ₪950,000.
+     */
+    function money(float|int|string|null $amount, bool $withSymbol = true): string
+    {
+        $formatted = number_format((float) $amount, 0, '.', ',');
+
+        return $withSymbol
+            ? config('app.currency.symbol', '₪').$formatted
+            : $formatted;
+    }
+}
+
+if (! function_exists('locale_name')) {
+    function locale_name(?string $locale = null): string
+    {
+        $locale ??= App::getLocale();
+
+        return config("app.locales.{$locale}.name", strtoupper($locale));
+    }
+}
+
+if (! function_exists('localized_route')) {
+    /**
+     * Build a route while keeping the language query string out of the URL.
+     * The locale itself is stored in the session by the SetLocale middleware.
+     */
+    function localized_route(string $name, mixed $parameters = []): string
+    {
+        return route($name, $parameters);
+    }
+}
+
+if (! function_exists('showroom_contact')) {
+    /**
+     * A showroom contact field saved in settings, falling back to the
+     * translated default when no value has been stored yet.
+     */
+    function showroom_contact(string $field): string
+    {
+        $defaults = [
+            'phone' => __('ui.footer.phone'),
+            'address' => __('ui.footer.address'),
+            'email' => __('ui.footer.email'),
+        ];
+
+        $stored = Setting::get("showroom.{$field}");
+
+        $value = is_string($stored) && trim($stored) !== ''
+            ? $stored
+            : ($defaults[$field] ?? '');
+
+        return $field === 'phone' ? format_phone($value) : $value;
+    }
+}
+
+if (! function_exists('showroom_city_key')) {
+    /**
+     * The selected city key, validated against the configured city list.
+     */
+    function showroom_city_key(): string
+    {
+        $cities = config('showroom.cities', []);
+        $stored = Setting::get('showroom.city');
+
+        if (is_string($stored) && array_key_exists($stored, $cities)) {
+            return $stored;
+        }
+
+        $default = config('showroom.default_city');
+
+        return array_key_exists($default, $cities) ? $default : (string) array_key_first($cities);
+    }
+}
+
+if (! function_exists('showroom_city_name')) {
+    /**
+     * The selected city rendered in the active (or requested) language.
+     */
+    function showroom_city_name(?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+        $city = config('showroom.cities.'.showroom_city_key(), []);
+
+        return $city[$locale] ?? $city['en'] ?? showroom_city_key();
+    }
+}
+
+if (! function_exists('showroom_full_address')) {
+    /**
+     * Street address and city combined for the public footer.
+     */
+    function showroom_full_address(): string
+    {
+        $line = trim(showroom_contact('address'));
+        $city = showroom_city_name();
+
+        return $line !== '' ? $line.', '.$city : $city;
+    }
+}
+
+if (! function_exists('to_western_digits')) {
+    /**
+     * Convert Arabic-Indic and Persian digits to Western digits.
+     */
+    function to_western_digits(?string $value): string
+    {
+        $eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+        $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+        return str_replace(
+            array_merge($eastern, $persian),
+            array_merge(range(0, 9), range(0, 9)),
+            (string) $value
+        );
+    }
+}
+
+if (! function_exists('normalize_phone')) {
+    /**
+     * Normalize an Israeli phone number to its local form starting with 0.
+     * Accepts +972, 00972, 972 and Arabic-Indic digits.
+     */
+    function normalize_phone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', to_western_digits((string) $phone));
+
+        if ($digits === null || $digits === '') {
+            return '';
+        }
+
+        if (str_starts_with($digits, '00972')) {
+            $digits = '0'.substr($digits, 5);
+        } elseif (str_starts_with($digits, '972')) {
+            $digits = '0'.substr($digits, 3);
+        } elseif (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+
+        if (! str_starts_with($digits, '0') && strlen($digits) >= 8) {
+            $digits = '0'.$digits;
+        }
+
+        return $digits;
+    }
+}
+
+if (! function_exists('format_phone')) {
+    /**
+     * Display a local Israeli phone number with dashes, e.g. 052-123-4567.
+     */
+    function format_phone(?string $phone): string
+    {
+        $digits = normalize_phone($phone);
+
+        if ($digits === '') {
+            return '';
+        }
+
+        $length = strlen($digits);
+
+        if ($length === 10) {
+            return substr($digits, 0, 3).'-'.substr($digits, 3, 3).'-'.substr($digits, 6);
+        }
+
+        if ($length === 9) {
+            return substr($digits, 0, 2).'-'.substr($digits, 2, 3).'-'.substr($digits, 5);
+        }
+
+        return implode('-', str_split($digits, 3));
+    }
+}
+
+if (! function_exists('is_valid_israeli_phone')) {
+    /**
+     * Whether the value is a plausible Israeli local phone number (9 or 10 digits).
+     */
+    function is_valid_israeli_phone(?string $phone): bool
+    {
+        $digits = normalize_phone($phone);
+
+        return (bool) preg_match('/^0[2-9]\d{7,8}$/', $digits);
+    }
+}
+
+if (! function_exists('phone_href')) {
+    /**
+     * Build a tel: link from a local phone number.
+     */
+    function phone_href(?string $phone): string
+    {
+        return 'tel:'.normalize_phone($phone);
+    }
+}
+
+if (! function_exists('normalize_national_id')) {
+    /**
+     * Normalize an Israeli national ID to nine digits, padding short values.
+     */
+    function normalize_national_id(?string $nationalId): string
+    {
+        $digits = preg_replace('/\D+/', '', to_western_digits((string) $nationalId));
+
+        if ($digits === null || $digits === '') {
+            return '';
+        }
+
+        if (strlen($digits) < 9) {
+            $digits = str_pad($digits, 9, '0', STR_PAD_LEFT);
+        }
+
+        return $digits;
+    }
+}
+
+if (! function_exists('is_valid_israeli_id')) {
+    /**
+     * Validate an Israeli national ID using its check digit.
+     */
+    function is_valid_israeli_id(?string $nationalId): bool
+    {
+        $id = preg_replace('/\D+/', '', to_western_digits((string) $nationalId));
+
+        if ($id === null || ! preg_match('/^\d{9}$/', $id)) {
+            return false;
+        }
+
+        $sum = 0;
+
+        for ($i = 0; $i < 9; $i++) {
+            $value = (int) $id[$i] * ($i % 2 === 0 ? 1 : 2);
+
+            if ($value > 9) {
+                $value -= 9;
+            }
+
+            $sum += $value;
+        }
+
+        return $sum % 10 === 0;
+    }
+}
+
+if (! function_exists('drive_label')) {
+    /**
+     * Render a car drive type with a multiplication sign (4×4 / 4×2).
+     */
+    function drive_label(?string $drive): string
+    {
+        return match ($drive) {
+            '4x4' => '4×4',
+            '4x2' => '4×2',
+            default => (string) $drive,
+        };
+    }
+}
+
+if (! function_exists('parse_number')) {
+    /**
+     * Convert a formatted user input such as "1,250,000" or "١٢٥٠٠٠٠" to a number.
+     */
+    function parse_number(mixed $value): int|float|null
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $clean = preg_replace('/[^\d.\-]/', '', to_western_digits((string) $value));
+
+        if ($clean === null || $clean === '' || $clean === '-' || $clean === '.') {
+            return null;
+        }
+
+        return str_contains($clean, '.') ? (float) $clean : (int) $clean;
+    }
+}
+
+if (! function_exists('gmail_compose_href')) {
+    /**
+     * Build a Gmail compose link for the given address.
+     */
+    function gmail_compose_href(?string $email, ?string $subject = null): string
+    {
+        $url = 'https://mail.google.com/mail/?view=cm&fs=1&to='.rawurlencode((string) $email);
+
+        if ($subject !== null && $subject !== '') {
+            $url .= '&su='.rawurlencode($subject);
+        }
+
+        return $url;
+    }
+}
+
+if (! function_exists('set_audit_context')) {
+    /**
+     * Store the current user, IP and user agent in the database session so
+     * triggers can attach them to the audit rows they create.
+     */
+    function set_audit_context(?int $userId = null): void
+    {
+        try {
+            $user = $userId && $userId !== auth()->id()
+                ? User::find($userId)
+                : auth()->user();
+
+            $values = [
+                (string) ($user?->id ?? ''),
+                (string) ($user?->name ?? ''),
+                (string) request()->ip(),
+                substr((string) request()->userAgent(), 0, 500),
+            ];
+
+            if (DB::connection()->getDriverName() === 'pgsql') {
+                DB::select(
+                    "SELECT set_config('app.audit_user_id', ?, false), set_config('app.audit_user_name', ?, false), set_config('app.audit_ip', ?, false), set_config('app.audit_user_agent', ?, false)",
+                    $values
+                );
+            } else {
+                DB::statement('SET @audit_user_id = ?, @audit_user_name = ?, @audit_ip = ?, @audit_user_agent = ?', $values);
+            }
+        } catch (Throwable) {
+            // The connection may not support session variables (e.g. SQLite tests).
+        }
+    }
+}
+
+if (! function_exists('brand_asset_url')) {
+    /**
+     * Resolve one of the showroom brand assets, preferring a logo uploaded
+     * from the settings page and falling back to the bundled artwork.
+     */
+    function brand_asset_url(string $variant): string
+    {
+        $defaults = [
+            'dark' => 'images/brand/nahya-lockup.png',
+            'light' => 'images/brand/nahya-lockup-light.png',
+            'mark' => 'images/brand/nahya-mark.png',
+            'favicon' => 'favicon.png',
+        ];
+
+        $fallback = asset($defaults[$variant] ?? $defaults['dark']);
+        $stored = Setting::get("brand.{$variant}");
+
+        if (! is_string($stored) || trim($stored) === '') {
+            return $fallback;
+        }
+
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($stored)) {
+            return $fallback;
+        }
+
+        return $disk->url($stored).'?v='.$disk->lastModified($stored);
+    }
+}
+
+if (! function_exists('working_schedule')) {
+    /**
+     * Weekly opening hours as an array keyed by day number (0 = Sunday).
+     * A null entry means the showroom is closed that day.
+     */
+    function working_schedule(): array
+    {
+        $schedule = config('app.working_hours.day', []);
+        $stored = Setting::query()
+            ->where('key', 'like', 'working_hours.%')
+            ->pluck('value', 'key');
+
+        for ($day = 0; $day <= 6; $day++) {
+            $key = "working_hours.{$day}";
+
+            if (! $stored->has($key)) {
+                continue;
+            }
+
+            $entry = json_decode((string) $stored->get($key), true);
+
+            if (
+                is_array($entry)
+                && isset($entry['open'], $entry['close'])
+                && preg_match('/^\d{2}:\d{2}$/', (string) $entry['open'])
+                && preg_match('/^\d{2}:\d{2}$/', (string) $entry['close'])
+            ) {
+                $schedule[$day] = ['open' => $entry['open'], 'close' => $entry['close']];
+            } else {
+                $schedule[$day] = null;
+            }
+        }
+
+        return $schedule;
+    }
+}
+
+if (! function_exists('working_schedule_lines')) {
+    /**
+     * Human-readable opening hours, grouping consecutive days that share hours.
+     *
+     * @return array<int, array{days: string, hours: string, closed: bool, open: ?string, close: ?string}>
+     */
+    function working_schedule_lines(?array $schedule = null): array
+    {
+        $schedule ??= working_schedule();
+        $lines = [];
+        $start = 0;
+
+        while ($start <= 6) {
+            $current = $schedule[$start] ?? null;
+            $end = $start;
+
+            while ($end + 1 <= 6 && ($schedule[$end + 1] ?? null) === $current) {
+                $end++;
+            }
+
+            $lines[] = [
+                'days' => $start === $end
+                    ? __('ui.days.'.$start)
+                    : __('ui.days.'.$start).' – '.__('ui.days.'.$end),
+                'hours' => $current === null
+                    ? __('ui.working_hours.closed')
+                    : $current['open'].' – '.$current['close'],
+                'closed' => $current === null,
+                'open' => $current['open'] ?? null,
+                'close' => $current['close'] ?? null,
+            ];
+
+            $start = $end + 1;
+        }
+
+        return $lines;
+    }
+}

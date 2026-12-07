@@ -1,0 +1,166 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+title Nahya Luxury Motors - Entity Relationship Diagram (ERD)
+
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(255)
+  email : VARCHAR(255) <<UQ>>
+  password : VARCHAR(255)
+  role : VARCHAR(20)
+  phone : VARCHAR(30)
+  is_active : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "brands" as brands {
+  * id : BIGINT <<PK>>
+  --
+  name : VARCHAR(80) <<UQ>>
+  slug : VARCHAR(80) <<UQ>>
+  country : VARCHAR(80)
+  logo_path : VARCHAR(255)
+}
+
+entity "car_models" as models {
+  * id : BIGINT <<PK>>
+  --
+  brand_id : BIGINT <<FK>>
+  name : VARCHAR(100)
+  body_type : ENUM
+}
+
+entity "cars" as cars {
+  * id : BIGINT <<PK>>
+  --
+  brand_id : BIGINT <<FK>>
+  car_model_id : BIGINT <<FK>>
+  created_by : BIGINT <<FK>>
+  stock_no : VARCHAR(30) <<UQ>>
+  title : VARCHAR(160)
+  year : SMALLINT
+  price : DECIMAL(12,2)
+  cost_price : DECIMAL(12,2)
+  mileage : INT
+  transmission : ENUM
+  fuel_type : ENUM
+  body_type : ENUM
+  color : VARCHAR(40)
+  engine : VARCHAR(60)
+  horsepower : SMALLINT
+  torque : SMALLINT
+  drivetrain : VARCHAR(30)
+  seats : TINYINT
+  condition : ENUM
+  description : TEXT
+  status : ENUM
+  is_featured : BOOLEAN
+  deleted_at : TIMESTAMP
+}
+
+entity "car_images" as images {
+  * id : BIGINT <<PK>>
+  --
+  car_id : BIGINT <<FK>>
+  path : VARCHAR(255)
+  is_primary : BOOLEAN
+  sort_order : TINYINT
+}
+
+entity "customers" as customers {
+  * id : BIGINT <<PK>>
+  --
+  full_name : VARCHAR(120)
+  email : VARCHAR(160)
+  phone : VARCHAR(30)
+  national_id : VARCHAR(30)
+  city : VARCHAR(80)
+  address : VARCHAR(255)
+  notes : TEXT
+}
+
+entity "sales" as sales {
+  * id : BIGINT <<PK>>
+  --
+  invoice_no : VARCHAR(40) <<UQ>>
+  car_id : BIGINT <<FK>>
+  customer_id : BIGINT <<FK>>
+  user_id : BIGINT <<FK>>
+  sale_price : DECIMAL(12,2)
+  discount : DECIMAL(12,2)
+  total_amount : DECIMAL(12,2)
+  payment_method : ENUM
+  payment_status : ENUM
+  sale_date : DATE
+  notes : TEXT
+}
+
+entity "payments" as payments {
+  * id : BIGINT <<PK>>
+  --
+  sale_id : BIGINT <<FK>>
+  amount : DECIMAL(12,2)
+  method : ENUM
+  reference : VARCHAR(80)
+  paid_at : TIMESTAMP
+}
+
+entity "test_drives" as drives {
+  * id : BIGINT <<PK>>
+  --
+  car_id : BIGINT <<FK>>
+  full_name : VARCHAR(120)
+  phone : VARCHAR(30)
+  email : VARCHAR(160)
+  preferred_date : DATE
+  preferred_time : TIME
+  status : ENUM
+  notes : TEXT
+}
+
+entity "inquiries" as inquiries {
+  * id : BIGINT <<PK>>
+  --
+  car_id : BIGINT <<FK>>
+  name : VARCHAR(120)
+  email : VARCHAR(160)
+  phone : VARCHAR(30)
+  message : TEXT
+  status : ENUM
+}
+
+entity "audit_logs" as audit {
+  * id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  action : VARCHAR(40)
+  table_name : VARCHAR(60)
+  record_id : BIGINT
+  old_values : JSON
+  new_values : JSON
+  ip_address : VARCHAR(45)
+  created_at : TIMESTAMP
+}
+
+entity "settings" as settings {
+  * key : VARCHAR(60) <<PK>>
+  --
+  value : TEXT
+}
+
+users ||--o{ cars : "created_by"
+brands ||--o{ models : "has"
+brands ||--o{ cars : "has"
+models ||--o{ cars : "has"
+cars ||--o{ images : "has"
+cars ||--o{ sales : "sold in"
+cars ||--o{ drives : "booked for"
+cars ||--o{ inquiries : "about"
+customers ||--o{ sales : "buys"
+users ||--o{ sales : "records"
+sales ||--o{ payments : "paid by"
+users ||--o{ audit : "performs"
+@enduml

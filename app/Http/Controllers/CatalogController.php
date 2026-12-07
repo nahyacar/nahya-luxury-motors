@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Brand;
+use App\Models\Car;
+use Illuminate\Http\Request;
+
+class CatalogController extends Controller
+{
+    public function index(Request $request)
+    {
+        $filters = $request->only([
+            'brand_id', 'body_type', 'transmission', 'fuel_type', 'condition',
+            'year_from', 'year_to', 'min_price', 'max_price', 'search',
+        ]);
+        $filters['min_price'] = parse_number($filters['min_price'] ?? null);
+        $filters['max_price'] = parse_number($filters['max_price'] ?? null);
+        $filters['status'] = 'available';
+
+        $cars = Car::with(['brand', 'carModel', 'images'])
+            ->filter($filters)
+            ->sortBy($request->query('sort'))
+            ->paginate(9)
+            ->withQueryString();
+
+        $featuredBrands = Brand::query()
+            ->withCount(['cars as available_cars_count' => fn ($query) => $query->where('status', 'available')])
+            ->whereHas('cars', fn ($query) => $query->where('status', 'available'))
+            ->orderByDesc('available_cars_count')
+            ->orderBy('name')
+            ->take(10)
+            ->get();
+
+        $stats = [
+            'available' => Car::where('status', 'available')->count(),
+            'sold' => Car::where('status', 'sold')->count(),
+            'brands' => Brand::count(),
+        ];
+
+        return view('public.home', compact('cars', 'featuredBrands', 'stats'));
+    }
+
+    public function show(Car $car)
+    {
+        $car->load(['brand', 'carModel', 'images']);
+
+        $similar = Car::with(['brand', 'images'])
+            ->available()
+            ->where('brand_id', $car->brand_id)
+            ->where('id', '!=', $car->id)
+            ->take(3)
+            ->get();
+
+        return view('public.show', compact('car', 'similar'));
+    }
+}

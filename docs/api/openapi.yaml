@@ -1,0 +1,654 @@
+openapi: 3.0.3
+info:
+  title: Nahya Luxury Motors API
+  description: |
+    REST API for the Nahya Luxury Motors car showroom.
+
+    **Authentication** — call `POST /auth/login` and send the returned token as
+    `Authorization: Bearer <token>` on every protected endpoint.
+
+    **Envelope** — every response contains `success`, `message` and `data`.
+  version: 1.0.0
+  contact:
+    name: Nahya Luxury Motors
+    email: sales@nahya-motors.com
+servers:
+  - url: http://127.0.0.1:8100/api/v1
+    description: Local development server
+tags:
+  - name: Auth
+  - name: Cars
+  - name: Brands
+  - name: Customers
+  - name: Sales
+  - name: Inquiries
+  - name: Reports
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Obtain a bearer token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@nahya.com
+                password:
+                  type: string
+                  example: Admin@12345
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string, example: Login successful }
+                  data:
+                    type: object
+                    properties:
+                      user: { $ref: '#/components/schemas/User' }
+                      token: { type: string, example: '1|zCIwVAWckc...' }
+                      token_type: { type: string, example: Bearer }
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current authenticated account (administrator or staff)
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/User' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token
+      responses:
+        '200':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cars:
+    get:
+      tags: [Cars]
+      summary: List cars
+      security: []
+      parameters:
+        - { in: query, name: brand_id, schema: { type: integer } }
+        - { in: query, name: body_type, schema: { type: string, enum: [sedan, suv, coupe, convertible, hatchback, pickup] } }
+        - { in: query, name: transmission, schema: { type: string, enum: [automatic, manual] } }
+        - { in: query, name: fuel_type, schema: { type: string, enum: [petrol, diesel, hybrid, electric] } }
+        - { in: query, name: condition, schema: { type: string, enum: [new, used] } }
+        - { in: query, name: year_from, schema: { type: integer } }
+        - { in: query, name: year_to, schema: { type: integer } }
+        - { in: query, name: min_price, schema: { type: number } }
+        - { in: query, name: max_price, schema: { type: number } }
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: sort, schema: { type: string, enum: [price_asc, price_desc, year_desc, mileage_asc] } }
+        - { in: query, name: status, schema: { type: string, enum: [available, reserved, sold, all] }, description: Defaults to available for public users }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+        - { in: query, name: per_page, schema: { type: integer, default: 12 } }
+        - { in: query, name: locale, schema: { type: string, enum: [ar, en, he] }, description: Interface language; falls back to Accept-Language then Arabic }
+      responses:
+        '200':
+          description: Paginated cars
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Car' }
+                      meta: { $ref: '#/components/schemas/PaginationMeta' }
+    post:
+      tags: [Cars]
+      summary: Create a car
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CarInput'
+                - type: object
+                  properties:
+                    images:
+                      type: array
+                      items: { type: string, format: binary }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Car' }
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /cars/{id}:
+    get:
+      tags: [Cars]
+      summary: Car details
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CarId'
+        - { in: query, name: locale, schema: { type: string, enum: [ar, en, he] }, description: Interface language }
+      responses:
+        '200':
+          description: Car
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Car' }
+        '404':
+          description: Not found
+    put:
+      tags: [Cars]
+      summary: Update a car
+      parameters:
+        - $ref: '#/components/parameters/CarId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CarInput' }
+      responses:
+        '200':
+          description: Updated
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Cars]
+      summary: Delete a car (soft delete)
+      parameters:
+        - $ref: '#/components/parameters/CarId'
+      responses:
+        '200':
+          description: Deleted
+        '409':
+          description: Car has sales records
+  /cars/{id}/images:
+    post:
+      tags: [Cars]
+      summary: Upload car images
+      parameters:
+        - $ref: '#/components/parameters/CarId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [images]
+              properties:
+                images:
+                  type: array
+                  items: { type: string, format: binary }
+      responses:
+        '201':
+          description: Images uploaded
+
+  /brands:
+    get:
+      tags: [Brands]
+      summary: List brands with models
+      security: []
+      responses:
+        '200':
+          description: Brands
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Brand' }
+    post:
+      tags: [Brands]
+      summary: Create a brand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, example: Maserati }
+                country: { type: string, example: Italy }
+      responses:
+        '201':
+          description: Created
+
+  /customers:
+    get:
+      tags: [Customers]
+      summary: List customers
+      parameters:
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: page, schema: { type: integer } }
+      responses:
+        '200':
+          description: Paginated customers
+    post:
+      tags: [Customers]
+      summary: Create a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerInput' }
+      responses:
+        '201':
+          description: Created
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /customers/{id}:
+    get:
+      tags: [Customers]
+      summary: Customer with purchase history
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Customer
+    put:
+      tags: [Customers]
+      summary: Update a customer
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerInput' }
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags: [Customers]
+      summary: Delete a customer
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Deleted
+        '409':
+          description: Customer has sales
+
+  /sales:
+    get:
+      tags: [Sales]
+      summary: List sales
+      parameters:
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: payment_status, schema: { type: string, enum: [paid, partial, pending] } }
+      responses:
+        '200':
+          description: Paginated sales
+    post:
+      tags: [Sales]
+      summary: Record a sale (sp_create_sale)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaleInput' }
+      responses:
+        '201':
+          description: Sale completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Sale' }
+        '422':
+          description: Validation error or car not available
+  /sales/{id}:
+    get:
+      tags: [Sales]
+      summary: Sale with payments
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Sale
+
+  /inquiries:
+    get:
+      tags: [Inquiries]
+      summary: List inquiries
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [new, read, replied] } }
+      responses:
+        '200':
+          description: Paginated inquiries
+    post:
+      tags: [Inquiries]
+      summary: Submit an inquiry (public)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, message]
+              properties:
+                car_id: { type: integer, nullable: true }
+                name: { type: string }
+                email: { type: string, format: email, nullable: true }
+                phone: { type: string }
+                message: { type: string }
+      responses:
+        '201':
+          description: Submitted
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /inquiries/{id}/status:
+    patch:
+      tags: [Inquiries]
+      summary: Update inquiry status
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [new, read, replied] }
+      responses:
+        '200':
+          description: Updated
+
+  /reports/dashboard:
+    get:
+      tags: [Reports]
+      summary: Dashboard KPIs
+      responses:
+        '200':
+          description: Aggregated statistics
+  /reports/inventory:
+    get:
+      tags: [Reports]
+      summary: Inventory value per brand (v_inventory_value)
+      responses:
+        '200':
+          description: Inventory rows
+  /reports/sales:
+    get:
+      tags: [Reports]
+      summary: Sales summary (v_sales_summary)
+      responses:
+        '200':
+          description: Paginated sales rows
+  /reports/monthly:
+    get:
+      tags: [Reports]
+      summary: Monthly sales (v_monthly_sales)
+      responses:
+        '200':
+          description: Monthly rows
+  /reports/monthly-procedure:
+    get:
+      tags: [Reports]
+      summary: Monthly report (sp_monthly_report)
+      parameters:
+        - { in: query, name: year, required: true, schema: { type: integer }, example: 2026 }
+        - { in: query, name: month, required: true, schema: { type: integer }, example: 11 }
+      responses:
+        '200':
+          description: Procedure result
+  /reports/brand-stock/{brandId}:
+    get:
+      tags: [Reports]
+      summary: Brand stock (sp_brand_stock)
+      parameters:
+        - { in: path, name: brandId, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Procedure result
+  /reports/customer-purchases:
+    get:
+      tags: [Reports]
+      summary: Customer ranking (v_customer_purchases)
+      responses:
+        '200':
+          description: Customers ordered by spending
+  /audit-logs:
+    get:
+      tags: [Reports]
+      summary: Latest audit-log entries
+      responses:
+        '200':
+          description: Paginated audit logs
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum token
+  parameters:
+    CarId:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer }
+  responses:
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, example: admin }
+        is_active: { type: boolean }
+    PaginationMeta:
+      type: object
+      properties:
+        current_page: { type: integer }
+        per_page: { type: integer }
+        total: { type: integer }
+        last_page: { type: integer }
+    Car:
+      type: object
+      properties:
+        id: { type: integer }
+        stock_no: { type: string, example: NLM-0001 }
+        title: { type: string }
+        brand:
+          type: object
+          properties:
+            id: { type: integer }
+            name: { type: string, description: English brand name }
+            name_he: { type: string, nullable: true, description: Hebrew brand name }
+            display_name: { type: string, description: Brand name in the requested locale }
+        model: { type: string, nullable: true, description: Model name in the requested locale }
+        year: { type: integer }
+        age: { type: integer }
+        price: { type: number, example: 950000 }
+        formatted_price: { type: string, example: '₪950,000' }
+        currency: { type: string, example: ILS }
+        mileage: { type: integer }
+        previous_owners: { type: integer, nullable: true, description: 'Number of owners before the showroom' }
+        transmission: { type: string }
+        fuel_type: { type: string }
+        body_type: { type: string }
+        color: { type: string }
+        engine: { type: string, nullable: true }
+        horsepower: { type: integer, nullable: true }
+        torque: { type: integer, nullable: true, description: 'Torque in Nm' }
+        drivetrain: { type: string, nullable: true, enum: ['4x4', '4x2'], description: '4x4 = four-wheel drive, 4x2 = two-wheel drive' }
+        seats: { type: integer }
+        condition: { type: string }
+        status: { type: string }
+        is_featured: { type: boolean }
+        primary_image: { type: string, nullable: true }
+        images:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              url: { type: string }
+              is_primary: { type: boolean }
+              sort_order: { type: integer, description: Display order within the gallery }
+    CarInput:
+      type: object
+      required: [brand_id, title, year, price]
+      properties:
+        brand_id: { type: integer, example: 1 }
+        car_model_id: { type: integer, nullable: true }
+        stock_no: { type: string, nullable: true }
+        title: { type: string, example: 'Mercedes-Benz S 580' }
+        year: { type: integer, example: 2023 }
+        price: { type: number, example: 950000 }
+        cost_price: { type: number, nullable: true }
+        mileage: { type: integer, example: 12000 }
+        previous_owners: { type: integer, nullable: true, example: 2, description: 'Owners before the showroom (0 for a new car)' }
+        transmission: { type: string, enum: [automatic, manual] }
+        fuel_type: { type: string, enum: [petrol, diesel, hybrid, electric] }
+        body_type: { type: string, enum: [sedan, suv, coupe, convertible, hatchback, pickup] }
+        color: { type: string }
+        engine: { type: string }
+        horsepower: { type: integer }
+        torque: { type: integer }
+        drivetrain: { type: string, enum: ['4x4', '4x2'], description: '4x4 = four-wheel drive, 4x2 = two-wheel drive' }
+        seats: { type: integer }
+        condition: { type: string, enum: [new, used] }
+        status: { type: string, enum: [available, reserved, sold] }
+        is_featured: { type: boolean }
+    Brand:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        country: { type: string }
+        cars_count: { type: integer }
+        models:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              name: { type: string }
+              body_type: { type: string }
+    CustomerInput:
+      type: object
+      required: [full_name, phone]
+      properties:
+        full_name: { type: string }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string }
+        national_id: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        address: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+    SaleInput:
+      type: object
+      required: [car_id, sale_price]
+      properties:
+        car_id: { type: integer }
+        customer_id: { type: integer, description: 'Existing customer; alternatively send national_id' }
+        national_id: { type: string, example: '034567891', description: '9-digit Israeli ID used to find the customer' }
+        sale_price: { type: number, example: 490000 }
+        discount: { type: number, example: 10000 }
+        payment_method: { type: string, enum: [cash, bank_transfer, check, installment, financing, card], description: 'Legacy single method; ignored when payments are sent' }
+        payments:
+          type: array
+          description: One or more payment rows; the sale is marked mixed when more than one method is used, and partial when the total is below the invoice
+          items: { $ref: '#/components/schemas/PaymentInput' }
+        notes: { type: string }
+    PaymentInput:
+      type: object
+      required: [method, amount]
+      properties:
+        method: { type: string, enum: [cash, bank_transfer, check, installment, financing, card] }
+        amount: { type: number, example: 450000 }
+        reference: { type: string, nullable: true, example: 'Cheque 1042' }
+    Payment:
+      type: object
+      properties:
+        id: { type: integer }
+        method: { type: string }
+        amount: { type: number }
+        reference: { type: string, nullable: true }
+        paid_at: { type: string, format: date-time }
+    Sale:
+      type: object
+      properties:
+        id: { type: integer }
+        invoice_no: { type: string, example: INV-20261130-00005 }
+        car: { type: string }
+        customer: { type: string }
+        sold_by: { type: string }
+        sale_price: { type: number }
+        discount: { type: number }
+        total_amount: { type: number }
+        payment_method: { type: string }
+        payment_status: { type: string, enum: [paid, partial, pending] }
+        payments:
+          type: array
+          items: { $ref: '#/components/schemas/Payment' }
+        sale_date: { type: string, format: date }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
