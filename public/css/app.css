@@ -1315,6 +1315,23 @@ html[data-theme="dark"] .auth-brand .logo-light { display: block; }
 }
 .side-nav a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
 .side-nav a.active { background: var(--brand); color: var(--ink); font-weight: 700; }
+.side-nav .nav-badge {
+    margin-inline-start: auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.side-nav a.active .nav-badge { background: var(--ink); color: #fff; }
 .side-nav .sep { height: 1px; background: rgba(255, 255, 255, 0.1); margin: 12px 0; }
 .sidebar .btn-outline { border-color: rgba(255, 255, 255, 0.22); color: #fff; background: transparent; }
 .sidebar .btn-outline:hover { background: var(--brand); color: var(--ink); border-color: var(--brand); }

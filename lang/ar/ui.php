@@ -402,6 +402,7 @@ return [
             'save' => 'حفظ',
             'empty_inquiries' => 'لا توجد استفسارات.',
             'general' => 'استفسار عام',
+            'unanswered_badge' => ':count استفسار بانتظار الرد',
         ],
 
         'customers' => [

@@ -402,6 +402,7 @@ return [
             'save' => 'Save',
             'empty_inquiries' => 'No inquiries.',
             'general' => 'General inquiry',
+            'unanswered_badge' => ':count unanswered inquiries',
         ],
 
         'customers' => [

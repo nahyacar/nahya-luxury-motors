@@ -25,7 +25,7 @@ class DashboardController extends Controller
             'revenue' => (float) Sale::sum('total_amount'),
             'month_revenue' => (float) Sale::whereYear('sale_date', $today->year)->whereMonth('sale_date', $today->month)->sum('total_amount'),
             'inventory_value' => (float) Car::where('status', '!=', 'sold')->sum('price'),
-            'new_inquiries' => Inquiry::where('status', 'new')->count(),
+            'new_inquiries' => Inquiry::unanswered()->count(),
         ];
 
         $recentSales = DB::table('v_sales_summary')->latest('sale_date')->limit(6)->get();

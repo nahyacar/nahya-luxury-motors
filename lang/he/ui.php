@@ -402,6 +402,7 @@ return [
             'save' => 'שמירה',
             'empty_inquiries' => 'אין פניות.',
             'general' => 'פנייה כללית',
+            'unanswered_badge' => ':count פניות שממתינות לתשובה',
         ],
 
         'customers' => [

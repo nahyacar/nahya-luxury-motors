@@ -24,4 +24,12 @@ class Inquiry extends Model
     {
         return $this->belongsTo(Car::class);
     }
+
+    /**
+     * Inquiries the showroom has not answered yet.
+     */
+    public function scopeUnanswered($query)
+    {
+        return $query->where('status', '!=', 'replied');
+    }
 }

@@ -34,7 +34,13 @@
             <a href="{{ route('admin.cars.index') }}" class="{{ request()->routeIs('admin.cars.*') ? 'active' : '' }}">🚗 {{ __('ui.admin.cars.heading') }}</a>
             <a href="{{ route('admin.sales.index') }}" class="{{ request()->routeIs('admin.sales.*') ? 'active' : '' }}">🧾 {{ __('ui.admin.sales.heading') }}</a>
             <a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">👥 {{ __('ui.admin.customers.heading') }}</a>
-            <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">📅 {{ __('ui.admin.bookings.heading') }}</a>
+            <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
+                <span>📅 {{ __('ui.admin.bookings.heading') }}</span>
+                @php($pendingInquiries = (int) ($unansweredInquiries ?? 0))
+                @if ($pendingInquiries > 0)
+                    <span class="nav-badge" title="{{ __('ui.admin.bookings.unanswered_badge', ['count' => $pendingInquiries]) }}" aria-label="{{ __('ui.admin.bookings.unanswered_badge', ['count' => $pendingInquiries]) }}">{{ $pendingInquiries > 99 ? '99+' : $pendingInquiries }}</span>
+                @endif
+            </a>
             <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">📈 {{ __('ui.admin.reports.heading') }}</a>
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('admin.activity.index') }}" class="{{ request()->routeIs('admin.activity.*') ? 'active' : '' }}">🕘 {{ __('ui.admin.activity.heading') }}</a>
