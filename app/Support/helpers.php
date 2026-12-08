@@ -381,6 +381,12 @@ if (! function_exists('brand_asset_url')) {
 
         $disk = Storage::disk('public');
 
+        // The local disk needs an existence check and a cache-busting stamp.
+        // Object storage keys change on every upload, so the URL is enough.
+        if (config('filesystems.disks.public.driver') !== 'local') {
+            return $disk->url($stored);
+        }
+
         if (! $disk->exists($stored)) {
             return $fallback;
         }

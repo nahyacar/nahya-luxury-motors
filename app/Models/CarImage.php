@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class CarImage extends Model
 {
@@ -28,6 +29,6 @@ class CarImage extends Model
     {
         return str_starts_with($this->path, 'http')
             ? $this->path
-            : asset('storage/'.ltrim($this->path, '/'));
+            : Storage::disk('public')->url(ltrim($this->path, '/'));
     }
 }
