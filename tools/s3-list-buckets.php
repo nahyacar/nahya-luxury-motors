@@ -1,5 +1,7 @@
 <?php
 
+use Aws\S3\S3Client;
+
 require __DIR__.'/../vendor/autoload.php';
 
 $endpoint = getenv('SUPABASE_STORAGE_ENDPOINT') ?: 'https://xlaouitsopuwocapxlzg.storage.supabase.co/storage/v1/s3';
@@ -19,7 +21,7 @@ if (getenv('CA_BUNDLE_PATH')) {
     $options['http'] = ['verify' => getenv('CA_BUNDLE_PATH')];
 }
 
-$client = new Aws\S3\S3Client($options);
+$client = new S3Client($options);
 
 try {
     $buckets = $client->listBuckets();

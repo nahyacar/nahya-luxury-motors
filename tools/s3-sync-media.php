@@ -1,5 +1,7 @@
 <?php
 
+use Aws\S3\S3Client;
+
 /**
  * One-off helper: upload the local public storage tree to the Supabase bucket.
  *
@@ -29,7 +31,7 @@ if (getenv('CA_BUNDLE_PATH')) {
     $options['http'] = ['verify' => getenv('CA_BUNDLE_PATH')];
 }
 
-$client = new Aws\S3\S3Client($options);
+$client = new S3Client($options);
 
 $mime = static function (string $path): string {
     return match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {

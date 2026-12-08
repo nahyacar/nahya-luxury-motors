@@ -331,20 +331,26 @@ if (! function_exists('set_audit_context')) {
                 ? User::find($userId)
                 : auth()->user();
 
-            $values = [
-                (string) ($user?->id ?? ''),
-                (string) ($user?->name ?? ''),
-                (string) request()->ip(),
-                substr((string) request()->userAgent(), 0, 500),
-            ];
+            $ip = (string) request()->ip();
+            $userAgent = substr((string) request()->userAgent(), 0, 500);
 
             if (DB::connection()->getDriverName() === 'pgsql') {
                 DB::select(
                     "SELECT set_config('app.audit_user_id', ?, false), set_config('app.audit_user_name', ?, false), set_config('app.audit_ip', ?, false), set_config('app.audit_user_agent', ?, false)",
-                    $values
+                    [
+                        (string) ($user?->id ?? ''),
+                        (string) ($user?->name ?? ''),
+                        $ip,
+                        $userAgent,
+                    ]
                 );
             } else {
-                DB::statement('SET @audit_user_id = ?, @audit_user_name = ?, @audit_ip = ?, @audit_user_agent = ?', $values);
+                DB::statement('SET @audit_user_id = ?, @audit_user_name = ?, @audit_ip = ?, @audit_user_agent = ?', [
+                    $user?->id,
+                    $user?->name,
+                    $ip,
+                    $userAgent,
+                ]);
             }
         } catch (Throwable) {
             // The connection may not support session variables (e.g. SQLite tests).
