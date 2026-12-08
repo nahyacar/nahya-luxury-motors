@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,9 +63,66 @@ class InquiryBadgeTest extends TestCase
         $inquiry = $this->inquiry('new', 'New Lead');
 
         $this->actingAs($this->admin())
-            ->patch(route('admin.bookings.inquiries.update', $inquiry), ['status' => 'replied'])
+            ->patch(route('admin.bookings.inquiries.update'), [
+                'statuses' => [$inquiry->id => 'replied'],
+            ])
             ->assertRedirect();
 
         $this->assertSame(0, Inquiry::unanswered()->count());
+    }
+
+    public function test_one_save_updates_every_inquiry_at_once(): void
+    {
+        $first = $this->inquiry('new', 'First Lead');
+        $second = $this->inquiry('read', 'Second Lead');
+        $third = $this->inquiry('new', 'Third Lead');
+
+        $this->actingAs($this->admin())
+            ->patch(route('admin.bookings.inquiries.update'), [
+                'statuses' => [
+                    $first->id => 'replied',
+                    $second->id => 'replied',
+                    $third->id => 'read',
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame('replied', $first->fresh()->status);
+        $this->assertSame('replied', $second->fresh()->status);
+        $this->assertSame('read', $third->fresh()->status);
+        $this->assertSame(1, Inquiry::unanswered()->count());
+        $this->assertSame(3, AuditLog::where('table_name', 'inquiries')->where('action', 'UPDATE')->count());
+    }
+
+    public function test_statuses_must_be_valid(): void
+    {
+        $inquiry = $this->inquiry('new', 'New Lead');
+
+        $this->actingAs($this->admin())
+            ->patch(route('admin.bookings.inquiries.update'), [
+                'statuses' => [$inquiry->id => 'archived'],
+            ])
+            ->assertSessionHasErrors('statuses.'.$inquiry->id);
+
+        $this->assertSame('new', $inquiry->fresh()->status);
+    }
+
+    public function test_bookings_page_has_a_single_save_button(): void
+    {
+        $this->inquiry('new', 'New Lead');
+
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.bookings.index', ['locale' => 'en']));
+
+        $response->assertOk();
+        $response->assertSee('Save all changes');
+        $response->assertSee('statuses[', false);
+
+        $html = $response->getContent();
+        $form = substr($html, (int) strpos($html, 'id="inquiries-form"'));
+        $form = substr($form, 0, (int) strpos($form, '</form>'));
+
+        $this->assertSame(1, substr_count($form, 'type="submit"'));
     }
 }

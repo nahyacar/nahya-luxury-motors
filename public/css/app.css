@@ -1348,6 +1348,9 @@ html[data-theme="dark"] .auth-brand .logo-light { display: block; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
 .page-head p { color: var(--muted); font-size: 14px; }
+.bulk-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.bulk-hint { color: var(--amber); font-size: 13px; font-weight: 600; }
+.data tbody tr.is-dirty { background: var(--amber-soft); }
 
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
 .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }

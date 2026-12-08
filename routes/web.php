@@ -60,7 +60,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
     Route::delete('customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
 
     Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
-    Route::patch('bookings/inquiries/{inquiry}', [BookingController::class, 'updateInquiry'])->name('bookings.inquiries.update');
+    Route::patch('bookings/inquiries', [BookingController::class, 'updateInquiries'])->name('bookings.inquiries.update');
 
     Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
 
