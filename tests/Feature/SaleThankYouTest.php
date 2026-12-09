@@ -181,8 +181,10 @@ class SaleThankYouTest extends TestCase
         $this->assertStringContainsString($sale->invoice_no, $html);
         $this->assertStringContainsString('Mercedes-Benz S 580', $html);
         $this->assertStringContainsString(money($sale->total_amount), $html);
-        $this->assertStringContainsString('תודה שרכשת', $html);
-        $this->assertStringContainsString('החשבונית שלך מצורפת', $html);
+        $this->assertStringContainsString('תודה שנתת בנו אמון', $html);
+        $this->assertStringContainsString('החשבונית הרשמית מצורפת', $html);
+        $this->assertStringContainsString(brand_asset_url('light'), $html);
+        $this->assertStringContainsString('Nahya Luxury Motors', $html);
         $this->assertStringNotContainsString('شكرًا', $html);
 
         $text = view('emails.sale-thank-you-text', [
@@ -192,7 +194,7 @@ class SaleThankYouTest extends TestCase
 
         $this->assertStringContainsString($customer->full_name, $text);
         $this->assertStringContainsString('Mercedes-Benz S 580', $text);
-        $this->assertStringContainsString('תודה שרכשת', $text);
+        $this->assertStringContainsString('תודה שנתת בנו אמון', $text);
         $this->assertStringNotContainsString('شكرًا', $text);
     }
 }

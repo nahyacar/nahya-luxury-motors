@@ -426,6 +426,86 @@ if (! function_exists('brand_asset_url')) {
     }
 }
 
+if (! function_exists('brand_asset_data_uri')) {
+    /**
+     * Embed a brand asset directly in a document as a data URI. Used by the
+     * PDF invoice, where the renderer cannot reliably fetch remote files.
+     */
+    function brand_asset_data_uri(string $variant, bool $onWhite = false): string
+    {
+        $defaults = [
+            'dark' => 'images/brand/nahya-lockup.png',
+            'light' => 'images/brand/nahya-lockup-light.png',
+            'mark' => 'images/brand/nahya-mark.png',
+            'favicon' => 'favicon.png',
+        ];
+
+        $relative = $defaults[$variant] ?? $defaults['dark'];
+        $stored = Setting::get("brand.{$variant}");
+        $bytes = null;
+        $mime = 'image/png';
+
+        if (is_string($stored) && trim($stored) !== '') {
+            try {
+                $disk = Storage::disk('public');
+                if ($disk->exists($stored)) {
+                    $bytes = $disk->get($stored);
+                    $mime = $disk->mimeType($stored) ?: $mime;
+                }
+            } catch (Throwable) {
+                $bytes = null;
+            }
+        }
+
+        if ($bytes === null) {
+            $path = public_path($relative);
+            if (! is_file($path)) {
+                return '';
+            }
+            $bytes = file_get_contents($path);
+            $mime = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+                'jpg', 'jpeg' => 'image/jpeg',
+                'webp' => 'image/webp',
+                'ico' => 'image/x-icon',
+                default => 'image/png',
+            };
+        }
+
+        if ($bytes === false || $bytes === '') {
+            return '';
+        }
+
+        // PDF renderers can flatten PNG transparency into grayscale. Composite
+        // the artwork onto white so printed invoices keep the gold tones.
+        if ($onWhite) {
+            $image = @imagecreatefromstring($bytes);
+
+            if ($image !== false) {
+                $width = imagesx($image);
+                $height = imagesy($image);
+                $flat = imagecreatetruecolor($width, $height);
+                imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+                imagealphablending($flat, true);
+                imagecopy($flat, $image, 0, 0, 0, 0, $width, $height);
+
+                ob_start();
+                imagepng($flat, null, 9);
+                $flattened = ob_get_clean();
+
+                if (is_string($flattened) && $flattened !== '') {
+                    $bytes = $flattened;
+                    $mime = 'image/png';
+                }
+
+                imagedestroy($flat);
+                imagedestroy($image);
+            }
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode($bytes);
+    }
+}
+
 if (! function_exists('working_schedule')) {
     /**
      * Weekly opening hours as an array keyed by day number (0 = Sunday).

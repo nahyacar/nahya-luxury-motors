@@ -41,8 +41,8 @@
 
                 <div class="field">
                     <label>{{ __('ui.auth.email') }}</label>
-                    <input type="text" name="email" class="input" value="{{ old('email', 'admin') }}"
-                           placeholder="admin@nahya.com" autocomplete="username"
+                    <input type="text" name="email" class="input" value="{{ old('email') }}"
+                           placeholder="name@example.com" autocomplete="username"
                            autocapitalize="none" spellcheck="false" required autofocus>
                     <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.auth.login_hint') }}</p>
                 </div>

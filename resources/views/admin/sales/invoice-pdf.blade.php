@@ -134,8 +134,13 @@
     <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom: 3px solid #c9a227; padding-bottom: 10px;">
         <tr>
             <td width="50%" style="text-align: right; vertical-align: top;">
-                <div class="brand">NAHYA</div>
-                <div class="brand-sub">LUXURY MOTORS</div>
+                @php($brandLogo = brand_asset_data_uri('dark', true))
+                @if ($brandLogo !== '')
+                    <img src="{{ $brandLogo }}" alt="Nahya Luxury Motors" style="height: 17mm;">
+                @else
+                    <div class="brand">NAHYA</div>
+                    <div class="brand-sub">LUXURY MOTORS</div>
+                @endif
             </td>
             <td width="50%" style="text-align: left; vertical-align: top;">
                 <div class="doc-title">חשבונית מכירה</div>

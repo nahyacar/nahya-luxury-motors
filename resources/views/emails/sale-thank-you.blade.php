@@ -3,66 +3,123 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>תודה על הרכישה — Nahya Luxury Motors</title>
+    <meta name="color-scheme" content="light only">
+    <title>תודה על הרכישה - Nahya Luxury Motors</title>
 </head>
-<body style="margin: 0; padding: 0; background: #0f172a; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1f2937;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #0f172a; padding: 32px 12px;">
+<body style="margin: 0; padding: 0; background: #0b1220; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1f2937; -webkit-text-size-adjust: 100%;">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent; mso-hide: all;">
+        תודה שנתת בנו אמון. החשבונית שלך מצורפת להודעה, וצוות Nahya Luxury Motors כאן לכל שאלה.
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0b1220; padding: 36px 12px;">
         <tr>
             <td align="center">
-                <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 600px; background: #ffffff; border-radius: 16px; overflow: hidden;">
+                <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 620px; background: #ffffff; border-radius: 18px; overflow: hidden;">
+
                     <tr>
-                        <td style="background: #0f172a; padding: 28px 24px; text-align: center;">
-                            <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 30px; letter-spacing: 7px; color: #ffffff;">NAHYA</div>
-                            <div style="margin-top: 6px; font-size: 11px; letter-spacing: 4px; color: #c9a227; text-transform: uppercase;">Luxury Motors</div>
+                        <td height="4" style="height: 4px; background: #c9a227; font-size: 0; line-height: 0;">&nbsp;</td>
+                    </tr>
+
+                    <tr>
+                        <td style="background: #0f172a; padding: 34px 24px 30px; text-align: center;">
+                            <a href="{{ url('/') }}" style="text-decoration: none; display: inline-block; color: #e2e8f0;">
+                                <img src="{{ brand_asset_url('light') }}"
+                                     alt="Nahya Luxury Motors"
+                                     width="160" height="66"
+                                     style="display: block; margin: 0 auto; border: 0; outline: none; text-decoration: none; width: 160px; height: auto; max-width: 160px;">
+                            </a>
                         </td>
                     </tr>
+
                     <tr>
-                        <td style="padding: 32px 32px 8px;">
-                            <p style="margin: 0 0 6px; font-size: 13px; letter-spacing: 2px; color: #a17c1a; text-transform: uppercase;">Nahya Luxury Motors</p>
-                            <h1 style="margin: 0 0 18px; font-size: 26px; line-height: 1.35; color: #0f172a;">תודה על הרכישה ועל האמון בנו</h1>
-                            <p style="margin: 0 0 14px; font-size: 16px; line-height: 1.8;">שלום {{ $customerName }},</p>
-                            <p style="margin: 0 0 22px; font-size: 16px; line-height: 1.8;">
-                                תודה שרכשת את <strong>{{ $sale->car?->title }}</strong>
-                                אצל <strong>Nahya Luxury Motors</strong>. אנו מודים לך על האמון בנו,
-                                ושמחים להיות חלק מהרגע המיוחד הזה.
+                        <td style="padding: 36px 36px 10px;">
+                            <p style="margin: 0 0 10px; font-size: 12px; letter-spacing: 3px; color: #a17c1a;">תודה על הרכישה</p>
+                            <h1 style="margin: 0 0 22px; font-size: 28px; line-height: 1.35; color: #0f172a; font-weight: 700;">תודה שנתת בנו אמון</h1>
+
+                            <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.9; color: #1f2937;">שלום <bdi>{{ $customerName }}</bdi>,</p>
+
+                            <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.9; color: #334155;">
+                                אנו שמחים שבחרת לרכוש את הרכב שלך אצלנו, ומודים לך על האמון שנתת בנו.
+                                זה כבוד גדול ללוות אותך ברגע המיוחד הזה.
                             </p>
 
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #f8f5ec; border: 1px solid #e7dfc9; border-radius: 12px; margin: 0 0 22px;">
+                            <p style="margin: 0 0 26px; font-size: 16px; line-height: 1.9; color: #334155;">
+                                מאחלים לך נסיעות בטוחות, רגעים של גאווה בכל פעם שאתה מניע את הרכב,
+                                והנאה מכל קילומטר. אנחנו כאן בשבילך גם אחרי המסירה.
+                            </p>
+
+                            <p style="margin: 0 0 12px; font-size: 13px; letter-spacing: 1px; color: #64748b;">פרטי הרכישה</p>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background: #fbf8ef; border: 1px solid #eadfbf; border-radius: 14px; margin: 0 0 24px;">
                                 <tr>
-                                    <td style="padding: 16px 18px; font-size: 14px; line-height: 2;">
-                                        <div><span style="color: #6b7280;">מספר חשבונית:</span> <strong style="color: #0f172a;">{{ $sale->invoice_no }}</strong></div>
-                                        <div><span style="color: #6b7280;">הרכב:</span> <strong style="color: #0f172a;">{{ $sale->car?->title }}</strong></div>
-                                        <div><span style="color: #6b7280;">סה״כ לתשלום:</span> <strong style="color: #a17c1a;">{{ money($sale->total_amount) }}</strong></div>
-                                        <div><span style="color: #6b7280;">תאריך הרכישה:</span> <strong style="color: #0f172a;">{{ $sale->sale_date?->format('d/m/Y') }}</strong></div>
+                                    <td style="padding: 18px 20px; border-right: 3px solid #c9a227; border-radius: 14px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                            <tr>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #64748b;">מספר חשבונית</td>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #0f172a; font-weight: 700; text-align: left;" dir="ltr">{{ $sale->invoice_no }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #64748b;">הרכב</td>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #0f172a; font-weight: 700; text-align: left;">{{ $sale->car?->title }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #64748b;">סה״כ לתשלום</td>
+                                                <td style="padding: 6px 0; font-size: 15px; color: #a17c1a; font-weight: 700; text-align: left;">{{ money($sale->total_amount) }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #64748b;">תאריך הרכישה</td>
+                                                <td style="padding: 6px 0; font-size: 14px; color: #0f172a; font-weight: 700; text-align: left;">{{ $sale->sale_date?->format('d/m/Y') }}</td>
+                                            </tr>
+                                        </table>
                                     </td>
                                 </tr>
                             </table>
 
-                            <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.8; color: #374151;">
-                                החשבונית שלך מצורפת להודעה זו כקובץ PDF לצורכי תיעוד.
+                            <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.9; color: #334155;">
+                                <span style="display: inline-block; background: #0f172a; color: #ffffff; font-size: 10px; letter-spacing: 1px; padding: 2px 7px; border-radius: 4px; vertical-align: middle;">PDF</span>
+                                החשבונית הרשמית מצורפת להודעה זו כקובץ PDF, לתיעוד ולשמירה.
                             </p>
 
-                            <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.8; color: #374151;">
-                                צוות הסוכנות עומד לרשותך בכל עת, לשאלות על הרכב או לשירותי אחריות וטיפול לאחר הרכישה.
+                            <p style="margin: 0 0 26px; font-size: 15px; line-height: 1.9; color: #334155;">
+                                צוות הסוכנות עומד לרשותך בכל עת לשאלות על הרכב, לאחריות ולטיפולים לאחר הרכישה.
                             </p>
 
-                            <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 24px 0;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 28px;">
+                                <tr>
+                                    <td align="center" style="background: #c9a227; border-radius: 8px;">
+                                        <a href="{{ url('/') }}" style="display: inline-block; padding: 12px 28px; font-size: 14px; font-weight: 700; color: #0f172a; text-decoration: none;">לאתר שלנו</a>
+                                    </td>
+                                </tr>
+                            </table>
 
-                            <p style="margin: 0; font-size: 15px; line-height: 1.8; color: #374151;">
-                                נשמח לראותך שוב,
-                                <br>
-                                <strong>צוות Nahya Luxury Motors</strong>
-                            </p>
+                            <p style="margin: 0 0 4px; font-size: 15px; line-height: 1.9; color: #334155;">בכבוד רב ובהערכה,</p>
+                            <p style="margin: 0; font-size: 16px; line-height: 1.9; color: #a17c1a; font-weight: 700;">צוות Nahya Luxury Motors</p>
                         </td>
                     </tr>
+
                     <tr>
-                        <td style="background: #f4f1e8; padding: 20px 24px; text-align: center; font-size: 13px; line-height: 1.9; color: #475569;">
-                            <div dir="ltr">{{ showroom_contact('phone') }} &nbsp;·&nbsp; {{ showroom_contact('email') }}</div>
+                        <td style="padding: 0 36px;"><div style="border-top: 1px solid #e7dfc9; font-size: 0; line-height: 0;">&nbsp;</div></td>
+                    </tr>
+
+                    <tr>
+                        <td style="background: #0f172a; padding: 28px 28px 24px; text-align: center; font-size: 13px; line-height: 2; color: #cbd5e1;">
+                            <div style="font-size: 12px; letter-spacing: 3px; color: #c9a227; margin-bottom: 10px;">NAHYA LUXURY MOTORS</div>
+                            <div dir="ltr">
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', showroom_contact('phone')) }}" style="color: #ffffff; text-decoration: none;">{{ showroom_contact('phone') }}</a>
+                                <span style="color: #64748b;">&nbsp;|&nbsp;</span>
+                                <a href="mailto:{{ showroom_contact('email') }}" style="color: #ffffff; text-decoration: none;">{{ showroom_contact('email') }}</a>
+                            </div>
                             <div>{{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif</div>
+                            <div style="margin-top: 10px;">
+                                <a href="{{ url('/') }}" style="color: #c9a227; text-decoration: none;">nahya-luxury-motors.onrender.com</a>
+                            </div>
                         </td>
                     </tr>
                 </table>
-                <p style="margin: 16px 0 0; font-size: 11px; color: #94a3b8;">הודעה אוטומטית לאחר השלמת עסקת מכירה.</p>
+
+                <p style="margin: 16px 0 0; font-size: 11px; line-height: 1.8; color: #94a3b8; text-align: center;">
+                    הודעה זו נשלחה אוטומטית לאחר השלמת עסקת מכירה.
+                </p>
             </td>
         </tr>
     </table>

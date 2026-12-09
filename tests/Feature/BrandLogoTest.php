@@ -130,4 +130,32 @@ class BrandLogoTest extends TestCase
 
         $this->assertNull(Setting::get('brand.dark'));
     }
+
+    public function test_the_bundled_gold_logo_is_the_default_everywhere(): void
+    {
+        $this->assertSame(asset('images/brand/nahya-lockup.png'), brand_asset_url('dark'));
+        $this->assertSame(asset('images/brand/nahya-lockup-light.png'), brand_asset_url('light'));
+        $this->assertSame(asset('images/brand/nahya-mark.png'), brand_asset_url('mark'));
+        $this->assertSame(asset('favicon.png'), brand_asset_url('favicon'));
+
+        $this->assertFileExists(public_path('images/brand/nahya-lockup.png'));
+        $this->assertFileExists(public_path('images/brand/nahya-lockup-light.png'));
+        $this->assertFileExists(public_path('images/brand/nahya-mark.png'));
+        $this->assertFileExists(public_path('favicon.png'));
+
+        $this->get('/?locale=en')
+            ->assertOk()
+            ->assertSee('images/brand/nahya-lockup.png', false)
+            ->assertSee('images/brand/nahya-lockup-light.png', false)
+            ->assertSee('favicon.png', false);
+    }
+
+    public function test_the_login_page_does_not_prefill_a_username(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('value="admin"', false)
+            ->assertDontSee('admin@nahya.com')
+            ->assertSee('name="email"', false);
+    }
 }

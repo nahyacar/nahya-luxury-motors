@@ -14,7 +14,6 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\LeadController;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'index'])->name('home');
@@ -86,20 +85,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
 
     Route::get('account', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('account', [AccountController::class, 'update'])->name('account.update');
-
-    Route::get('_mail-selftest', function () {
-        try {
-            Mail::raw(
-                "Production mail test from Nahya Luxury Motors.\n\nתודה שרכשת אצל Nahya Luxury Motors.",
-                function ($message) {
-                    $message->to('mhmdnhya96@gmail.com')
-                        ->subject('Nahya Luxury Motors - production mail test');
-                }
-            );
-
-            return response('MAIL SENT', 200);
-        } catch (Throwable $e) {
-            return response('MAIL FAILED: '.$e->getMessage(), 500);
-        }
-    })->name('mail.selftest');
 });
