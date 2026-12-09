@@ -108,6 +108,9 @@
             <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start;">
                 <div>
                     <strong>{{ $sale->invoice_no }}</strong>
+                    <div class="text-sm">
+                        <a href="{{ route('admin.sales.invoice', $sale) }}" target="_blank" rel="noopener">{{ __('ui.admin.sales.invoice_pdf') }}</a>
+                    </div>
                     <div class="muted text-sm">{{ __('ui.admin.sales.date') }}: {{ $sale->sale_date?->format('Y-m-d') }}</div>
                 </div>
                 <span class="badge {{ $statusClass }}">{{ __('ui.enums.payment_status.'.$sale->payment_status) }}</span>

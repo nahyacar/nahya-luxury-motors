@@ -42,7 +42,12 @@
             <tbody>
                 @forelse ($sales as $sale)
                     <tr>
-                        <td><strong>{{ $sale->invoice_no }}</strong></td>
+                        <td>
+                            <strong>{{ $sale->invoice_no }}</strong>
+                            <div class="text-sm">
+                                <a href="{{ route('admin.sales.invoice', $sale) }}" target="_blank" rel="noopener">{{ __('ui.admin.sales.invoice_pdf') }}</a>
+                            </div>
+                        </td>
                         <td>
                             {{ $sale->car?->title }}
                             <div class="muted text-sm">{{ $sale->car?->stock_no }}</div>

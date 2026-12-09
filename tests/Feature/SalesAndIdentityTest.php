@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\Car;
 use App\Models\Customer;
+use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -57,6 +58,8 @@ class SalesAndIdentityTest extends TestCase
 
         $this->assertSame('0521234567', normalize_phone('+972 52 123 4567'));
         $this->assertSame('052-123-4567', format_phone('+972521234567'));
+        $this->assertSame('+972521234567', e164_phone('052-123-4567'));
+        $this->assertSame('+972521234567', e164_phone('+972 52 123 4567'));
         $this->assertTrue(is_valid_israeli_phone('052-123-4567'));
 
         $this->assertSame(1250000, parse_number('1,250,000'));
@@ -70,29 +73,69 @@ class SalesAndIdentityTest extends TestCase
             'full_name' => 'Existing Buyer',
             'phone' => '052-123-4567',
             'national_id' => '034567891',
+            'city' => 'Tel Aviv',
+            'address' => 'Herzl 10',
         ]);
 
         $this->actingAs($admin)
             ->getJson(route('admin.customers.lookup', ['national_id' => '034567891']))
             ->assertOk()
             ->assertJsonPath('found', true)
-            ->assertJsonPath('customer.id', $customer->id);
+            ->assertJsonPath('customer.id', $customer->id)
+            ->assertJsonPath('customer.city', 'Tel Aviv')
+            ->assertJsonPath('customer.address', 'Herzl 10');
 
         $this->actingAs($admin)
             ->postJson(route('admin.customers.quick'), [
                 'full_name' => 'New Buyer',
                 'phone' => '٠٥٣-٢٢٢-٣٣٤٤',
                 'national_id' => '٠٣٤-٥٦٧-٩٠٩',
+                'city' => 'Haifa',
+                'address' => 'Allenby 5',
             ])
             ->assertCreated()
             ->assertJsonPath('customer.national_id', '034567909')
-            ->assertJsonPath('customer.phone', '053-222-3344');
+            ->assertJsonPath('customer.phone', '053-222-3344')
+            ->assertJsonPath('customer.city', 'Haifa')
+            ->assertJsonPath('customer.address', 'Allenby 5');
 
         $this->assertDatabaseHas('customers', [
             'full_name' => 'New Buyer',
             'phone' => '0532223344',
             'national_id' => '034567909',
+            'city' => 'Haifa',
+            'address' => 'Allenby 5',
         ]);
+    }
+
+    public function test_invoice_can_be_downloaded_as_a_pdf(): void
+    {
+        config()->set('showroom.sale_thank_you', false);
+
+        $admin = $this->admin();
+        $car = $this->car();
+        Customer::create([
+            'full_name' => 'Invoice Buyer',
+            'phone' => '052-123-4567',
+            'national_id' => '034567891',
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.sales.store'), [
+            'car_id' => $car->id,
+            'national_id' => '034567891',
+            'sale_price' => '1,000,000',
+            'payments' => [
+                ['method' => 'cash', 'amount' => '1,000,000'],
+            ],
+        ])->assertRedirect(route('admin.sales.index'));
+
+        $sale = Sale::firstOrFail();
+
+        $response = $this->actingAs($admin)->get(route('admin.sales.invoice', $sale));
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
     public function test_sale_can_be_paid_with_multiple_methods_and_partially(): void

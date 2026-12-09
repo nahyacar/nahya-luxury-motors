@@ -199,6 +199,37 @@ if (! function_exists('format_phone')) {
     }
 }
 
+if (! function_exists('e164_phone')) {
+    /**
+     * Convert a phone number to the E.164 form used by SMS gateways,
+     * e.g. 052-123-4567 becomes +972521234567.
+     */
+    function e164_phone(?string $phone, string $countryCode = '+972'): string
+    {
+        $raw = trim(to_western_digits((string) $phone));
+
+        if ($raw === '') {
+            return '';
+        }
+
+        if (str_starts_with($raw, '+')) {
+            $digits = preg_replace('/\D+/', '', $raw);
+
+            return $digits ? '+'.$digits : '';
+        }
+
+        $digits = normalize_phone($raw);
+
+        if ($digits === '') {
+            return '';
+        }
+
+        return str_starts_with($digits, '0')
+            ? $countryCode.substr($digits, 1)
+            : $countryCode.$digits;
+    }
+}
+
 if (! function_exists('is_valid_israeli_phone')) {
     /**
      * Whether the value is a plausible Israeli local phone number (9 or 10 digits).

@@ -15,6 +15,9 @@ return [
 
     'default_city' => 'tel_aviv',
 
+    // Send a thank-you email/SMS automatically after every completed sale.
+    'sale_thank_you' => env('SALE_THANK_YOU_ENABLED', true),
+
     'cities' => [
         'tel_aviv' => ['ar' => 'تل أبيب', 'en' => 'Tel Aviv', 'he' => 'תל אביב'],
         'herzliya' => ['ar' => 'هرتسليا', 'en' => 'Herzliya', 'he' => 'הרצליה'],

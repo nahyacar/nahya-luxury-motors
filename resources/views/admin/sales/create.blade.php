@@ -59,6 +59,14 @@
                             <label>{{ __('ui.admin.customers.phone') }} *</label>
                             <input type="tel" id="quick_phone" class="input" placeholder="052-123-4567" autocomplete="off">
                         </div>
+                        <div class="field">
+                            <label>{{ __('ui.admin.customers.city') }}</label>
+                            <input type="text" id="quick_city" class="input" autocomplete="off">
+                        </div>
+                        <div class="field">
+                            <label>{{ __('ui.admin.customers.address') }}</label>
+                            <input type="text" id="quick_address" class="input" autocomplete="off">
+                        </div>
                     </div>
                     <div class="form-actions" style="margin-top: 12px;">
                         <button type="button" class="btn btn-gold btn-sm" id="quick-save">{{ __('ui.admin.sales.quick_add_button') }}</button>
@@ -281,13 +289,15 @@
             }
         });
 
-        ['national_id', 'quick_name', 'quick_phone'].forEach(id => {
+        ['national_id', 'quick_name', 'quick_phone', 'quick_city', 'quick_address'].forEach(id => {
             document.getElementById(id).addEventListener('input', hideQuickError);
         });
 
         document.getElementById('quick-save').addEventListener('click', async () => {
             const name = document.getElementById('quick_name').value.trim();
             const phone = document.getElementById('quick_phone').value.trim();
+            const city = document.getElementById('quick_city').value.trim();
+            const address = document.getElementById('quick_address').value.trim();
 
             if (!name || !phone || !nationalId.value.trim()) {
                 showQuickError(@json(__('ui.admin.sales.quick_add_required')));
@@ -301,7 +311,7 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': @json(csrf_token()),
                 },
-                body: JSON.stringify({ full_name: name, phone, national_id: nationalId.value.trim() }),
+                body: JSON.stringify({ full_name: name, phone, city, address, national_id: nationalId.value.trim() }),
             });
 
             if (response.ok) {

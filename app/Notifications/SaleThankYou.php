@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Models\Sale;
+use App\Notifications\Channels\SmsChannel;
+use App\Services\InvoicePdf;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+class SaleThankYou extends Notification
+{
+    /**
+     * @param  array<int, string>|null  $only  Restrict delivery to these channels.
+     */
+    public function __construct(public Sale $sale, public ?array $only = null) {}
+
+    /**
+     * @return array<int, string>
+     */
+    public function via(object $notifiable): array
+    {
+        $channels = [];
+
+        if (filled($notifiable->email ?? null)) {
+            $channels[] = 'mail';
+        }
+
+        if (filled($notifiable->phone ?? null) && config('services.sms.driver', 'log') !== 'none') {
+            $channels[] = SmsChannel::class;
+        }
+
+        if ($this->only !== null) {
+            return array_values(array_intersect($channels, $this->only));
+        }
+
+        return $channels;
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $customerName = (string) ($notifiable->full_name ?? $notifiable->name ?? '');
+
+        $mail = (new MailMessage)
+            ->subject('תודה על הרכישה — Nahya Luxury Motors')
+            ->view('emails.sale-thank-you', [
+                'sale' => $this->sale,
+                'customerName' => $customerName,
+            ])
+            ->text('emails.sale-thank-you-text', [
+                'sale' => $this->sale,
+                'customerName' => $customerName,
+            ]);
+
+        $replyTo = showroom_contact('email');
+
+        if (filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+            $mail->replyTo($replyTo);
+        }
+
+        // Attach the invoice as PDF documentation. A PDF failure must never
+        // stop the thank-you email itself from being delivered.
+        try {
+            $invoices = app(InvoicePdf::class);
+            $mail->attachData(
+                $invoices->render($this->sale),
+                $invoices->filename($this->sale),
+                ['mime' => 'application/pdf'],
+            );
+        } catch (Throwable $e) {
+            Log::warning('Sale invoice attachment failed', [
+                'sale_id' => $this->sale->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $mail;
+    }
+
+    public function toSms(object $notifiable): string
+    {
+        $name = trim((string) ($notifiable->full_name ?? $notifiable->name ?? ''));
+        $car = trim((string) ($this->sale->car?->title ?? ''));
+
+        return trim(sprintf(
+            '%s תודה שרכשת את %s אצל Nahya Luxury Motors. אנו מודים לך על האמון בנו.',
+            $name !== '' ? 'שלום '.$name.',' : 'שלום,',
+            $car !== '' ? $car : 'הרכב שלך',
+        ));
+    }
+}

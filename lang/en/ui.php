@@ -462,6 +462,7 @@ return [
             'add' => '+ Sell a car',
             'search_placeholder' => 'Invoice number, customer or car',
             'invoice' => 'Invoice',
+            'invoice_pdf' => 'Invoice PDF',
             'car' => 'Car',
             'customer' => 'Customer',
             'seller' => 'Seller',

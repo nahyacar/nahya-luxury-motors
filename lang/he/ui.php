@@ -462,6 +462,7 @@ return [
             'add' => '+ מכירת רכב',
             'search_placeholder' => 'מספר חשבונית, לקוח או רכב',
             'invoice' => 'חשבונית',
+            'invoice_pdf' => 'חשבונית PDF',
             'car' => 'רכב',
             'customer' => 'לקוח',
             'seller' => 'מוכר',

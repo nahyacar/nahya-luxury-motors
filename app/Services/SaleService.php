@@ -3,7 +3,11 @@
 namespace App\Services;
 
 use App\Models\Sale;
+use App\Notifications\Channels\SmsChannel;
+use App\Notifications\SaleThankYou;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SaleService
 {
@@ -42,7 +46,39 @@ class SaleService
             $saleId = (int) DB::selectOne('SELECT @new_sale_id AS id')->id;
         }
 
-        return Sale::with(['car.brand', 'customer', 'user', 'payments'])->findOrFail($saleId);
+        $sale = Sale::with(['car.brand', 'customer', 'user', 'payments'])->findOrFail($saleId);
+
+        $this->sendThankYou($sale);
+
+        return $sale;
+    }
+
+    /**
+     * Send the thank-you email and SMS without ever breaking the sale itself.
+     */
+    private function sendThankYou(Sale $sale): void
+    {
+        if (! config('showroom.sale_thank_you', true)) {
+            return;
+        }
+
+        $customer = $sale->customer;
+
+        if (! $customer) {
+            return;
+        }
+
+        foreach ([['mail'], [SmsChannel::class]] as $channels) {
+            try {
+                $customer->notify(new SaleThankYou($sale, $channels));
+            } catch (Throwable $e) {
+                Log::warning('Sale thank-you message failed', [
+                    'sale_id' => $sale->id,
+                    'channel' => $channels[0],
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 
     /**

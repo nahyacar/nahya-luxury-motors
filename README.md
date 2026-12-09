@@ -378,7 +378,7 @@ Production runs as a Docker web service on [Render](https://render.com) with a
 free-tier PostgreSQL database and object storage on [Supabase](https://supabase.com).
 
 - `Dockerfile` builds `php:8.3-apache` with `pdo_pgsql`, `pdo_mysql`, `mbstring`,
-  `intl`, `zip`, `bcmath` and OPcache, document root `public/` and `mod_rewrite`.
+  `intl`, `zip`, `bcmath`, `gd` and OPcache, document root `public/` and `mod_rewrite`.
 - `docker/entrypoint.sh` listens on Render's `$PORT`, caches config, routes and
   views, runs `php artisan migrate --force` and then starts Apache. Set
   `RUN_MIGRATIONS=false` to skip migrations and `SEED_DATABASE=true` to load the
@@ -408,6 +408,21 @@ Required Render environment variables:
 | `LOG_CHANNEL` | `stderr` |
 | `SUPABASE_STORAGE_*` | bucket, S3 key/secret, region, endpoint and public URL |
 
+### Thank-you messages and PDF invoices
+
+Every completed sale sends the customer a **Hebrew** thank-you email and SMS. The
+email includes the sale invoice as a PDF attachment, and the same PDF can be
+downloaded from the invoice number in **Admin → Sales**. Invoices are rendered
+with mPDF using a Hebrew-safe bundled font; the Docker image enables `gd` for it.
+Message failures are logged and never block the sale.
+
+| Variable | Value |
+| --- | --- |
+| `SALE_THANK_YOU_ENABLED` | `true` (set `false` to stop automatic messages) |
+| `MAIL_MAILER` / `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM_ADDRESS` | SMTP mailbox used for the thank-you email |
+| `SMS_DRIVER` | `log` (default), `twilio` or `none` |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` | Twilio credentials when `SMS_DRIVER=twilio` |
+
 ---
 
 ## Future work
@@ -416,10 +431,8 @@ The following items were intentionally excluded from the 48-hour scope and are d
 
 1. Granular per-module permissions beyond the shared Administrator and Staff roles.
 2. Online payment gateway and financing calculator.
-3. E-mail and SMS notifications.
-4. Object storage / CDN for car images.
-5. Mobile application consuming the same API.
-6. Multi-branch inventory.
+3. Mobile application consuming the same API.
+4. Multi-branch inventory.
 
 ---
 

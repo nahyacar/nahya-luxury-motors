@@ -8,8 +8,13 @@ RUN apt-get update \
         libonig-dev \
         libxml2-dev \
         libicu-dev \
+        libfreetype6-dev \
+        libjpeg62-turbo-dev \
+        libpng-dev \
         unzip \
     && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg
 
 RUN docker-php-ext-install -j"$(nproc)" \
         pdo_pgsql \
@@ -18,6 +23,7 @@ RUN docker-php-ext-install -j"$(nproc)" \
         mbstring \
         zip \
         intl \
+        gd \
         opcache \
     && a2enmod rewrite headers expires
 

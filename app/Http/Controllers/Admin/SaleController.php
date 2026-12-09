@@ -9,6 +9,7 @@ use App\Models\Sale;
 use App\Rules\IsraeliId;
 use App\Rules\IsraeliPhone;
 use App\Services\ActivityLogger;
+use App\Services\InvoicePdf;
 use App\Services\SaleService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -16,7 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 class SaleController extends Controller
 {
-    public function __construct(private SaleService $sales) {}
+    public function __construct(
+        private SaleService $sales,
+        private InvoicePdf $invoices,
+    ) {}
 
     public function index(Request $request)
     {
@@ -111,6 +115,11 @@ class SaleController extends Controller
             ->with('sale_customer_id', $customer->id);
     }
 
+    public function invoice(Sale $sale)
+    {
+        return $this->invoices->response($sale);
+    }
+
     public function lookupCustomer(Request $request)
     {
         $nationalId = normalize_national_id($request->query('national_id'));
@@ -128,6 +137,7 @@ class SaleController extends Controller
                 'phone' => $customer->phone,
                 'national_id' => $customer->national_id,
                 'city' => $customer->city,
+                'address' => $customer->address,
             ],
         ]);
     }
@@ -143,6 +153,8 @@ class SaleController extends Controller
             'full_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', new IsraeliPhone],
             'national_id' => ['required', 'string', new IsraeliId, 'unique:customers,national_id'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'address' => ['nullable', 'string', 'max:255'],
         ]);
 
         $customer = Customer::create($data);
@@ -152,7 +164,7 @@ class SaleController extends Controller
             'customers',
             $customer->id,
             null,
-            $customer->only(['full_name', 'phone', 'national_id']),
+            $customer->only(['full_name', 'phone', 'national_id', 'city', 'address']),
             'ui.activity.descriptions.customer_created', ['name' => $customer->full_name],
         );
 
@@ -163,6 +175,8 @@ class SaleController extends Controller
                 'full_name' => $customer->full_name,
                 'phone' => $customer->phone,
                 'national_id' => $customer->national_id,
+                'city' => $customer->city,
+                'address' => $customer->address,
             ],
         ], 201);
     }

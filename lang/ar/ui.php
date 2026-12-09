@@ -462,6 +462,7 @@ return [
             'add' => '+ بيع سيارة',
             'search_placeholder' => 'رقم الفاتورة، العميل، أو السيارة',
             'invoice' => 'الفاتورة',
+            'invoice_pdf' => 'فاتورة PDF',
             'car' => 'السيارة',
             'customer' => 'العميل',
             'seller' => 'البائع',
