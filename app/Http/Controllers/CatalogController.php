@@ -34,8 +34,6 @@ class CatalogController extends Controller
 
         $stats = [
             'available' => Car::where('status', 'available')->count(),
-            'sold' => Car::where('status', 'sold')->count(),
-            'brands' => Brand::count(),
         ];
 
         return view('public.home', compact('cars', 'featuredBrands', 'stats'));

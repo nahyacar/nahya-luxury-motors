@@ -89,8 +89,6 @@ return [
         'browse' => 'לצפייה במלאי',
         'visit' => 'ביקור באולם התצוגה',
         'stat_available' => 'רכבים זמינים כעת',
-        'stat_brands' => 'מותגים עולמיים',
-        'stat_sold' => 'עסקאות שהושלמו',
         'stat_since' => 'שנת ייסוד האולם',
         'inventory' => 'מלאי',
         'inventory_span' => 'האולם',

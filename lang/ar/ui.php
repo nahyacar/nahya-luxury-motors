@@ -89,8 +89,6 @@ return [
         'browse' => 'تصفح المعروضات',
         'visit' => 'زيارة المعرض',
         'stat_available' => 'سيارة متوفرة الآن',
-        'stat_brands' => 'ماركة عالمية',
-        'stat_sold' => 'عملية بيع مكتملة',
         'stat_since' => 'عام تأسيس المعرض',
         'inventory' => 'معروضات',
         'inventory_span' => 'المعرض',

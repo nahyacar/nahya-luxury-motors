@@ -89,8 +89,6 @@ return [
         'browse' => 'Browse inventory',
         'visit' => 'Visit the showroom',
         'stat_available' => 'Cars available now',
-        'stat_brands' => 'Global brands',
-        'stat_sold' => 'Completed sales',
         'stat_since' => 'Showroom founded',
         'inventory' => 'Showroom',
         'inventory_span' => 'inventory',

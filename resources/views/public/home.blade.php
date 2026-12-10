@@ -22,14 +22,6 @@
                     <span>{{ __('ui.home.stat_available') }}</span>
                 </div>
                 <div class="stat-tile">
-                    <strong>{{ $stats['brands'] }}</strong>
-                    <span>{{ __('ui.home.stat_brands') }}</span>
-                </div>
-                <div class="stat-tile">
-                    <strong>{{ $stats['sold'] }}</strong>
-                    <span>{{ __('ui.home.stat_sold') }}</span>
-                </div>
-                <div class="stat-tile">
                     <strong>2015</strong>
                     <span>{{ __('ui.home.stat_since') }}</span>
                 </div>
