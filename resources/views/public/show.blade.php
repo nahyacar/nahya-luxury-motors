@@ -104,6 +104,15 @@
                                 <input type="text" name="phone" class="input" value="{{ old('phone') }}" required>
                             </div>
                             <div class="field" style="margin-bottom: 10px;">
+                                <label>{{ __('ui.car.preferred_contact') }}</label>
+                                <select name="preferred_contact_time" class="input">
+                                    <option value="">{{ __('ui.car.contact_any_time') }}</option>
+                                    @foreach (['today', 'tomorrow', 'morning', 'afternoon', 'evening'] as $slot)
+                                        <option value="{{ $slot }}" @selected(old('preferred_contact_time') === $slot)>{{ __('ui.enums.contact_time.'.$slot) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="field" style="margin-bottom: 10px;">
                                 <label>{{ __('ui.car.message') }}</label>
                                 <textarea name="message" class="input" rows="3" required>{{ old('message') }}</textarea>
                             </div>

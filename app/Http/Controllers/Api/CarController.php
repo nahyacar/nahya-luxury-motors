@@ -6,10 +6,14 @@ use App\Http\Resources\CarResource;
 use App\Models\Car;
 use App\Models\CarImage;
 use App\Services\ActivityLogger;
+use App\Services\CarInventoryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CarController extends ApiController
 {
+    public function __construct(private CarInventoryService $inventory) {}
+
     public function index(Request $request)
     {
         $filters = $request->only([
@@ -75,7 +79,13 @@ class CarController extends ApiController
         $data = $this->validated($request, $car->id);
 
         set_audit_context($request->user()->id);
-        $car->update($data);
+
+        $removedSales = DB::transaction(function () use ($car, $data) {
+            $removed = $this->inventory->releaseBackToStock($car, $data['status'] ?? null);
+            $car->update($data);
+
+            return $removed;
+        });
 
         ActivityLogger::log(
             'UPDATE',
@@ -90,7 +100,7 @@ class CarController extends ApiController
 
         return $this->ok(
             new CarResource($car->fresh()->load(['brand', 'carModel', 'images'])),
-            'Car updated successfully'
+            $removedSales > 0 ? 'Car returned to stock and its sale was removed' : 'Car updated successfully'
         );
     }
 

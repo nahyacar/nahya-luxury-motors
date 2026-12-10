@@ -31,6 +31,7 @@
                         <th>{{ __('ui.admin.bookings.car') }}</th>
                         <th>{{ __('ui.car.message') }}</th>
                         <th>{{ __('ui.admin.bookings.phone') }}</th>
+                        <th>{{ __('ui.admin.bookings.contact_time') }}</th>
                         <th>{{ __('ui.admin.bookings.status') }}</th>
                         <th>{{ __('ui.admin.bookings.update') }}</th>
                     </tr>
@@ -42,6 +43,7 @@
                             <td>{{ $inquiry->car?->title ?? __('ui.admin.bookings.general') }}</td>
                             <td style="max-width: 320px;">{{ $inquiry->message }}</td>
                             <td dir="ltr" style="text-align: start;">{{ $inquiry->phone }}</td>
+                            <td>{{ $inquiry->preferred_contact_time ? __('ui.enums.contact_time.'.$inquiry->preferred_contact_time) : '—' }}</td>
                             <td>
                                 <span class="badge {{ $inquiryClasses[$inquiry->status] ?? 'badge-muted' }}">{{ $inquiryStatus[$inquiry->status] ?? $inquiry->status }}</span>
                             </td>
@@ -58,7 +60,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="muted">{{ __('ui.admin.bookings.empty_inquiries') }}</td></tr>
+                        <tr><td colspan="7" class="muted">{{ __('ui.admin.bookings.empty_inquiries') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

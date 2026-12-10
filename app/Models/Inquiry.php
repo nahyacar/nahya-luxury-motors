@@ -10,7 +10,7 @@ class Inquiry extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['car_id', 'name', 'email', 'phone', 'message', 'status'];
+    protected $fillable = ['car_id', 'name', 'email', 'phone', 'preferred_contact_time', 'message', 'status'];
 
     protected function phone(): Attribute
     {

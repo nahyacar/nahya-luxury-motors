@@ -183,10 +183,16 @@ class ApiTest extends TestCase
             'car_id' => $car->id,
             'name' => 'Visitor One',
             'phone' => '050-111-1111',
+            'preferred_contact_time' => 'evening',
             'message' => 'Is this car still available?',
-        ])->assertCreated();
+        ])->assertCreated()->assertJsonPath('data.preferred_contact_time', 'evening');
 
-        $this->assertDatabaseHas('inquiries', ['car_id' => $car->id, 'name' => 'Visitor One', 'phone' => '0501111111']);
+        $this->assertDatabaseHas('inquiries', [
+            'car_id' => $car->id,
+            'name' => 'Visitor One',
+            'phone' => '0501111111',
+            'preferred_contact_time' => 'evening',
+        ]);
     }
 
     public function test_inventory_report_is_served_from_a_view(): void

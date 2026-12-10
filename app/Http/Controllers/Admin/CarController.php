@@ -7,10 +7,14 @@ use App\Models\Brand;
 use App\Models\Car;
 use App\Models\CarModel;
 use App\Services\ActivityLogger;
+use App\Services\CarInventoryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CarController extends Controller
 {
+    public function __construct(private CarInventoryService $inventory) {}
+
     public function index(Request $request)
     {
         $cars = Car::with(['brand', 'carModel', 'primaryImage'])
@@ -85,7 +89,13 @@ class CarController extends Controller
         }
 
         set_audit_context($request->user()->id);
-        $car->update($data);
+
+        $removedSales = DB::transaction(function () use ($car, $data) {
+            $removed = $this->inventory->releaseBackToStock($car, $data['status']);
+            $car->update($data);
+
+            return $removed;
+        });
 
         ActivityLogger::log(
             'UPDATE',
@@ -98,7 +108,11 @@ class CarController extends Controller
 
         $this->storeImages($request, $car);
 
-        return redirect()->route('admin.cars.index')->with('success', __('ui.flash.car_updated'));
+        $message = $removedSales > 0
+            ? __('ui.flash.car_returned_to_stock')
+            : __('ui.flash.car_updated');
+
+        return redirect()->route('admin.cars.index')->with('success', $message);
     }
 
     public function destroy(Car $car)

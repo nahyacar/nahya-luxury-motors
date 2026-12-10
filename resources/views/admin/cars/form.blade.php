@@ -165,6 +165,9 @@
                         <option value="{{ $value }}" @selected(old('status', $car->status) === $value)>{{ __('ui.enums.status.'.$value) }}</option>
                     @endforeach
                 </select>
+                @if ($car->status === 'sold')
+                    <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.admin.form.return_to_stock_note') }}</p>
+                @endif
             </div>
 
             <div class="field">
@@ -605,6 +608,23 @@
                 input.addEventListener('input', function () {
                     input.value = format(input.value, input.hasAttribute('data-integer'));
                 });
+            });
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const statusSelect = document.querySelector('.panel select[name="status"]');
+            const oldStatus = @json($car->status);
+
+            if (! statusSelect || oldStatus !== 'sold') {
+                return;
+            }
+
+            statusSelect.closest('form').addEventListener('submit', function (event) {
+                if (statusSelect.value === 'available' && ! window.confirm(@json(__('ui.admin.form.confirm_return_to_stock')))) {
+                    event.preventDefault();
+                }
             });
         })();
     </script>

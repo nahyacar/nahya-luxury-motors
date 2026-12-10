@@ -19,6 +19,7 @@ class LeadController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['nullable', 'email', 'max:160'],
             'phone' => ['required', 'string', new IsraeliPhone],
+            'preferred_contact_time' => ['nullable', 'in:today,tomorrow,morning,afternoon,evening'],
             'message' => ['required', 'string', 'max:2000'],
         ]);
 

@@ -201,6 +201,57 @@ class SalesAndIdentityTest extends TestCase
         $this->assertDatabaseCount('sales', 0);
     }
 
+    public function test_returning_a_sold_car_to_available_removes_its_sale(): void
+    {
+        $admin = $this->admin();
+        $car = $this->car();
+        $customer = Customer::create([
+            'full_name' => 'Returned Car Buyer',
+            'phone' => '052-123-4567',
+            'national_id' => '034567891',
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.sales.store'), [
+            'car_id' => $car->id,
+            'national_id' => '034567891',
+            'sale_price' => '1,000,000',
+            'payments' => [
+                ['method' => 'cash', 'amount' => '1,000,000'],
+            ],
+        ])->assertRedirect(route('admin.sales.index'));
+
+        $sale = Sale::where('car_id', $car->id)->firstOrFail();
+        $this->assertSame('sold', $car->fresh()->status);
+
+        $this->actingAs($admin)
+            ->put(route('admin.cars.update', $car), [
+                'brand_id' => $car->brand_id,
+                'title' => $car->title,
+                'year' => 2024,
+                'price' => '1,000,000',
+                'mileage' => 1000,
+                'transmission' => 'automatic',
+                'fuel_type' => 'petrol',
+                'body_type' => 'sedan',
+                'color' => 'Black',
+                'condition' => 'used',
+                'status' => 'available',
+            ])
+            ->assertRedirect(route('admin.cars.index'))
+            ->assertSessionHas('success', __('ui.flash.car_returned_to_stock'));
+
+        $this->assertSame('available', $car->fresh()->status);
+        $this->assertSame($customer->id, $sale->customer_id);
+        $this->assertDatabaseMissing('sales', ['id' => $sale->id]);
+        $this->assertDatabaseMissing('payments', ['sale_id' => $sale->id]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'DELETE',
+            'table_name' => 'sales',
+            'record_id' => $sale->id,
+            'user_name' => $admin->name,
+        ]);
+    }
+
     public function test_activity_page_shows_structured_sale_entries_for_admins_only(): void
     {
         $admin = $this->admin();
