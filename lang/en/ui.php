@@ -740,6 +740,7 @@ return [
         'thank_you_sent' => 'Thank-you email sent to :email.',
         'thank_you_failed' => 'Could not send the thank-you email: :error',
         'thank_you_no_email' => 'The customer has no email address.',
+        'mail_not_configured' => 'Email delivery is not configured yet. Set up a mail provider first.',
         'sale_unavailable' => 'This car is not available for sale right now.',
         'sale_failed' => 'Could not complete the sale: :error',
         'inquiry_sent' => 'Your inquiry was sent successfully. We will contact you soon.',

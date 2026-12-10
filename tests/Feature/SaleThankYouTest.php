@@ -211,6 +211,26 @@ class SaleThankYouTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function test_resending_reports_when_email_delivery_is_not_configured(): void
+    {
+        $admin = $this->admin();
+        $customer = $this->customer();
+        $sale = app(SaleService::class)->createSale(
+            $this->payload($customer, $this->car()),
+            $admin->id
+        );
+
+        Notification::fake();
+        config()->set('mail.default', 'log');
+
+        $this->actingAs($admin)
+            ->post(route('admin.sales.thank-you', $sale))
+            ->assertRedirect()
+            ->assertSessionHas('error', __('ui.flash.mail_not_configured'));
+
+        Notification::assertNothingSent();
+    }
+
     public function test_thank_you_email_contains_the_purchase_details(): void
     {
         $customer = $this->customer();

@@ -136,6 +136,10 @@ class SaleController extends Controller
             return back()->with('error', __('ui.flash.thank_you_no_email'));
         }
 
+        if (config('mail.default') === 'log') {
+            return back()->with('error', __('ui.flash.mail_not_configured'));
+        }
+
         try {
             $customer->notify(new SaleThankYou($sale, ['mail']));
         } catch (Throwable $e) {
