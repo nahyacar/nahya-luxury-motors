@@ -167,6 +167,50 @@ class SaleThankYouTest extends TestCase
         $this->assertTrue($sale->exists);
     }
 
+    public function test_admin_can_resend_the_thank_you_email_for_a_sale(): void
+    {
+        $admin = $this->admin();
+        $customer = $this->customer();
+        $sale = app(SaleService::class)->createSale(
+            $this->payload($customer, $this->car()),
+            $admin->id
+        );
+
+        Notification::fake();
+
+        $this->actingAs($admin)
+            ->post(route('admin.sales.thank-you', $sale))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        Notification::assertSentToTimes($customer, SaleThankYou::class, 1);
+        Notification::assertSentTo(
+            $customer,
+            SaleThankYou::class,
+            fn (SaleThankYou $notification) => $notification->only === ['mail']
+                && $notification->sale->is($sale)
+        );
+    }
+
+    public function test_resending_requires_the_customer_email(): void
+    {
+        $admin = $this->admin();
+        $customer = $this->customer(['email' => null]);
+        $sale = app(SaleService::class)->createSale(
+            $this->payload($customer, $this->car()),
+            $admin->id
+        );
+
+        Notification::fake();
+
+        $this->actingAs($admin)
+            ->post(route('admin.sales.thank-you', $sale))
+            ->assertRedirect()
+            ->assertSessionHas('error', __('ui.flash.thank_you_no_email'));
+
+        Notification::assertNothingSent();
+    }
+
     public function test_thank_you_email_contains_the_purchase_details(): void
     {
         $customer = $this->customer();

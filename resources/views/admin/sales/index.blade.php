@@ -47,6 +47,12 @@
                             <div class="text-sm">
                                 <a href="{{ route('admin.sales.invoice', $sale) }}" target="_blank" rel="noopener">{{ __('ui.admin.sales.invoice_pdf') }}</a>
                             </div>
+                            <form method="POST" action="{{ route('admin.sales.thank-you', $sale) }}" style="margin-top: 4px;">
+                                @csrf
+                                <button type="submit" class="text-sm" style="background: none; border: 0; padding: 0; color: var(--gold); cursor: pointer; font: inherit;">
+                                    {{ __('ui.admin.sales.resend_thank_you') }}
+                                </button>
+                            </form>
                         </td>
                         <td>
                             {{ $sale->car?->title }}

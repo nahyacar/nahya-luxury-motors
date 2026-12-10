@@ -52,6 +52,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
     Route::get('sales/create', [AdminSaleController::class, 'create'])->name('sales.create');
     Route::post('sales', [AdminSaleController::class, 'store'])->name('sales.store');
     Route::get('sales/{sale}/invoice', [AdminSaleController::class, 'invoice'])->name('sales.invoice');
+    Route::post('sales/{sale}/thank-you', [AdminSaleController::class, 'resendThankYou'])->name('sales.thank-you');
 
     Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
     Route::post('customers', [AdminCustomerController::class, 'store'])->name('customers.store');
