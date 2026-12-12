@@ -10,7 +10,7 @@ class ShowroomLocationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_footer_address_links_to_waze_and_google_maps(): void
+    public function test_footer_address_links_to_google_maps(): void
     {
         Setting::put('showroom.city', 'herzliya');
         Setting::put('showroom.address', 'Hamenofim 15');
@@ -19,12 +19,12 @@ class ShowroomLocationTest extends TestCase
 
         $this->get('/?locale=ar')
             ->assertOk()
-            ->assertSee('https://waze.com/ul?q='.$query.'&amp;navigate=yes', false)
             ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.$query, false)
-            ->assertSee('Hamenofim 15, هرتسليا');
+            ->assertSee('Hamenofim 15, هرتسليا')
+            ->assertDontSee('Waze');
     }
 
-    public function test_location_links_use_the_english_city_in_every_language(): void
+    public function test_location_link_uses_the_english_city_in_every_language(): void
     {
         Setting::put('showroom.city', 'herzliya');
         Setting::put('showroom.address', 'Hamenofim 15');
@@ -33,7 +33,7 @@ class ShowroomLocationTest extends TestCase
 
         $this->get('/?locale=he')
             ->assertOk()
-            ->assertSee('https://waze.com/ul?q='.$query.'&amp;navigate=yes', false);
+            ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.$query, false);
 
         $this->get('/?locale=en')
             ->assertOk()

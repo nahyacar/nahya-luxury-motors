@@ -266,16 +266,6 @@ if (! function_exists('google_maps_url')) {
     }
 }
 
-if (! function_exists('waze_url')) {
-    /**
-     * Waze navigation link for the showroom location.
-     */
-    function waze_url(): string
-    {
-        return 'https://waze.com/ul?q='.rawurlencode(showroom_map_query()).'&navigate=yes';
-    }
-}
-
 if (! function_exists('phone_href')) {
     /**
      * Build a tel: link from a local phone number.

@@ -58,8 +58,6 @@ return [
     'footer' => [
         'about' => 'Your first destination for luxury automobiles in Israel.',
         'contact' => 'Contact us',
-        'waze' => 'Waze',
-        'google_maps' => 'Google Maps',
         'address' => '42 Rothschild Blvd',
         'phone' => '03-555-0180',
         'email' => 'sales@nahya.co.il',

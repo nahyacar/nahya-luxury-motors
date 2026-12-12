@@ -1232,9 +1232,6 @@ html[dir="rtl"] .view-car .chevron { transform: scaleX(-1); }
     transform: rotate(-45deg);
     flex: 0 0 auto;
 }
-.footer-directions { font-size: 13px; color: var(--footer-text); }
-.footer-directions a { color: var(--gold-light); font-weight: 600; }
-.footer-directions a:hover { color: #fff; }
 .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 20px 0;
