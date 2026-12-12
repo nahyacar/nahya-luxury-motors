@@ -172,7 +172,7 @@ class CarController extends ApiController
 
     private function validated(Request $request, ?int $ignoreId = null): array
     {
-        $request->merge(collect(['price', 'cost_price', 'mileage', 'horsepower', 'torque', 'seats'])
+        $request->merge(collect(['price', 'cost_price', 'mileage', 'horsepower', 'seats'])
             ->filter(fn (string $field) => $request->filled($field))
             ->mapWithKeys(fn (string $field) => [$field => parse_number($request->input($field))])
             ->all());
@@ -193,7 +193,6 @@ class CarController extends ApiController
             'color' => ['nullable', 'string', 'max:40'],
             'engine' => ['nullable', 'string', 'max:60'],
             'horsepower' => ['nullable', 'integer', 'min:0', 'max:2000'],
-            'torque' => ['nullable', 'integer', 'min:0', 'max:5000'],
             'drivetrain' => ['nullable', 'in:4x4,4x2'],
             'seats' => ['nullable', 'integer', 'min:1', 'max:20'],
             'condition' => ['nullable', 'in:new,used'],

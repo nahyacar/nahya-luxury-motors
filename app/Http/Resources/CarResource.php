@@ -35,7 +35,6 @@ class CarResource extends JsonResource
             'color' => $this->color,
             'engine' => $this->engine,
             'horsepower' => $this->horsepower,
-            'torque' => $this->torque,
             'drivetrain' => $this->drivetrain,
             'seats' => $this->seats,
             'condition' => $this->condition,

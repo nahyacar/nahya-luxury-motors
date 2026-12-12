@@ -63,7 +63,6 @@ return [
         'color' => 'اللون',
         'engine' => 'المحرك',
         'horsepower' => 'القوة الحصانية',
-        'torque' => 'عزم الدوران',
         'drivetrain' => 'الدفع',
         'seats' => 'عدد المقاعد',
         'condition' => 'الحالة',

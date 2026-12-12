@@ -52,7 +52,6 @@ class ApiTest extends TestCase
             'color' => 'Black',
             'condition' => 'used',
             'status' => 'available',
-            'torque' => 500,
             'drivetrain' => '4x4',
         ], $overrides));
     }
@@ -77,7 +76,6 @@ class ApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.title', 'Test Car')
             ->assertJsonPath('data.price', 250000)
-            ->assertJsonPath('data.torque', 500)
             ->assertJsonPath('data.drivetrain', '4x4');
     }
 

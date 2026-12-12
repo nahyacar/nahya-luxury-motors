@@ -63,7 +63,6 @@ return [
         'color' => 'צבע',
         'engine' => 'מנוע',
         'horsepower' => 'כוח סוס',
-        'torque' => 'מומנט',
         'drivetrain' => 'הנעה',
         'seats' => 'מושבים',
         'condition' => 'מצב',

@@ -52,7 +52,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2023, 'price' => 950000, 'cost_price' => 870000, 'mileage' => 12500,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'sedan',
                 'color' => 'Obsidian Black', 'engine' => '4.0L V8 Biturbo + EQ Boost', 'horsepower' => 496,
-                'torque' => 700, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 5, 'condition' => 'used', 'is_featured' => true, 'image' => 'nlm-01',
             ],
             [
@@ -60,7 +60,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2024, 'price' => 780000, 'cost_price' => 710000, 'mileage' => 3200,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'sedan',
                 'color' => 'Tanzanite Blue', 'engine' => '3.0L I6 Turbo + 48V', 'horsepower' => 375,
-                'torque' => 520, 'drivetrain' => '4x2',
+                'drivetrain' => '4x2',
                 'seats' => 5, 'condition' => 'new', 'is_featured' => true, 'image' => 'nlm-02',
             ],
             [
@@ -68,7 +68,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2022, 'price' => 690000, 'cost_price' => 620000, 'mileage' => 41000,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'sedan',
                 'color' => 'Daytona Gray', 'engine' => '3.0L V6 TFSI + 48V', 'horsepower' => 340,
-                'torque' => 500, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 5, 'condition' => 'used', 'is_featured' => false, 'image' => 'nlm-03',
             ],
             [
@@ -76,7 +76,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2023, 'price' => 1150000, 'cost_price' => 1050000, 'mileage' => 8600,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'coupe',
                 'color' => 'Guards Red', 'engine' => '3.0L Flat-6 Twin-Turbo', 'horsepower' => 443,
-                'torque' => 530, 'drivetrain' => '4x2',
+                'drivetrain' => '4x2',
                 'seats' => 4, 'condition' => 'used', 'is_featured' => true, 'image' => 'nlm-04',
             ],
             [
@@ -84,7 +84,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2023, 'price' => 1250000, 'cost_price' => 1140000, 'mileage' => 15800,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'suv',
                 'color' => 'British Racing Green', 'engine' => '4.4L V8 Twin-Turbo', 'horsepower' => 523,
-                'torque' => 750, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 5, 'condition' => 'used', 'is_featured' => true, 'image' => 'nlm-05',
             ],
             [
@@ -92,7 +92,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2024, 'price' => 980000, 'cost_price' => 900000, 'mileage' => 5200,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'suv',
                 'color' => 'Black', 'engine' => '3.5L V6 Twin-Turbo', 'horsepower' => 409,
-                'torque' => 650, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 7, 'condition' => 'new', 'is_featured' => false, 'image' => 'nlm-06',
             ],
             [
@@ -100,7 +100,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2022, 'price' => 1900000, 'cost_price' => 1720000, 'mileage' => 9400,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'coupe',
                 'color' => 'Verdant Green', 'engine' => '4.0L V8 Twin-Turbo', 'horsepower' => 542,
-                'torque' => 770, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 4, 'condition' => 'used', 'is_featured' => true, 'image' => 'nlm-07',
             ],
             [
@@ -108,7 +108,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2023, 'price' => 3200000, 'cost_price' => 2950000, 'mileage' => 3800,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'sedan',
                 'color' => 'Arctic White', 'engine' => '6.75L V12 Twin-Turbo', 'horsepower' => 591,
-                'torque' => 900, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 5, 'condition' => 'used', 'is_featured' => true, 'image' => 'nlm-08',
             ],
             [
@@ -116,7 +116,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2022, 'price' => 2300000, 'cost_price' => 2100000, 'mileage' => 6200,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'coupe',
                 'color' => 'Rosso Corsa', 'engine' => '3.9L V8 Twin-Turbo', 'horsepower' => 612,
-                'torque' => 760, 'drivetrain' => '4x2',
+                'drivetrain' => '4x2',
                 'seats' => 4, 'condition' => 'used', 'is_featured' => true, 'image' => 'nlm-09',
             ],
             [
@@ -124,7 +124,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2023, 'price' => 2050000, 'cost_price' => 1880000, 'mileage' => 11500,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'suv',
                 'color' => 'Giallo Auge', 'engine' => '4.0L V8 Twin-Turbo', 'horsepower' => 657,
-                'torque' => 850, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 5, 'condition' => 'used', 'is_featured' => false, 'image' => 'nlm-10',
             ],
             [
@@ -132,7 +132,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2023, 'price' => 620000, 'cost_price' => 555000, 'mileage' => 21000,
                 'transmission' => 'automatic', 'fuel_type' => 'electric', 'body_type' => 'sedan',
                 'color' => 'Midnight Silver', 'engine' => 'Tri-Motor Electric', 'horsepower' => 1020,
-                'torque' => 1420, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 5, 'condition' => 'used', 'is_featured' => false, 'image' => 'nlm-11',
             ],
             [
@@ -140,7 +140,7 @@ class CatalogSeeder extends Seeder
                 'year' => 2024, 'price' => 750000, 'cost_price' => 675000, 'mileage' => 8900,
                 'transmission' => 'automatic', 'fuel_type' => 'petrol', 'body_type' => 'suv',
                 'color' => 'Onyx Black', 'engine' => '6.2L V8', 'horsepower' => 420,
-                'torque' => 624, 'drivetrain' => '4x4',
+                'drivetrain' => '4x4',
                 'seats' => 8, 'condition' => 'new', 'is_featured' => false, 'image' => 'nlm-12',
             ],
         ];
@@ -169,7 +169,6 @@ class CatalogSeeder extends Seeder
                 'color' => $row['color'],
                 'engine' => $row['engine'],
                 'horsepower' => $row['horsepower'],
-                'torque' => $row['torque'],
                 'drivetrain' => $row['drivetrain'],
                 'seats' => $row['seats'],
                 'condition' => $row['condition'],

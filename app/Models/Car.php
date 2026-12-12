@@ -28,7 +28,6 @@ class Car extends Model
         'color',
         'engine',
         'horsepower',
-        'torque',
         'drivetrain',
         'seats',
         'condition',
@@ -45,7 +44,6 @@ class Car extends Model
             'mileage' => 'integer',
             'previous_owners' => 'integer',
             'horsepower' => 'integer',
-            'torque' => 'integer',
             'seats' => 'integer',
             'is_featured' => 'boolean',
         ];

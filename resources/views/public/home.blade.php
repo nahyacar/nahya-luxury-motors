@@ -97,12 +97,16 @@
 
             <div class="features-grid">
                 <div class="panel feature-panel">
-                    <h2>{{ __('ui.home.inspection') }}</h2>
-                    <p class="muted">{{ __('ui.home.inspection_text') }}</p>
+                    <h2>{{ __('ui.home.transparency') }}</h2>
+                    <p class="muted">{{ __('ui.home.transparency_text') }}</p>
                 </div>
                 <div class="panel feature-panel">
                     <h2>{{ __('ui.home.warranty') }}</h2>
                     <p class="muted">{{ __('ui.home.warranty_text') }}</p>
+                </div>
+                <div class="panel feature-panel">
+                    <h2>{{ __('ui.home.handover') }}</h2>
+                    <p class="muted">{{ __('ui.home.handover_text') }}</p>
                 </div>
             </div>
         </div>

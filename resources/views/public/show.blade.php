@@ -78,7 +78,6 @@
                     <div class="spec"><span>{{ __('ui.car.color') }}</span><strong>{{ $car->color }}</strong></div>
                     <div class="spec"><span>{{ __('ui.car.engine') }}</span><strong>{{ $car->engine ?: '—' }}@if ($car->drivetrain) <span class="badge badge-gold" style="margin-inline-start: 6px;">{{ drive_label($car->drivetrain) }}</span>@endif</strong></div>
                     <div class="spec"><span>{{ __('ui.car.power') }}</span><strong>{{ $car->horsepower ? $car->horsepower.' '.__('ui.common.hp') : '—' }}</strong></div>
-                    <div class="spec"><span>{{ __('ui.car.torque') }}</span><strong>{{ $car->torque ? number_format($car->torque).' '.__('ui.common.nm') : '—' }}</strong></div>
                     <div class="spec"><span>{{ __('ui.car.seats') }}</span><strong>{{ $car->seats }}</strong></div>
                     <div class="spec"><span>{{ __('ui.car.brand') }}</span><strong>{{ $car->brand->display_name }}</strong></div>
                 </div>

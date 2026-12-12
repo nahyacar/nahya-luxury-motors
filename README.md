@@ -129,7 +129,7 @@ Sold and reserved cars are automatically hidden from the public catalogue.
 ## Vehicle data and photographs
 
 Each of the 12 seeded cars carries the performance figures published for the model — engine,
-horsepower, torque (Nm), drivetrain (4x4/4x2), seats — plus the
+horsepower, drivetrain (4x4/4x2), seats — plus the
 number of previous owners. Prices are shown in Israeli new shekels (`₪`).
 
 Every car has **two photographs** (24 images in total), stored in `storage/app/public/cars/`

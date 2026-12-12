@@ -149,11 +149,6 @@
             </div>
 
             <div class="field">
-                <label>{{ __('ui.admin.form.torque') }}</label>
-                <input type="number" name="torque" class="input" value="{{ old('torque', $car->torque) }}" min="0">
-            </div>
-
-            <div class="field">
                 <label>{{ __('ui.admin.form.seats') }}</label>
                 <input type="number" name="seats" class="input" value="{{ old('seats', $car->seats) }}" min="1" max="20">
             </div>
