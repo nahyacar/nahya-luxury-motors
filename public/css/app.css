@@ -1066,6 +1066,13 @@ html[dir="rtl"] .view-car .chevron { transform: scaleX(-1); }
 .gallery-nav:hover { background: var(--brand); border-color: var(--brand); color: var(--ink); }
 .gallery-nav-prev { inset-inline-start: 14px; }
 .gallery-nav-next { inset-inline-end: 14px; }
+html[data-theme="dark"] .gallery-nav {
+    background: rgba(23, 26, 32, 0.9);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="dark"] .gallery-nav:hover { background: var(--brand); border-color: var(--brand); color: var(--ink); }
 .gallery-counter {
     position: absolute;
     inset-block-end: 14px;
