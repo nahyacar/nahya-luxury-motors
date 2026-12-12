@@ -58,6 +58,8 @@ return [
     'footer' => [
         'about' => 'היעד הראשון שלך למכוניות יוקרה בישראל.',
         'contact' => 'צור קשר',
+        'waze' => 'Waze',
+        'google_maps' => 'מפות Google',
         'address' => 'שדרות רוטשילד 42',
         'phone' => '03-555-0180',
         'email' => 'sales@nahya.co.il',

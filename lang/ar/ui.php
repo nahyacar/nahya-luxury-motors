@@ -58,6 +58,8 @@ return [
     'footer' => [
         'about' => 'وجهتك الأولى للسيارات الفاخرة في إسرائيل.',
         'contact' => 'تواصل معنا',
+        'waze' => 'Waze',
+        'google_maps' => 'خرائط جوجل',
         'address' => 'شارع روتشيلد 42',
         'phone' => '03-555-0180',
         'email' => 'sales@nahya.co.il',

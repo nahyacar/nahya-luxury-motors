@@ -1222,6 +1222,19 @@ html[dir="rtl"] .view-car .chevron { transform: scaleX(-1); }
 .site-footer p { margin-bottom: 8px; }
 .site-footer a { color: rgba(255, 255, 255, 0.62); transition: color 0.2s; }
 .site-footer a:hover { color: var(--gold-light); }
+.footer-address { display: inline-flex; align-items: center; gap: 7px; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px; }
+.footer-address::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: 2px solid currentColor;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    flex: 0 0 auto;
+}
+.footer-directions { font-size: 13px; color: var(--footer-text); }
+.footer-directions a { color: var(--gold-light); font-weight: 600; }
+.footer-directions a:hover { color: #fff; }
 .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 20px 0;

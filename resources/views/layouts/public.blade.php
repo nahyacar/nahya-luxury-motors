@@ -72,7 +72,14 @@
 
             <div>
                 <strong class="footer-title">{{ __('ui.footer.contact') }}</strong>
-                <p>{{ showroom_full_address() }}</p>
+                <p>
+                    <a href="{{ google_maps_url() }}" target="_blank" rel="noopener" class="footer-address">{{ showroom_full_address() }}</a>
+                </p>
+                <p class="footer-directions">
+                    <a href="{{ waze_url() }}" target="_blank" rel="noopener">{{ __('ui.footer.waze') }}</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="{{ google_maps_url() }}" target="_blank" rel="noopener">{{ __('ui.footer.google_maps') }}</a>
+                </p>
                 <p><a href="{{ phone_href(showroom_contact('phone')) }}" dir="ltr">{{ showroom_contact('phone') }}</a></p>
                 <p><a href="{{ gmail_compose_href(showroom_contact('email')) }}" target="_blank" rel="noopener">{{ showroom_contact('email') }}</a></p>
             </div>

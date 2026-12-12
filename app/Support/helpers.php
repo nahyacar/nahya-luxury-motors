@@ -242,6 +242,40 @@ if (! function_exists('is_valid_israeli_phone')) {
     }
 }
 
+if (! function_exists('showroom_map_query')) {
+    /**
+     * Location string understood by Google Maps and Waze. The English city
+     * name is used so both services resolve the showroom in every language.
+     */
+    function showroom_map_query(): string
+    {
+        $line = trim(showroom_contact('address'));
+        $city = showroom_city_name('en');
+
+        return $line !== '' ? $line.', '.$city.', Israel' : $city.', Israel';
+    }
+}
+
+if (! function_exists('google_maps_url')) {
+    /**
+     * Google Maps search link for the showroom location.
+     */
+    function google_maps_url(): string
+    {
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(showroom_map_query());
+    }
+}
+
+if (! function_exists('waze_url')) {
+    /**
+     * Waze navigation link for the showroom location.
+     */
+    function waze_url(): string
+    {
+        return 'https://waze.com/ul?q='.rawurlencode(showroom_map_query()).'&navigate=yes';
+    }
+}
+
 if (! function_exists('phone_href')) {
     /**
      * Build a tel: link from a local phone number.
