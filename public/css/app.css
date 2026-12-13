@@ -1155,12 +1155,15 @@ html[data-theme="dark"] .gallery-nav:hover { background: var(--brand); border-co
 
 .about-modal {
     width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
     padding: 36px 38px 34px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-lg);
     background: var(--panel);
     color: var(--text);
     box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+    overflow: auto;
 }
 .about-modal::backdrop { background: rgba(8, 10, 14, 0.72); backdrop-filter: blur(4px); }
 .about-modal-inner { position: relative; }
