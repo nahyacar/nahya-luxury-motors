@@ -24,14 +24,15 @@ class ContactAndAboutTest extends TestCase
         $this->assertGreaterThanOrEqual(2, substr_count($html, 'https://wa.me/972509167477'));
     }
 
-    public function test_home_page_has_an_about_the_showroom_section(): void
+    public function test_home_page_shows_the_about_text_in_a_modal(): void
     {
         Setting::put('showroom.city', 'herzliya');
 
         $this->get('/?locale=ar')
             ->assertOk()
-            ->assertSee('id="about"', false)
-            ->assertSee('عن المعرض')
+            ->assertSee('id="about-modal"', false)
+            ->assertSee('data-about-open', false)
+            ->assertDontSee('id="about"', false)
             ->assertSee('معرض بوتيك للسيارات الفاخرة والرياضية في هرتسليا')
             ->assertSee('فريق يتحدث العربية والعبرية والإنجليزية');
     }

@@ -1153,6 +1153,43 @@ html[data-theme="dark"] .gallery-nav:hover { background: var(--brand); border-co
 .feature-panel p { font-size: 14px; line-height: 1.8; }
 .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 
+.about-modal {
+    width: min(720px, calc(100vw - 32px));
+    padding: 36px 38px 34px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+}
+.about-modal::backdrop { background: rgba(8, 10, 14, 0.72); backdrop-filter: blur(4px); }
+.about-modal-inner { position: relative; }
+.about-modal h2 { margin: 6px 0 16px; color: var(--gold-text); font-size: 28px; }
+.about-modal p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.95; }
+.about-modal-close {
+    position: absolute;
+    top: -16px;
+    inset-inline-end: -16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.about-modal-close:hover { background: var(--brand); border-color: var(--brand); color: var(--ink); }
+@media (max-width: 640px) {
+    .about-modal { padding: 30px 22px 26px; }
+    .about-modal h2 { font-size: 23px; }
+    .about-modal-close { top: -12px; inset-inline-end: -6px; }
+}
+
 /* ---------- CTA band ---------- */
 .cta-band {
     position: relative;

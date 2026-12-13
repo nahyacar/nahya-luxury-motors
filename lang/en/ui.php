@@ -13,6 +13,7 @@ return [
         'delete' => 'Delete',
         'save' => 'Save',
         'cancel' => 'Cancel',
+        'close' => 'Close',
         'back' => 'Back',
         'search' => 'Search',
         'filter' => 'Filter',

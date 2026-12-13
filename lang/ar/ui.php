@@ -13,6 +13,7 @@ return [
         'delete' => 'حذف',
         'save' => 'حفظ',
         'cancel' => 'إلغاء',
+        'close' => 'إغلاق',
         'back' => 'رجوع',
         'search' => 'بحث',
         'filter' => 'تصفية',

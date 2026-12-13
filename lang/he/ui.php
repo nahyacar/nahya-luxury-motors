@@ -13,6 +13,7 @@ return [
         'delete' => 'מחיקה',
         'save' => 'שמירה',
         'cancel' => 'ביטול',
+        'close' => 'סגירה',
         'back' => 'חזרה',
         'search' => 'חיפוש',
         'filter' => 'סינון',

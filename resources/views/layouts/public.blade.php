@@ -20,7 +20,7 @@
             <nav class="nav">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">{{ __('ui.nav.home') }}</a>
                 <a href="{{ route('home') }}#cars">{{ __('ui.nav.browse') }}</a>
-                <a href="{{ route('home') }}#about">{{ __('ui.nav.about') }}</a>
+                <a href="{{ route('home') }}#about" data-about-open aria-haspopup="dialog">{{ __('ui.nav.about') }}</a>
                 <a href="{{ whatsapp_url() }}" target="_blank" rel="noopener">{{ __('ui.nav.contact') }}</a>
             </nav>
 
@@ -82,7 +82,7 @@
             <div>
                 <strong class="footer-title">{{ __('ui.nav.browse') }}</strong>
                 <p><a href="{{ route('home') }}#cars">{{ __('ui.nav.browse') }}</a></p>
-                <p><a href="{{ route('home') }}#about">{{ __('ui.nav.about') }}</a></p>
+                <p><a href="{{ route('home') }}#about" data-about-open aria-haspopup="dialog">{{ __('ui.nav.about') }}</a></p>
                 <p><a href="{{ whatsapp_url() }}" target="_blank" rel="noopener">{{ __('ui.nav.contact') }}</a></p>
             </div>
 
@@ -101,6 +101,7 @@
             <span>© {{ date('Y') }} Nahya Luxury Motors — {{ __('ui.footer.rights') }}</span>
         </div>
     </footer>
+    @include('partials.about-modal')
     @include('partials.theme-script')
     @stack('scripts')
 </body>
