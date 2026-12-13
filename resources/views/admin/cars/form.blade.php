@@ -184,8 +184,11 @@
 
             <div class="field span-3">
                 <label>{{ __('ui.admin.form.images') }}</label>
-                <input type="file" name="images[]" id="car-images-input" class="input" accept="image/jpeg,image/png,image/webp" multiple>
-                <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.admin.form.image_limit') }}</p>
+                <input type="file" name="images[]" id="car-images-input" class="input" accept="image/jpeg,image/png,image/webp" multiple
+                       data-preview-count="{{ __('ui.admin.form.image_selected', ['count' => '__COUNT__']) }}"
+                       data-preview-remove="{{ __('ui.admin.form.image_remove') }}">
+                <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.admin.form.image_limit') }} {{ __('ui.admin.form.image_add_hint') }}</p>
+                <p class="muted text-sm" id="car-images-count" hidden></p>
                 <div id="car-images-preview" class="image-preview"></div>
             </div>
         </div>
@@ -257,18 +260,27 @@
         (function () {
             const input = document.getElementById('car-images-input');
             const preview = document.getElementById('car-images-preview');
+            const counter = document.getElementById('car-images-count');
 
             if (! input || ! preview) {
                 return;
             }
 
-            input.addEventListener('change', function () {
-                preview.innerHTML = '';
+            const chosen = [];
+            const countTemplate = input.dataset.previewCount || ':count';
+            const removeLabel = input.dataset.previewRemove || 'Remove';
 
-                Array.from(input.files).forEach(function (file) {
-                    if (! file.type.startsWith('image/')) {
-                        return;
+            const render = function () {
+                preview.innerHTML = '';
+                const transfer = typeof DataTransfer === 'function' ? new DataTransfer() : null;
+
+                chosen.forEach(function (file, index) {
+                    if (transfer) {
+                        transfer.items.add(file);
                     }
+
+                    const item = document.createElement('figure');
+                    item.className = 'image-preview-item';
 
                     const image = document.createElement('img');
                     image.src = URL.createObjectURL(file);
@@ -276,8 +288,54 @@
                     image.onload = function () {
                         URL.revokeObjectURL(image.src);
                     };
-                    preview.appendChild(image);
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'image-preview-remove';
+                    remove.textContent = '×';
+                    remove.title = removeLabel;
+                    remove.setAttribute('aria-label', removeLabel);
+                    remove.addEventListener('click', function () {
+                        chosen.splice(index, 1);
+                        render();
+                    });
+
+                    item.appendChild(image);
+                    item.appendChild(remove);
+                    preview.appendChild(item);
                 });
+
+                // Keep the real file input in sync so the form submits every picked photo.
+                if (transfer) {
+                    input.files = transfer.files;
+                }
+
+                if (counter) {
+                    counter.hidden = chosen.length === 0;
+                    counter.textContent = countTemplate.replace('__COUNT__', chosen.length);
+                }
+            };
+
+            // Each pick adds to the previous ones, so photos can be selected
+            // one after another and uploaded with a single save.
+            input.addEventListener('change', function () {
+                Array.from(input.files).forEach(function (file) {
+                    if (! file.type.startsWith('image/')) {
+                        return;
+                    }
+
+                    const duplicate = chosen.some(function (existing) {
+                        return existing.name === file.name
+                            && existing.size === file.size
+                            && existing.lastModified === file.lastModified;
+                    });
+
+                    if (! duplicate) {
+                        chosen.push(file);
+                    }
+                });
+
+                render();
             });
         })();
     </script>

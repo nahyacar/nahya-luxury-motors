@@ -131,6 +131,21 @@ class CarGalleryTest extends TestCase
         }
     }
 
+    public function test_car_form_accumulates_multiple_photo_selections_before_saving(): void
+    {
+        $car = $this->car();
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.cars.edit', $car))
+            ->assertOk()
+            ->assertSee('id="car-images-input"', false)
+            ->assertSee('name="images[]"', false)
+            ->assertSee('multiple', false)
+            ->assertSee('id="car-images-count"', false)
+            ->assertSee('data-preview-remove', false)
+            ->assertSee('data-preview-count', false);
+    }
+
     public function test_deleting_the_primary_photo_promotes_the_next_one(): void
     {
         $car = $this->car();
