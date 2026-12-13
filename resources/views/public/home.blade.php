@@ -86,7 +86,24 @@
         </div>
     </section>
 
-    <section class="section features-section" id="about">
+    <section class="section" id="about">
+        <div class="container">
+            <div class="section-head center">
+                <div>
+                    <span class="section-kicker">{{ __('ui.home.about_kicker') }}</span>
+                    <h2>{{ __('ui.home.about_title') }}</h2>
+                </div>
+            </div>
+
+            <div class="panel" style="max-width: 840px; margin: 0 auto;">
+                <p class="muted" style="line-height: 1.95; font-size: 15px; margin: 0;">
+                    {{ __('ui.home.about_text', ['city' => showroom_city_name()]) }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section features-section" id="why">
         <div class="container">
             <div class="section-head center">
                 <div>

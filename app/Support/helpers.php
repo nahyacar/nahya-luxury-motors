@@ -276,6 +276,22 @@ if (! function_exists('phone_href')) {
     }
 }
 
+if (! function_exists('whatsapp_url')) {
+    /**
+     * WhatsApp chat link for the showroom phone number in international form.
+     */
+    function whatsapp_url(?string $message = null): string
+    {
+        $number = ltrim(e164_phone(showroom_contact('phone')), '+');
+
+        $url = 'https://wa.me/'.$number;
+
+        return $message !== null && trim($message) !== ''
+            ? $url.'?text='.rawurlencode($message)
+            : $url;
+    }
+}
+
 if (! function_exists('normalize_national_id')) {
     /**
      * Normalize an Israeli national ID to nine digits, padding short values.
