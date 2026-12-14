@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Car;
 use App\Models\Customer;
 use App\Models\Sale;
-use App\Notifications\SaleThankYou;
 use App\Rules\IsraeliId;
 use App\Rules\IsraeliPhone;
 use App\Services\ActivityLogger;
@@ -15,7 +14,6 @@ use App\Services\SaleService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class SaleController extends Controller
 {
@@ -120,35 +118,6 @@ class SaleController extends Controller
     public function invoice(Sale $sale)
     {
         return $this->invoices->response($sale);
-    }
-
-    /**
-     * Re-send the thank-you email for an existing sale (for example when the
-     * original delivery failed or the customer asks for another copy).
-     */
-    public function resendThankYou(Sale $sale)
-    {
-        $sale->loadMissing(['car.brand', 'customer', 'payments']);
-
-        $customer = $sale->customer;
-
-        if (! $customer || ! filled($customer->email)) {
-            return back()->with('error', __('ui.flash.thank_you_no_email'));
-        }
-
-        if (config('mail.default') === 'log') {
-            return back()->with('error', __('ui.flash.mail_not_configured'));
-        }
-
-        try {
-            $customer->notify(new SaleThankYou($sale, ['mail']));
-        } catch (Throwable $e) {
-            report($e);
-
-            return back()->with('error', __('ui.flash.thank_you_failed', ['error' => $e->getMessage()]));
-        }
-
-        return back()->with('success', __('ui.flash.thank_you_sent', ['email' => $customer->email]));
     }
 
     public function lookupCustomer(Request $request)

@@ -96,14 +96,30 @@ class SaleThankYouTest extends TestCase
         });
     }
 
-    public function test_no_notification_is_sent_when_the_feature_is_disabled(): void
+    public function test_recording_a_sale_from_the_admin_form_sends_the_thank_you_automatically(): void
     {
         Notification::fake();
-        config()->set('showroom.sale_thank_you', false);
 
-        $this->sell();
+        $admin = $this->admin();
+        $customer = $this->customer();
+        $car = $this->car();
 
-        Notification::assertNothingSent();
+        $this->actingAs($admin)
+            ->post(route('admin.sales.store'), [
+                'car_id' => $car->id,
+                'customer_id' => $customer->id,
+                'sale_price' => '950,000',
+                'payments' => [
+                    ['method' => 'cash', 'amount' => '950,000'],
+                ],
+            ])
+            ->assertRedirect(route('admin.sales.index'));
+
+        Notification::assertSentTo(
+            $customer,
+            SaleThankYou::class,
+            fn (SaleThankYou $notification) => $notification->sale->car->is($car)
+        );
     }
 
     public function test_mail_and_sms_channels_follow_the_customer_details(): void
@@ -165,70 +181,6 @@ class SaleThankYouTest extends TestCase
         $sale = $this->sell();
 
         $this->assertTrue($sale->exists);
-    }
-
-    public function test_admin_can_resend_the_thank_you_email_for_a_sale(): void
-    {
-        $admin = $this->admin();
-        $customer = $this->customer();
-        $sale = app(SaleService::class)->createSale(
-            $this->payload($customer, $this->car()),
-            $admin->id
-        );
-
-        Notification::fake();
-
-        $this->actingAs($admin)
-            ->post(route('admin.sales.thank-you', $sale))
-            ->assertRedirect()
-            ->assertSessionHas('success');
-
-        Notification::assertSentToTimes($customer, SaleThankYou::class, 1);
-        Notification::assertSentTo(
-            $customer,
-            SaleThankYou::class,
-            fn (SaleThankYou $notification) => $notification->only === ['mail']
-                && $notification->sale->is($sale)
-        );
-    }
-
-    public function test_resending_requires_the_customer_email(): void
-    {
-        $admin = $this->admin();
-        $customer = $this->customer(['email' => null]);
-        $sale = app(SaleService::class)->createSale(
-            $this->payload($customer, $this->car()),
-            $admin->id
-        );
-
-        Notification::fake();
-
-        $this->actingAs($admin)
-            ->post(route('admin.sales.thank-you', $sale))
-            ->assertRedirect()
-            ->assertSessionHas('error', __('ui.flash.thank_you_no_email'));
-
-        Notification::assertNothingSent();
-    }
-
-    public function test_resending_reports_when_email_delivery_is_not_configured(): void
-    {
-        $admin = $this->admin();
-        $customer = $this->customer();
-        $sale = app(SaleService::class)->createSale(
-            $this->payload($customer, $this->car()),
-            $admin->id
-        );
-
-        Notification::fake();
-        config()->set('mail.default', 'log');
-
-        $this->actingAs($admin)
-            ->post(route('admin.sales.thank-you', $sale))
-            ->assertRedirect()
-            ->assertSessionHas('error', __('ui.flash.mail_not_configured'));
-
-        Notification::assertNothingSent();
     }
 
     public function test_thank_you_email_contains_the_purchase_details(): void

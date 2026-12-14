@@ -58,10 +58,6 @@ class SaleService
      */
     private function sendThankYou(Sale $sale): void
     {
-        if (! config('showroom.sale_thank_you', true)) {
-            return;
-        }
-
         $customer = $sale->customer;
 
         if (! $customer) {

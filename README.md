@@ -410,15 +410,14 @@ Required Render environment variables:
 
 ### Thank-you messages and PDF invoices
 
-Every completed sale sends the customer a **Hebrew** thank-you email and SMS. The
-email includes the sale invoice as a PDF attachment, and the same PDF can be
-downloaded from the invoice number in **Admin → Sales**. Invoices are rendered
-with mPDF using a Hebrew-safe bundled font; the Docker image enables `gd` for it.
-Message failures are logged and never block the sale.
+Every completed sale automatically sends the customer a **Hebrew** thank-you
+email and SMS. The email includes the sale invoice as a PDF attachment, and the
+same PDF can be downloaded from the invoice number in **Admin → Sales**. Invoices
+are rendered with mPDF using a Hebrew-safe bundled font; the Docker image enables
+`gd` for it. Message failures are logged and never block the sale.
 
 | Variable | Value |
 | --- | --- |
-| `SALE_THANK_YOU_ENABLED` | `true` (set `false` to stop automatic messages) |
 | `MAIL_MAILER` / `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM_ADDRESS` | SMTP mailbox used for the thank-you email |
 | `SMS_DRIVER` | `log` (default), `twilio` or `none` |
 | `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM` | Twilio credentials when `SMS_DRIVER=twilio` |

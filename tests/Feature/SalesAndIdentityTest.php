@@ -110,8 +110,6 @@ class SalesAndIdentityTest extends TestCase
 
     public function test_invoice_can_be_downloaded_as_a_pdf(): void
     {
-        config()->set('showroom.sale_thank_you', false);
-
         $admin = $this->admin();
         $car = $this->car();
         Customer::create([
