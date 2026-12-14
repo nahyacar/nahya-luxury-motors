@@ -7,9 +7,11 @@ use App\Models\Setting;
 use App\Rules\IsraeliPhone;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class SettingController extends Controller
 {
@@ -188,5 +190,36 @@ class SettingController extends Controller
         return redirect()
             ->route('admin.settings.index')
             ->with('success', __('ui.flash.logos_saved'));
+    }
+
+    /**
+     * Send a test message so the administrator can confirm the SMTP setup
+     * without having to record a real sale.
+     */
+    public function sendTestEmail(Request $request)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:120'],
+        ]);
+
+        if (config('mail.default') === 'log') {
+            return back()->with('error', __('ui.flash.test_email_not_configured'));
+        }
+
+        try {
+            Mail::raw(
+                __('ui.admin.settings.test_email_body', ['name' => config('app.name')]),
+                function ($message) use ($data) {
+                    $message->to($data['email'])
+                        ->subject(__('ui.admin.settings.test_email_subject'));
+                }
+            );
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', __('ui.flash.test_email_failed', ['error' => $e->getMessage()]));
+        }
+
+        return back()->with('success', __('ui.flash.test_email_sent', ['email' => $data['email']]));
     }
 }

@@ -166,6 +166,38 @@
     </div>
 </form>
 
+<form method="POST" action="{{ route('admin.settings.test-email') }}" class="panel" style="margin-top: 20px;">
+    @csrf
+
+    <h2>{{ __('ui.admin.settings.test_email_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 10px;">{{ __('ui.admin.settings.test_email_desc') }}</p>
+    <p class="muted text-sm" style="margin-bottom: 16px;">
+        {{ __('ui.admin.settings.test_email_current', [
+            'mailer' => config('mail.default'),
+            'from' => config('mail.from.address'),
+        ]) }}
+    </p>
+
+    @if (config('mail.default') === 'log')
+        <p class="text-sm" style="margin-bottom: 16px; color: var(--red);">
+            {{ __('ui.admin.settings.test_email_log_mode') }}
+        </p>
+    @endif
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="test-email">{{ __('ui.admin.settings.test_email_to') }}</label>
+            <input type="email" id="test-email" name="email" class="input" dir="ltr"
+                   value="{{ old('email', $contact['email']) }}" required>
+        </div>
+    </div>
+
+    <div class="flex-between" style="margin-top: 18px;">
+        <p class="muted text-sm" style="margin: 0;">{{ __('ui.admin.settings.test_email_hint') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.test_email_button') }}</button>
+    </div>
+</form>
+
 @push('scripts')
 <script>
 document.querySelectorAll('.day-row').forEach(function (row) {
