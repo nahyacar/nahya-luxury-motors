@@ -45,8 +45,8 @@ class InvoicePdf
                 [resource_path('fonts/mpdf')]
             ),
             'fontdata' => $fontData,
-            'autoScriptToLang' => true,
-            'autoLangToFont' => true,
+            'autoScriptToLang' => false,
+            'autoLangToFont' => false,
             'margin_left' => 12,
             'margin_right' => 12,
             'margin_top' => 14,
