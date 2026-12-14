@@ -3,6 +3,9 @@
 namespace App\Services;
 
 use App\Models\Sale;
+use App\Support\InvoiceStamp;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,12 +25,26 @@ class InvoicePdf
             mkdir($tempDir, 0775, true);
         }
 
+        // Assistant is a Hebrew/Latin sans-serif that matches the showroom
+        // website font far better than the bundled DejaVu faces.
+        $fontData = (new FontVariables)->getDefaults()['fontdata'];
+        $fontData['assistant'] = [
+            'R' => 'Assistant-Regular.ttf',
+            'B' => 'Assistant-Bold.ttf',
+            'useOTL' => 0xFF,
+        ];
+
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
             'format' => 'A4',
-            'default_font' => 'dejavusans',
+            'default_font' => 'assistant',
             'default_font_size' => 10,
             'tempDir' => $tempDir,
+            'fontDir' => array_merge(
+                (new ConfigVariables)->getDefaults()['fontDir'],
+                [resource_path('fonts/mpdf')]
+            ),
+            'fontdata' => $fontData,
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
             'margin_left' => 12,
@@ -42,15 +59,32 @@ class InvoicePdf
         $mpdf->SetAuthor('Nahya Luxury Motors');
         $mpdf->SetCreator('Nahya Luxury Motors');
 
-        $mpdf->WriteHTML(view('admin.sales.invoice-pdf', [
+        $mpdf->WriteHTML(view('admin.sales.invoice-pdf', $this->viewData($sale))->render());
+
+        return $mpdf->Output('', Destination::STRING_RETURN);
+    }
+
+    /**
+     * The data the invoice template needs, including the paid stamp.
+     *
+     * @return array<string, mixed>
+     */
+    public function viewData(Sale $sale): array
+    {
+        $sale->loadMissing(['car.brand', 'customer', 'user', 'payments']);
+
+        $paid = (float) $sale->payments->sum('amount');
+        $paidInFull = $paid >= (float) $sale->total_amount && (float) $sale->total_amount > 0;
+
+        return [
             'sale' => $sale,
             'customer' => $sale->customer,
             'car' => $sale->car,
             'payments' => $sale->payments,
-            'paid' => (float) $sale->payments->sum('amount'),
-        ])->render());
-
-        return $mpdf->Output('', Destination::STRING_RETURN);
+            'paid' => $paid,
+            'paidInFull' => $paidInFull,
+            'stamp' => $paidInFull ? (new InvoiceStamp)->dataUri() : null,
+        ];
     }
 
     /**

@@ -5,7 +5,7 @@
     <title>חשבונית {{ $sale->invoice_no }} — Nahya Luxury Motors</title>
     <style>
         body {
-            font-family: dejavusans, sans-serif;
+            font-family: assistant, sans-serif;
             color: #1e242e;
             font-size: 10pt;
             line-height: 1.55;
@@ -142,25 +142,13 @@
         }
 
         .stamp {
-            margin-top: 12px;
-            border: 2px solid #227a42;
-            color: #227a42;
-            text-align: center;
-            font-weight: bold;
-            background: #eef8f1;
+            margin-top: 10px;
+            text-align: right;
         }
 
-        .stamp-main {
-            font-size: 11pt;
-            letter-spacing: 2px;
-            padding: 4px 14px 0;
-        }
-
-        .stamp-sub {
-            font-size: 6.5pt;
-            letter-spacing: 1px;
-            font-weight: normal;
-            padding: 0 14px 4px;
+        .stamp img {
+            width: 22mm;
+            height: 22mm;
         }
 
         table.sign { width: 100%; margin-top: 22px; }
@@ -231,6 +219,8 @@
                     </td>
                 </tr>
             </table>
+
+            <div style="border-top: 2px solid #0e1a2b; margin-top: 8px;"></div>
 
             <div class="section-title">פרטי הלקוח</div>
             <table class="grid" width="100%" cellpadding="0" cellspacing="0">
@@ -314,11 +304,8 @@
                             <div><b>הערות:</b> {{ $sale->notes ?: '-' }}</div>
                         </div>
 
-                        @if ((float) $paid >= (float) $sale->total_amount && (float) $sale->total_amount > 0)
-                            <table class="stamp" cellpadding="0" cellspacing="0">
-                                <tr><td class="stamp-main">שולם</td></tr>
-                                <tr><td class="stamp-sub">שולם במלואו</td></tr>
-                            </table>
+                        @if ($stamp)
+                            <div class="stamp"><img src="{{ $stamp }}" alt="שולם" style="width: 22mm; height: 22mm;"></div>
                         @endif
                     </td>
                     <td class="money">

@@ -8,6 +8,7 @@ use App\Models\Car;
 use App\Models\Customer;
 use App\Models\Sale;
 use App\Models\User;
+use App\Services\InvoicePdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -137,19 +138,14 @@ class SalesAndIdentityTest extends TestCase
 
         $sale->load(['car.brand', 'customer', 'user', 'payments']);
 
-        $html = view('admin.sales.invoice-pdf', [
-            'sale' => $sale,
-            'customer' => $sale->customer,
-            'car' => $sale->car,
-            'payments' => $sale->payments,
-            'paid' => (float) $sale->payments->sum('amount'),
-        ])->render();
+        $html = view('admin.sales.invoice-pdf', app(InvoicePdf::class)->viewData($sale))->render();
 
         $this->assertStringContainsString('חשבונית מכירה', $html);
         $this->assertStringContainsString('פרטי הלקוח', $html);
         $this->assertStringContainsString('פרטי הרכב', $html);
         $this->assertStringContainsString('חתימת הלקוח', $html);
-        $this->assertStringContainsString('שולם במלואו', $html);
+        $this->assertStringContainsString('alt="שולם"', $html);
+        $this->assertStringContainsString('data:image/png;base64,', $html);
     }
 
     public function test_sale_can_be_paid_with_multiple_methods_and_partially(): void
@@ -187,6 +183,10 @@ class SalesAndIdentityTest extends TestCase
         $this->assertDatabaseCount('payments', 2);
         $this->assertDatabaseHas('payments', ['method' => 'check', 'amount' => 200000, 'reference' => 'CHQ-77']);
         $this->assertDatabaseHas('cars', ['id' => $car->id, 'status' => 'sold']);
+
+        $data = app(InvoicePdf::class)->viewData(Sale::firstOrFail());
+        $this->assertFalse($data['paidInFull']);
+        $this->assertNull($data['stamp']);
     }
 
     public function test_payments_cannot_exceed_the_invoice_total(): void
