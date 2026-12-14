@@ -136,6 +136,22 @@ class SalesAndIdentityTest extends TestCase
         $response->assertOk();
         $response->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $response->getContent());
+
+        $sale->load(['car.brand', 'customer', 'user', 'payments']);
+
+        $html = view('admin.sales.invoice-pdf', [
+            'sale' => $sale,
+            'customer' => $sale->customer,
+            'car' => $sale->car,
+            'payments' => $sale->payments,
+            'paid' => (float) $sale->payments->sum('amount'),
+        ])->render();
+
+        $this->assertStringContainsString('חשבונית מכירה', $html);
+        $this->assertStringContainsString('פרטי הלקוח', $html);
+        $this->assertStringContainsString('פרטי הרכב', $html);
+        $this->assertStringContainsString('חתימת הלקוח', $html);
+        $this->assertStringContainsString('שולם במלואו', $html);
     }
 
     public function test_sale_can_be_paid_with_multiple_methods_and_partially(): void

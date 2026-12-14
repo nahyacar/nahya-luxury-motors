@@ -6,243 +6,357 @@
     <style>
         body {
             font-family: dejavusans, sans-serif;
-            color: #1f2937;
-            font-size: 10.5pt;
-            line-height: 1.6;
+            color: #1e242e;
+            font-size: 10pt;
+            line-height: 1.55;
         }
 
-        .brand {
-            font-family: dejavusans, sans-serif;
-            font-size: 25pt;
-            letter-spacing: 6px;
-            color: #0f172a;
-            font-weight: bold;
+        .frame {
+            border: 2px solid #0e1a2b;
+            padding: 3px;
         }
 
-        .brand-sub {
-            margin-top: 2px;
-            font-size: 8pt;
-            letter-spacing: 4px;
-            color: #a17c1a;
+        .frame-inner {
+            border: 1px solid #c9a227;
+            padding: 15px 18px 12px;
         }
 
-        .doc-title {
-            font-size: 19pt;
-            color: #0f172a;
-            font-weight: bold;
+        table { border-collapse: collapse; }
+
+        .head td { vertical-align: middle; }
+
+        .company {
+            text-align: center;
+            font-size: 7.5pt;
+            color: #4c5563;
+            line-height: 1.7;
         }
 
-        .muted {
-            color: #6b7280;
-        }
-
-        .small {
+        .company b {
+            color: #0e1a2b;
             font-size: 8.5pt;
         }
 
-        .box {
-            background: #f8f5ec;
-            border: 1px solid #e7dfc9;
-            padding: 9px 11px;
+        .docbox { text-align: center; }
+
+        .doc-type {
+            border: 2px solid #0e1a2b;
+            padding: 5px 12px;
+            font-size: 13pt;
+            font-weight: bold;
+            color: #0e1a2b;
+            letter-spacing: 0.4px;
+            text-align: center;
         }
 
-        .box-title {
-            color: #a17c1a;
+        .doc-meta {
+            font-size: 8.5pt;
+            color: #4c5563;
+            padding-top: 5px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .doc-meta b { color: #0e1a2b; }
+
+        .section-title {
+            margin: 13px 0 5px;
             font-size: 9pt;
             font-weight: bold;
-            margin-bottom: 4px;
+            color: #a17c1a;
+            letter-spacing: 1.2px;
         }
 
-        .row {
-            margin-bottom: 3px;
+        table.grid { width: 100%; }
+
+        table.grid th,
+        table.grid td {
+            border: 1px solid #c9cfd9;
+            padding: 5px 8px;
+            font-size: 9pt;
+            vertical-align: top;
         }
 
-        .label {
-            color: #6b7280;
+        table.grid th {
+            background: #eef1f6;
+            color: #3c4552;
+            text-align: right;
+            font-weight: bold;
+            width: 22%;
         }
 
-        table.items {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-        }
+        table.grid td { width: 28%; }
+
+        table.items { width: 100%; margin-top: 2px; }
 
         table.items th {
-            background: #0f172a;
+            background: #0e1a2b;
             color: #ffffff;
-            font-size: 9.5pt;
-            padding: 7px 8px;
+            font-size: 9pt;
+            padding: 7px 9px;
             text-align: right;
+            border: 1px solid #0e1a2b;
         }
 
         table.items td {
-            border-bottom: 1px solid #e5e7eb;
-            padding: 8px;
+            border: 1px solid #c9cfd9;
+            padding: 8px 9px;
+            font-size: 9.5pt;
         }
 
-        table.totals {
-            border-collapse: collapse;
+        table.items td.amount { font-weight: bold; }
+
+        .bottom { width: 100%; margin-top: 12px; }
+
+        .bottom .side { width: 58%; vertical-align: top; padding-left: 10px; }
+
+        .bottom .money { width: 42%; vertical-align: top; }
+
+        .note-box {
+            border: 1px solid #c9cfd9;
+            padding: 8px 10px;
+            font-size: 9pt;
+            color: #4c5563;
+            line-height: 1.85;
         }
+
+        .note-box b { color: #0e1a2b; }
+
+        table.totals { width: 100%; }
 
         table.totals td {
-            padding: 5px 8px;
+            border: 1px solid #c9cfd9;
+            padding: 5px 9px;
+            font-size: 9pt;
         }
+
+        table.totals .lbl { background: #f5f6f8; color: #3c4552; width: 60%; }
+
+        table.totals .val { text-align: left; font-weight: bold; }
 
         table.totals tr.grand td {
-            border-top: 2px solid #0f172a;
-            color: #0f172a;
+            background: #0e1a2b;
+            color: #e6cd77;
             font-weight: bold;
-            font-size: 12pt;
+            font-size: 10pt;
         }
 
-        table.payments {
-            width: 100%;
-            border-collapse: collapse;
+        .stamp {
+            margin-top: 12px;
+            border: 2px solid #227a42;
+            color: #227a42;
+            text-align: center;
+            font-weight: bold;
+            background: #eef8f1;
         }
 
-        table.payments th {
-            background: #f4f1e8;
-            color: #475569;
-            font-size: 9pt;
-            padding: 6px 8px;
-            text-align: right;
+        .stamp-main {
+            font-size: 11pt;
+            letter-spacing: 2px;
+            padding: 4px 14px 0;
         }
 
-        table.payments td {
-            border-bottom: 1px solid #eef0f3;
-            padding: 6px 8px;
+        .stamp-sub {
+            font-size: 6.5pt;
+            letter-spacing: 1px;
+            font-weight: normal;
+            padding: 0 14px 4px;
         }
 
-        .footer {
-            margin-top: 18px;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 9px;
-            color: #6b7280;
-            font-size: 8.5pt;
+        table.sign { width: 100%; margin-top: 22px; }
+
+        table.sign td.line-cell {
+            width: 50%;
+            border-bottom: 1px solid #7b8494;
+            height: 9mm;
+        }
+
+        table.sign td.spacer { width: 4%; }
+
+        table.sign td.cap-cell {
+            width: 48%;
+            font-size: 7.5pt;
+            color: #5d6470;
+            padding-top: 3px;
             text-align: center;
         }
 
         .thanks {
-            margin-top: 14px;
-            color: #0f172a;
-            font-size: 11pt;
+            margin-top: 16px;
             text-align: center;
+            font-size: 9.5pt;
+            color: #3c4552;
+        }
+
+        .thanks b { color: #a17c1a; }
+
+        .foot {
+            margin-top: 12px;
+            border-top: 1px solid #c9cfd9;
+            padding-top: 6px;
+            text-align: center;
+            font-size: 7.5pt;
+            color: #7b8494;
+            line-height: 1.8;
         }
     </style>
 </head>
 <body>
-    <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom: 3px solid #c9a227; padding-bottom: 10px;">
-        <tr>
-            <td width="50%" style="text-align: right; vertical-align: top;">
-                @php($brandLogo = brand_asset_data_uri('dark', true))
-                @if ($brandLogo !== '')
-                    <img src="{{ $brandLogo }}" alt="Nahya Luxury Motors" style="height: 17mm;">
-                @else
-                    <div class="brand">NAHYA</div>
-                    <div class="brand-sub">LUXURY MOTORS</div>
-                @endif
-            </td>
-            <td width="50%" style="text-align: left; vertical-align: top;">
-                <div class="doc-title">חשבונית מכירה</div>
-                <div class="row small">מספר חשבונית: <strong>{{ $sale->invoice_no }}</strong></div>
-                <div class="row small">תאריך: <strong>{{ $sale->sale_date?->format('d/m/Y') }}</strong></div>
-            </td>
-        </tr>
-    </table>
+    <div class="frame">
+        <div class="frame-inner">
+            <table class="head" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td width="30%">
+                        @php($brandLogo = brand_asset_data_uri('dark', true))
+                        @if ($brandLogo !== '')
+                            <img src="{{ $brandLogo }}" alt="Nahya Luxury Motors" style="height: 15mm;">
+                        @else
+                            <div style="font-size: 18pt; font-weight: bold; letter-spacing: 4px; color: #0e1a2b;">NAHYA</div>
+                            <div style="font-size: 6pt; letter-spacing: 3px; color: #a17c1a;">LUXURY MOTORS</div>
+                        @endif
+                    </td>
+                    <td class="company" width="38%">
+                        <b>Nahya Luxury Motors</b><br>
+                        {{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif<br>
+                        {{ showroom_contact('phone') }} | {{ showroom_contact('email') }}
+                    </td>
+                    <td class="docbox" width="32%">
+                        <table cellpadding="0" cellspacing="0" style="margin: 0 auto;">
+                            <tr><td class="doc-type">חשבונית מכירה</td></tr>
+                            <tr><td class="doc-meta">
+                                מספר: <b>{{ $sale->invoice_no }}</b><br>
+                                תאריך: <b>{{ $sale->sale_date?->format('d/m/Y') }}</b>
+                            </td></tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
 
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 12px;">
-        <tr>
-            <td width="48%" valign="top" class="box">
-                <div class="box-title">פרטי הלקוח</div>
-                <div class="row"><span class="label">שם:</span> <strong>{{ $customer?->full_name ?: '-' }}</strong></div>
-                <div class="row"><span class="label">תעודת זהות:</span> {{ $customer?->national_id ?: '-' }}</div>
-                <div class="row"><span class="label">טלפון:</span> {{ $customer?->phone ? format_phone($customer->phone) : '—' }}</div>
-                <div class="row"><span class="label">דוא״ל:</span> {{ $customer?->email ?: '-' }}</div>
-                <div class="row"><span class="label">עיר:</span> {{ $customer?->city ?: '-' }}</div>
-                <div class="row"><span class="label">כתובת:</span> {{ $customer?->address ?: '-' }}</div>
-            </td>
-            <td width="4%"></td>
-            <td width="48%" valign="top" class="box">
-                <div class="box-title">פרטי הרכב</div>
-                <div class="row"><span class="label">דגם:</span> <strong>{{ $car?->title ?: '-' }}</strong></div>
-                <div class="row"><span class="label">מותג:</span> {{ $car?->brand?->name ?: '-' }}</div>
-                <div class="row"><span class="label">מספר מלאי:</span> {{ $car?->stock_no ?: '-' }}</div>
-                <div class="row"><span class="label">שנה:</span> {{ $car?->year ?: '-' }}</div>
-                <div class="row"><span class="label">קילומטראז׳:</span> {{ $car?->mileage !== null ? number_format((int) $car->mileage).' ק״מ' : '—' }}</div>
-                <div class="row"><span class="label">צבע:</span> {{ $car?->color ?: '-' }}</div>
-            </td>
-        </tr>
-    </table>
+            <div class="section-title">פרטי הלקוח</div>
+            <table class="grid" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                    <th>שם</th>
+                    <td>{{ $customer?->full_name ?: '-' }}</td>
+                    <th>תעודת זהות</th>
+                    <td>{{ $customer?->national_id ?: '-' }}</td>
+                </tr>
+                <tr>
+                    <th>טלפון</th>
+                    <td>{{ $customer?->phone ? format_phone($customer->phone) : '-' }}</td>
+                    <th>דוא״ל</th>
+                    <td>{{ $customer?->email ?: '-' }}</td>
+                </tr>
+                <tr>
+                    <th>עיר</th>
+                    <td>{{ $customer?->city ?: '-' }}</td>
+                    <th>כתובת</th>
+                    <td>{{ $customer?->address ?: '-' }}</td>
+                </tr>
+            </table>
 
-    <table class="items">
-        <thead>
-            <tr>
-                <th>תיאור</th>
-                <th>מספר מלאי</th>
-                <th>שנה</th>
-                <th>סכום</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>{{ $car?->title ?: '-' }}</td>
-                <td>{{ $car?->stock_no ?: '-' }}</td>
-                <td>{{ $car?->year ?: '-' }}</td>
-                <td>{{ money($sale->sale_price) }}</td>
-            </tr>
-        </tbody>
-    </table>
+            <div class="section-title">פרטי הרכב</div>
+            <table class="grid" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                    <th>דגם</th>
+                    <td>{{ $car?->title ?: '-' }}</td>
+                    <th>מותג</th>
+                    <td>{{ $car?->brand?->name ?: '-' }}</td>
+                </tr>
+                <tr>
+                    <th>מספר מלאי</th>
+                    <td>{{ $car?->stock_no ?: '-' }}</td>
+                    <th>שנה</th>
+                    <td>{{ $car?->year ?: '-' }}</td>
+                </tr>
+                <tr>
+                    <th>קילומטראז׳</th>
+                    <td>{{ $car?->mileage !== null ? number_format((int) $car->mileage).' ק״מ' : '-' }}</td>
+                    <th>צבע</th>
+                    <td>{{ $car?->color ?: '-' }}</td>
+                </tr>
+            </table>
 
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 10px;">
-        <tr>
-            <td width="55%" valign="top" style="padding-top: 8px;">
-                @if ($sale->notes)
-                    <div class="small"><span class="label">הערות:</span> {{ $sale->notes }}</div>
-                @endif
-                <div class="small" style="margin-top: 6px;">
-                    <span class="label">נמכר על ידי:</span> {{ $sale->user?->name ?: '-' }}
-                </div>
-            </td>
-            <td width="45%" valign="top">
-                <table class="totals" width="100%">
-                    <tr>
-                        <td class="label">סה״כ לפני הנחה</td>
-                        <td style="text-align: left;">{{ money($sale->sale_price) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">הנחה</td>
-                        <td style="text-align: left;">{{ money($sale->discount) }}</td>
-                    </tr>
-                    <tr class="grand">
-                        <td>סה״כ לתשלום</td>
-                        <td style="text-align: left;">{{ money($sale->total_amount) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">שולם</td>
-                        <td style="text-align: left;">{{ money($paid) }}</td>
-                    </tr>
-                    <tr>
-                        <td class="label">יתרה לתשלום</td>
-                        <td style="text-align: left;"><strong>{{ money(max(0, (float) $sale->total_amount - $paid)) }}</strong></td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-
-    @if ($payments->isNotEmpty())
-        <div style="margin-top: 14px;">
-            <div class="box-title" style="margin-bottom: 5px;">פירוט התשלומים</div>
-            <table class="payments">
+            <div class="section-title">פירוט הפריטים</div>
+            <table class="items" width="100%" cellpadding="0" cellspacing="0">
                 <thead>
+                    <tr>
+                        <th width="52%">תיאור</th>
+                        <th width="16%">מספר מלאי</th>
+                        <th width="12%">שנה</th>
+                        <th width="20%">סכום</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{{ $car?->title ?: '-' }}</td>
+                        <td>{{ $car?->stock_no ?: '-' }}</td>
+                        <td>{{ $car?->year ?: '-' }}</td>
+                        <td class="amount">{{ money($sale->sale_price) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="bottom" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td class="side">
+                        <div class="note-box">
+                            <div><b>נמכר על ידי:</b> {{ $sale->user?->name ?: '-' }}</div>
+                            <div><b>אמצעי תשלום:</b> {{ match ($sale->payment_method) {
+                                'cash' => 'מזומן',
+                                'bank_transfer' => 'העברה בנקאית',
+                                'check' => 'צ׳ק',
+                                'card' => 'כרטיס אשראי',
+                                'installment' => 'תשלומים',
+                                'financing' => 'מימון',
+                                'mixed' => 'תשלום משולב',
+                                default => $sale->payment_method ?: '-',
+                            } }}</div>
+                            <div><b>הערות:</b> {{ $sale->notes ?: '-' }}</div>
+                        </div>
+
+                        @if ((float) $paid >= (float) $sale->total_amount && (float) $sale->total_amount > 0)
+                            <table class="stamp" cellpadding="0" cellspacing="0">
+                                <tr><td class="stamp-main">שולם</td></tr>
+                                <tr><td class="stamp-sub">שולם במלואו</td></tr>
+                            </table>
+                        @endif
+                    </td>
+                    <td class="money">
+                        <table class="totals" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td class="lbl">סה״כ לפני הנחה</td>
+                                <td class="val">{{ money($sale->sale_price) }}</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">הנחה</td>
+                                <td class="val">{{ money($sale->discount) }}</td>
+                            </tr>
+                            <tr class="grand">
+                                <td>סה״כ לתשלום</td>
+                                <td class="val">{{ money($sale->total_amount) }}</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">שולם</td>
+                                <td class="val">{{ money($paid) }}</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl">יתרה לתשלום</td>
+                                <td class="val">{{ money(max(0, (float) $sale->total_amount - $paid)) }}</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            @if ($payments->isNotEmpty())
+                <div class="section-title">פירוט התשלומים</div>
+                <table class="grid" width="100%" cellpadding="0" cellspacing="0">
                     <tr>
                         <th>אמצעי תשלום</th>
                         <th>סכום</th>
                         <th>אסמכתא</th>
-                        <th>תאריך תשלום</th>
+                        <th>תאריך</th>
                     </tr>
-                </thead>
-                <tbody>
                     @foreach ($payments as $payment)
                         <tr>
                             <td>{{ match ($payment->method) {
@@ -259,19 +373,30 @@
                             <td>{{ ($payment->paid_at ?? $sale->sale_date)?->format('d/m/Y') }}</td>
                         </tr>
                     @endforeach
-                </tbody>
+                </table>
+            @endif
+
+            <table class="sign" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td class="line-cell"></td>
+                    <td class="spacer"></td>
+                    <td class="line-cell"></td>
+                </tr>
+                <tr>
+                    <td class="cap-cell">חתימת המוכר</td>
+                    <td class="spacer"></td>
+                    <td class="cap-cell">חתימת הלקוח</td>
+                </tr>
             </table>
+
+            <div class="thanks">
+                תודה שרכשתם אצל <b>Nahya Luxury Motors</b>. אנו מודים לכם על האמון בנו.
+            </div>
+
+            <div class="foot">
+                מסמך זה הופק ממערכת הניהול של Nahya Luxury Motors | נכון לתאריך {{ $sale->sale_date?->format('d/m/Y') }}
+            </div>
         </div>
-    @endif
-
-    <div class="thanks">
-        תודה שרכשתם אצל Nahya Luxury Motors. אנו מודים לכם על האמון בנו.
-    </div>
-
-    <div class="footer">
-        <div>{{ showroom_contact('phone') }} &nbsp;|&nbsp; {{ showroom_contact('email') }}</div>
-        <div>{{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif</div>
-        <div style="margin-top: 4px;">מסמך זה הופק ממערכת הניהול של Nahya Luxury Motors.</div>
     </div>
 </body>
 </html>
