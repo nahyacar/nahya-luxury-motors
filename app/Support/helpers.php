@@ -127,6 +127,123 @@ if (! function_exists('showroom_full_address')) {
     }
 }
 
+if (! function_exists('social_networks')) {
+    /**
+     * Supported social networks and the URL prefix used to turn a bare
+     * account name into a full profile link.
+     *
+     * @return array<string, string>
+     */
+    function social_networks(): array
+    {
+        return [
+            'instagram' => 'https://www.instagram.com/',
+            'facebook' => 'https://www.facebook.com/',
+            'tiktok' => 'https://www.tiktok.com/@',
+        ];
+    }
+}
+
+if (! function_exists('social_hosts')) {
+    /**
+     * Hosts accepted for each network, so a link pasted into the Instagram
+     * field cannot point somewhere else.
+     *
+     * @return array<string, list<string>>
+     */
+    function social_hosts(): array
+    {
+        return [
+            'instagram' => ['instagram.com'],
+            'facebook' => ['facebook.com', 'fb.com'],
+            'tiktok' => ['tiktok.com'],
+        ];
+    }
+}
+
+if (! function_exists('social_url_is_valid')) {
+    /**
+     * Check that a full URL uses http(s) and belongs to the given network.
+     */
+    function social_url_is_valid(string $network, string $url): bool
+    {
+        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return false;
+        }
+
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $host = preg_replace('/^www\./', '', $host) ?? $host;
+
+        if (! in_array($host, social_hosts()[$network] ?? [], true)) {
+            return false;
+        }
+
+        return trim((string) ($parts['path'] ?? ''), '/') !== '';
+    }
+}
+
+if (! function_exists('social_url')) {
+    /**
+     * Accept a profile link or a bare account name and return a full URL.
+     * Anything unusable returns null so the caller can report an error.
+     */
+    function social_url(string $network, ?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '' || ! array_key_exists($network, social_networks())) {
+            return null;
+        }
+
+        // No scheme: a value containing a slash is a pasted link, anything
+        // else is the account name typed without the leading "@" or "#".
+        if (! preg_match('#^[a-z][a-z0-9+.-]*://#i', $value)) {
+            if (! str_contains($value, '/')) {
+                $handle = ltrim($value, '@#');
+
+                if (preg_match('/^[A-Za-z0-9._-]{1,80}$/', $handle) !== 1) {
+                    return null;
+                }
+
+                return social_networks()[$network].$handle;
+            }
+
+            $value = 'https://'.ltrim($value, '/');
+        }
+
+        return social_url_is_valid($network, $value) ? $value : null;
+    }
+}
+
+if (! function_exists('social_links')) {
+    /**
+     * Saved social profiles, keyed by network, ready for the public footer.
+     *
+     * @return array<string, string>
+     */
+    function social_links(): array
+    {
+        $links = [];
+
+        foreach (array_keys(social_networks()) as $network) {
+            $url = social_url($network, Setting::get("social.{$network}"));
+
+            if ($url !== null) {
+                $links[$network] = $url;
+            }
+        }
+
+        return $links;
+    }
+}
+
 if (! function_exists('to_western_digits')) {
     /**
      * Convert Arabic-Indic and Persian digits to Western digits.

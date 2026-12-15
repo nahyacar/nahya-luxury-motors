@@ -7,6 +7,13 @@ return [
         'name' => 'Nahya Luxury Motors',
     ],
 
+    'social' => [
+        'heading' => 'Follow us',
+        'instagram' => 'Instagram',
+        'facebook' => 'Facebook',
+        'tiktok' => 'TikTok',
+    ],
+
     'common' => [
         'view' => 'View',
         'edit' => 'Edit',
@@ -590,6 +597,16 @@ return [
             'logo_formats' => 'Supported formats: PNG, JPG or WebP. Maximum 4 MB for a logo and 1 MB for the icon.',
             'logo_hint' => 'Leave the field empty to keep the current logo. Transparent PNG images work best.',
             'logos_save' => 'Save Logos',
+            'social_heading' => 'Social profiles',
+            'social_desc' => 'Links to the showroom profiles. The icons appear in the site footer and open in a new tab.',
+            'social_instagram' => 'Instagram',
+            'social_facebook' => 'Facebook',
+            'social_tiktok' => 'TikTok',
+            'social_placeholder' => '@username or full link',
+            'social_hint' => 'Enter a username or a full link. Leave the field empty to hide the icon from the site.',
+            'social_preview' => 'Preview',
+            'social_save' => 'Save links',
+            'social_invalid' => 'Enter a username or a valid :network link.',
             'test_email_heading' => 'Email test',
             'test_email_desc' => 'After setting the SMTP details in Render, send a test message to confirm delivery before relying on post-sale emails.',
             'test_email_current' => 'Current sender: :mailer — from: :from',
@@ -741,6 +758,7 @@ return [
             'car_images_uploaded' => 'Car images uploaded: :car',
             'brand_created' => 'Brand added: :brand',
             'logos_updated' => 'Site logos updated',
+            'social_updated' => 'Social links updated',
         ],
     ],
 
@@ -774,6 +792,7 @@ return [
         'image_limit' => 'A car can have at most 10 photos.',
         'settings_saved' => 'Settings saved successfully.',
         'logos_saved' => 'Site logos saved successfully.',
+        'social_saved' => 'Social links saved successfully.',
         'test_email_sent' => 'Test email sent to :email. Check the inbox and spam folder.',
         'test_email_failed' => 'Could not send the test email: :error',
         'test_email_not_configured' => 'Email is still in log mode. Add the SMTP details in Render first.',

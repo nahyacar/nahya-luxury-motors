@@ -166,6 +166,45 @@
     </div>
 </form>
 
+<form method="POST" action="{{ route('admin.settings.social') }}" class="panel" style="margin-top: 20px;">
+    @csrf
+    @method('PUT')
+
+    <h2>{{ __('ui.admin.settings.social_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.social_desc') }}</p>
+
+    <div class="form-grid">
+        @foreach (['instagram', 'facebook', 'tiktok'] as $network)
+            <div class="field">
+                <label for="social-{{ $network }}">{{ __('ui.admin.settings.social_'.$network) }}</label>
+                <div class="social-input">
+                    <span class="social-input-icon">
+                        @include('partials.social-icon', ['network' => $network])
+                    </span>
+                    <input type="text" id="social-{{ $network }}" name="social[{{ $network }}]" class="input"
+                           value="{{ old('social.'.$network, $social[$network] ?? '') }}" dir="ltr"
+                           placeholder="{{ __('ui.admin.settings.social_placeholder') }}">
+                </div>
+                @error('social.'.$network)
+                    <span class="error">{{ $message }}</span>
+                @enderror
+            </div>
+        @endforeach
+    </div>
+
+    @if (social_links() !== [])
+        <div style="margin-top: 18px;">
+            <strong>{{ __('ui.admin.settings.social_preview') }}</strong>
+            @include('partials.social-links', ['class' => 'social-links--preview'])
+        </div>
+    @endif
+
+    <div class="flex-between" style="margin-top: 18px;">
+        <p class="muted text-sm" style="margin: 0;">{{ __('ui.admin.settings.social_hint') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.social_save') }}</button>
+    </div>
+</form>
+
 <form method="POST" action="{{ route('admin.settings.test-email') }}" class="panel" style="margin-top: 20px;">
     @csrf
 

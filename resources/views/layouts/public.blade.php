@@ -67,6 +67,7 @@
                 <a href="{{ route('home') }}" class="footer-brand-link">
                     <img src="{{ brand_asset_url('light') }}" alt="Nahya Luxury Motors" class="brand-lockup">
                 </a>
+                @include('partials.social-links')
                 <p>{{ __('ui.footer.about') }}</p>
             </div>
 

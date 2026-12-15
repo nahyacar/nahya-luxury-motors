@@ -28,7 +28,13 @@ class SettingController extends Controller
 
         $cities = config('showroom.cities', []);
 
-        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities'));
+        $social = [];
+
+        foreach (array_keys(social_networks()) as $network) {
+            $social[$network] = (string) Setting::get("social.{$network}", '');
+        }
+
+        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social'));
     }
 
     public function update(Request $request)
@@ -190,6 +196,69 @@ class SettingController extends Controller
         return redirect()
             ->route('admin.settings.index')
             ->with('success', __('ui.flash.logos_saved'));
+    }
+
+    /**
+     * Save the showroom's social profile links. Empty fields hide the icon
+     * in the public footer, and a bare account name is expanded into a URL.
+     */
+    public function updateSocial(Request $request)
+    {
+        $request->validate([
+            'social' => ['nullable', 'array'],
+            'social.*' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $oldValues = [];
+        $newValues = [];
+        $normalized = [];
+        $errors = [];
+
+        foreach (array_keys(social_networks()) as $network) {
+            $raw = trim((string) $request->input("social.{$network}", ''));
+            $url = social_url($network, $raw);
+
+            if ($raw !== '' && $url === null) {
+                $errors["social.{$network}"] = __('ui.admin.settings.social_invalid', [
+                    'network' => __('ui.social.'.$network),
+                ]);
+
+                continue;
+            }
+
+            $normalized[$network] = $url;
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        foreach ($normalized as $network => $url) {
+            $current = Setting::get("social.{$network}");
+
+            if ($current === $url) {
+                continue;
+            }
+
+            Setting::put("social.{$network}", $url);
+            $oldValues[$network] = $current;
+            $newValues[$network] = $url;
+        }
+
+        if ($newValues !== []) {
+            ActivityLogger::log(
+                'UPDATE',
+                'settings',
+                'social',
+                $oldValues,
+                $newValues,
+                'ui.activity.descriptions.social_updated',
+            );
+        }
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', __('ui.flash.social_saved'));
     }
 
     /**

@@ -7,6 +7,13 @@ return [
         'name' => 'Nahya Luxury Motors',
     ],
 
+    'social' => [
+        'heading' => 'עקבו אחרינו',
+        'instagram' => 'אינסטגרם',
+        'facebook' => 'פייסבוק',
+        'tiktok' => 'טיקטוק',
+    ],
+
     'common' => [
         'view' => 'צפייה',
         'edit' => 'עריכה',
@@ -590,6 +597,16 @@ return [
             'logo_formats' => 'פורמטים נתמכים: PNG, JPG או WebP. עד 4 MB ללוגו ועד 1 MB לסמל.',
             'logo_hint' => 'השאר את השדה ריק כדי לשמור על הלוגו הנוכחי. תמונות PNG שקופות עובדות הכי טוב.',
             'logos_save' => 'שמור לוגואים',
+            'social_heading' => 'רשתות חברתיות',
+            'social_desc' => 'קישורים לפרופילים של האולם. הסמלים מופיעים בתחתית האתר ונפתחים בחלון חדש.',
+            'social_instagram' => 'אינסטגרם',
+            'social_facebook' => 'פייסבוק',
+            'social_tiktok' => 'טיקטוק',
+            'social_placeholder' => '@username או קישור מלא',
+            'social_hint' => 'אפשר להזין שם משתמש בלבד או קישור מלא. שדה ריק מסתיר את הסמל מהאתר.',
+            'social_preview' => 'תצוגה מקדימה',
+            'social_save' => 'שמור קישורים',
+            'social_invalid' => 'הזן שם משתמש או קישור תקין ל:network.',
             'test_email_heading' => 'בדיקת דוא״ל',
             'test_email_desc' => 'לאחר הגדרת פרטי SMTP ב-Render, שלח הודעת בדיקה כדי לוודא שהדוא״ל מגיע לפני שמסתמכים על הודעות לאחר המכירה.',
             'test_email_current' => 'שליחה נוכחית: :mailer — שולח: :from',
@@ -741,6 +758,7 @@ return [
             'car_images_uploaded' => 'תמונות נוספו לרכב: :car',
             'brand_created' => 'מותג נוסף: :brand',
             'logos_updated' => 'לוגואי האתר עודכנו',
+            'social_updated' => 'קישורי הרשתות החברתיות עודכנו',
         ],
     ],
 
@@ -774,6 +792,7 @@ return [
         'image_limit' => 'לרכב יכולות להיות עד 10 תמונות.',
         'settings_saved' => 'ההגדרות נשמרו בהצלחה.',
         'logos_saved' => 'לוגואי האתר נשמרו בהצלחה.',
+        'social_saved' => 'קישורי הרשתות החברתיות נשמרו בהצלחה.',
         'test_email_sent' => 'הודעת הבדיקה נשלחה אל :email. בדוק את תיבת הדואר ואת תיקיית הספאם.',
         'test_email_failed' => 'לא ניתן לשלוח את הודעת הבדיקה: :error',
         'test_email_not_configured' => 'הדוא״ל עדיין במצב רישום. הוסף פרטי SMTP ב-Render תחילה.',
