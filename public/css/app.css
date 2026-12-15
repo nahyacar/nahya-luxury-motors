@@ -1304,6 +1304,21 @@ html[data-theme="dark"] .gallery-nav:hover { background: var(--brand); border-co
     padding: 20px 0;
     font-size: 12px;
     color: var(--footer-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.site-footer .footer-admin-link {
+    color: rgba(255, 255, 255, 0.32);
+    font-size: 11px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.site-footer .footer-admin-link:hover,
+.site-footer .footer-admin-link:focus-visible {
+    color: var(--gold-light);
 }
 
 /* ---------- Auth ---------- */

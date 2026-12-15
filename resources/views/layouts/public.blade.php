@@ -39,10 +39,6 @@
                            lang="{{ $code }}" hreflang="{{ $code }}">{{ $meta['name'] }}</a>
                     @endforeach
                 </div>
-
-                <a href="{{ auth()->check() ? route('admin.dashboard') : route('login') }}" class="btn btn-outline btn-sm">
-                    {{ auth()->check() ? __('ui.nav.dashboard') : __('ui.nav.admin') }}
-                </a>
             </div>
         </div>
     </header>
@@ -100,6 +96,9 @@
 
         <div class="container footer-bottom">
             <span>© {{ date('Y') }} {{ showroom_name() }} — {{ __('ui.footer.rights') }}</span>
+            <a href="{{ auth()->check() ? route('admin.dashboard') : route('login') }}" class="footer-admin-link">
+                {{ auth()->check() ? __('ui.nav.dashboard') : __('ui.nav.admin') }}
+            </a>
         </div>
     </footer>
     @include('partials.about-modal')
