@@ -20,14 +20,14 @@ class InvoiceStamp
     /**
      * Bump when the painting changes so cached PNGs are rebuilt.
      */
-    private const VERSION = 2;
+    private const VERSION = 3;
 
     /**
      * A data URI of the paid stamp, or null when GD or the font is missing.
      */
     public function dataUri(): ?string
     {
-        $font = resource_path('fonts/mpdf/Assistant-Bold.ttf');
+        $font = resource_path('fonts/mpdf/NotoSansHebrew-Bold.ttf');
 
         if (! is_file($font) || ! function_exists('imagettftext')) {
             return null;
@@ -104,6 +104,22 @@ class InvoiceStamp
 
         $final = imagescale($cropped, $size, $size, IMG_BICUBIC);
         imagedestroy($cropped);
+
+        // Interpolation can leave the white background a shade off pure white
+        // (#fdfdfd), which shows up as a faint square around the stamp on the
+        // page. Snap every near-white pixel back to white so the stamp blends
+        // into the paper.
+        $pureWhite = imagecolorallocate($final, 255, 255, 255);
+
+        for ($y = 0; $y < $size; $y++) {
+            for ($x = 0; $x < $size; $x++) {
+                $rgb = imagecolorat($final, $x, $y);
+
+                if ((($rgb >> 16) & 0xFF) >= 250 && (($rgb >> 8) & 0xFF) >= 250 && ($rgb & 0xFF) >= 250) {
+                    imagesetpixel($final, $x, $y, $pureWhite);
+                }
+            }
+        }
 
         imagepng($final, $target, 9);
         imagedestroy($final);

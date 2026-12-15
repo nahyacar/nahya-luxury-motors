@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html dir="rtl">
 <head>
     <meta charset="utf-8">
     <title>חשבונית {{ $sale->invoice_no }} — Nahya Luxury Motors</title>
     <style>
         body {
-            font-family: assistant, sans-serif;
+            font-family: selawik, sans-serif;
             color: #1e242e;
             font-size: 10pt;
             line-height: 1.55;

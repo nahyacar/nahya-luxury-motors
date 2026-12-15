@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Sale;
+use App\Support\InvoiceLanguageToFont;
 use App\Support\InvoiceStamp;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
@@ -25,19 +26,28 @@ class InvoicePdf
             mkdir($tempDir, 0775, true);
         }
 
-        // Assistant is a Hebrew/Latin sans-serif that matches the showroom
-        // website font far better than the bundled DejaVu faces.
+        // Selawik is Microsoft's open, metric-compatible replacement for
+        // Segoe UI, the face used by the approved invoice design. Hebrew and
+        // Arabic runs switch to Noto Sans (see InvoiceLanguageToFont) because
+        // Selawik only covers Latin, Greek and Cyrillic.
         $fontData = (new FontVariables)->getDefaults()['fontdata'];
-        $fontData['assistant'] = [
-            'R' => 'Assistant-Regular.ttf',
-            'B' => 'Assistant-Bold.ttf',
+        $fontData['selawik'] = [
+            'R' => 'Selawik-Regular.ttf',
+            'B' => 'Selawik-Bold.ttf',
             'useOTL' => 0xFF,
+        ];
+        $fontData['notosanshebrew'] = [
+            'R' => 'NotoSansHebrew-Regular.ttf',
+            'B' => 'NotoSansHebrew-Bold.ttf',
+            // Noto Sans Hebrew ships a GDEF table mPDF cannot parse, and plain
+            // Hebrew needs no OpenType shaping, so the font is used without OTL.
+            'useOTL' => 0,
         ];
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
             'format' => 'A4',
-            'default_font' => 'assistant',
+            'default_font' => 'selawik',
             'default_font_size' => 10,
             'tempDir' => $tempDir,
             'fontDir' => array_merge(
@@ -45,8 +55,11 @@ class InvoicePdf
                 [resource_path('fonts/mpdf')]
             ),
             'fontdata' => $fontData,
-            'autoScriptToLang' => false,
-            'autoLangToFont' => false,
+            'backupSubsFont' => ['notosanshebrew'],
+            'useSubstitutions' => true,
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+            'languageToFont' => new InvoiceLanguageToFont,
             'margin_left' => 12,
             'margin_right' => 12,
             'margin_top' => 14,
