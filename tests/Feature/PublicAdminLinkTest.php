@@ -26,26 +26,33 @@ class PublicAdminLinkTest extends TestCase
         $this->assertStringContainsString('class="footer-admin-link"', $footer);
     }
 
-    public function test_signed_in_admin_sees_the_dashboard_link_in_the_footer_only(): void
+    public function test_signed_in_users_see_the_dashboard_button_in_the_header_without_a_footer_link(): void
     {
-        $admin = User::factory()->create([
-            'name' => 'Public Admin Link',
-            'email' => 'public.admin.link@example.com',
-            'password' => 'password',
-            'role' => 'admin',
-            'is_active' => true,
-        ]);
+        foreach (['admin', 'staff'] as $role) {
+            $user = User::factory()->create([
+                'name' => 'Public '.ucfirst($role).' Link',
+                'email' => 'public.'.$role.'.link@example.com',
+                'password' => 'password',
+                'role' => $role,
+                'is_active' => true,
+            ]);
 
-        $html = $this->actingAs($admin)
-            ->get('/?locale=en')
-            ->assertOk()
-            ->getContent();
+            $html = $this->actingAs($user)
+                ->get('/?locale=en')
+                ->assertOk()
+                ->getContent();
 
-        [$header, $rest] = explode('</header>', $html, 2);
-        [, $footer] = explode('<footer', $rest, 2);
+            [$header, $rest] = explode('</header>', $html, 2);
+            [, $footer] = explode('<footer', $rest, 2);
 
-        $this->assertStringNotContainsString(route('admin.dashboard'), $header);
-        $this->assertStringContainsString(route('admin.dashboard'), $footer);
-        $this->assertStringContainsString(__('ui.nav.dashboard'), $footer);
+            $this->assertStringContainsString(route('admin.dashboard'), $header);
+            $this->assertStringContainsString(__('ui.nav.dashboard'), $header);
+            $this->assertStringContainsString('class="btn btn-outline btn-sm"', $header);
+            $this->assertStringNotContainsString(route('login'), $header);
+            $this->assertStringNotContainsString('class="footer-admin-link"', $footer);
+            $this->assertStringNotContainsString(route('login'), $footer);
+
+            auth()->logout();
+        }
     }
 }
