@@ -59,6 +59,72 @@ if (! function_exists('localized_route')) {
     }
 }
 
+if (! function_exists('showroom_name')) {
+    /**
+     * The showroom display name, used everywhere the brand appears.
+     * Falling back to the translated default keeps the site working before
+     * the name has been customised from the settings page.
+     */
+    function showroom_name(): string
+    {
+        $stored = Setting::get('showroom.name');
+
+        return is_string($stored) && trim($stored) !== ''
+            ? trim($stored)
+            : __('ui.brand.name');
+    }
+}
+
+if (! function_exists('showroom_tagline')) {
+    /**
+     * The short line shown under the showroom name, or the translated
+     * default when no custom tagline has been saved.
+     */
+    function showroom_tagline(?string $locale = null): string
+    {
+        $stored = Setting::get('showroom.tagline');
+
+        if (is_string($stored) && trim($stored) !== '') {
+            return trim($stored);
+        }
+
+        return __('ui.brand.tagline', [], $locale);
+    }
+}
+
+if (! function_exists('showroom_about_lines')) {
+    /**
+     * The editable "About us" text for a language before the :name and
+     * :city placeholders are filled in.
+     */
+    function showroom_about_lines(?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+        $stored = Setting::get("showroom.about.{$locale}");
+
+        if (is_string($stored) && trim($stored) !== '') {
+            return trim($stored);
+        }
+
+        return (string) __('ui.home.about_text', [], $locale);
+    }
+}
+
+if (! function_exists('showroom_about')) {
+    /**
+     * The "About us" paragraph with :name and :city replaced, ready to show.
+     */
+    function showroom_about(?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+
+        return strtr(showroom_about_lines($locale), [
+            ':name' => showroom_name(),
+            ':city' => showroom_city_name($locale),
+        ]);
+    }
+}
+
 if (! function_exists('showroom_contact')) {
     /**
      * A showroom contact field saved in settings, falling back to the

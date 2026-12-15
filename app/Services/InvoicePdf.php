@@ -69,8 +69,8 @@ class InvoicePdf
 
         $mpdf->SetDirectionality('rtl');
         $mpdf->SetTitle('חשבונית '.$sale->invoice_no);
-        $mpdf->SetAuthor('Nahya Luxury Motors');
-        $mpdf->SetCreator('Nahya Luxury Motors');
+        $mpdf->SetAuthor(showroom_name());
+        $mpdf->SetCreator(showroom_name());
 
         $mpdf->WriteHTML(view('admin.sales.invoice-pdf', $this->viewData($sale))->render());
 

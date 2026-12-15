@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', __('ui.admin.panel')) — Nahya Luxury Motors</title>
+    <title>@yield('title', __('ui.admin.panel')) — {{ showroom_name() }}</title>
     <link rel="icon" type="image/png" href="{{ brand_asset_url('favicon') }}">
     <link rel="apple-touch-icon" href="{{ brand_asset_url('mark') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
@@ -13,7 +13,7 @@
 <div class="admin-shell">
     <aside class="sidebar">
         <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
-            <img src="{{ brand_asset_url('light') }}" alt="Nahya Luxury Motors" class="brand-lockup">
+            <img src="{{ brand_asset_url('light') }}" alt="{{ showroom_name() }}" class="brand-lockup">
             <span class="sidebar-brand-sub">{{ __('ui.admin.panel') }}</span>
         </a>
 

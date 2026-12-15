@@ -42,16 +42,22 @@ class SaleThankYou extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $customerName = (string) ($notifiable->full_name ?? $notifiable->name ?? '');
+        $brandName = showroom_name();
+        $brandTagline = showroom_tagline('he');
 
         $mail = (new MailMessage)
-            ->subject('תודה על הרכישה — Nahya Luxury Motors')
+            ->subject('תודה על הרכישה — '.$brandName)
             ->view('emails.sale-thank-you', [
                 'sale' => $this->sale,
                 'customerName' => $customerName,
+                'brandName' => $brandName,
+                'brandTagline' => $brandTagline,
             ])
             ->text('emails.sale-thank-you-text', [
                 'sale' => $this->sale,
                 'customerName' => $customerName,
+                'brandName' => $brandName,
+                'brandTagline' => $brandTagline,
             ]);
 
         $replyTo = showroom_contact('email');
@@ -85,9 +91,10 @@ class SaleThankYou extends Notification
         $car = trim((string) ($this->sale->car?->title ?? ''));
 
         return trim(sprintf(
-            '%s תודה שרכשת את %s אצל Nahya Luxury Motors. אנו מודים לך על האמון בנו.',
+            '%s תודה שרכשת את %s אצל %s. אנו מודים לך על האמון בנו.',
             $name !== '' ? 'שלום '.$name.',' : 'שלום,',
             $car !== '' ? $car : 'הרכב שלך',
+            showroom_name(),
         ));
     }
 }

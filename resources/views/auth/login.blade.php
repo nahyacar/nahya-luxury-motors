@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('ui.auth.title') }} — Nahya Luxury Motors</title>
+    <title>{{ __('ui.auth.title') }} — {{ showroom_name() }}</title>
     <link rel="icon" type="image/png" href="{{ brand_asset_url('favicon') }}">
     <link rel="apple-touch-icon" href="{{ brand_asset_url('mark') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
@@ -25,8 +25,8 @@
             </div>
 
             <div class="auth-brand">
-                <img src="{{ brand_asset_url('dark') }}" alt="Nahya Luxury Motors" class="brand-lockup logo-dark">
-                <img src="{{ brand_asset_url('light') }}" alt="Nahya Luxury Motors" class="brand-lockup logo-light">
+                <img src="{{ brand_asset_url('dark') }}" alt="{{ showroom_name() }}" class="brand-lockup logo-dark">
+                <img src="{{ brand_asset_url('light') }}" alt="{{ showroom_name() }}" class="brand-lockup logo-light">
             </div>
 
             <h1>{{ __('ui.auth.heading') }}</h1>

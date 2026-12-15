@@ -1,5 +1,5 @@
-Nahya Luxury Motors
-Luxury Motors Ltd.
+{{ $brandName ?? showroom_name() }}
+{{ $brandTagline ?? showroom_tagline('he') }}
 
 שלום {{ $customerName }},
 
@@ -21,7 +21,7 @@ Luxury Motors Ltd.
 צוות הסוכנות עומד לרשותך בכל עת לשאלות על הרכב, לאחריות ולטיפולים לאחר הרכישה.
 
 בכבוד רב ובהערכה,
-צוות Nahya Luxury Motors
+צוות {{ $brandName ?? showroom_name() }}
 
 {{ showroom_contact('phone') }} | {{ showroom_contact('email') }}
 {{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif

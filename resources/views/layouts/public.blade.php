@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', __('ui.home.meta', ['city' => showroom_city_name()]))</title>
+    <title>@yield('title', __('ui.home.meta', ['name' => showroom_name(), 'city' => showroom_city_name()]))</title>
     <link rel="icon" type="image/png" href="{{ brand_asset_url('favicon') }}">
     <link rel="apple-touch-icon" href="{{ brand_asset_url('mark') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
@@ -12,9 +12,9 @@
 <body class="@yield('body_class')">
     <header class="site-header">
         <div class="container header-inner">
-            <a href="{{ route('home') }}" class="brand" aria-label="Nahya Luxury Motors">
-                <img src="{{ brand_asset_url('dark') }}" alt="Nahya Luxury Motors" class="brand-lockup-full logo-dark">
-                <img src="{{ brand_asset_url('light') }}" alt="Nahya Luxury Motors" class="brand-lockup-full logo-light">
+            <a href="{{ route('home') }}" class="brand" aria-label="{{ showroom_name() }}">
+                <img src="{{ brand_asset_url('dark') }}" alt="{{ showroom_name() }}" class="brand-lockup-full logo-dark">
+                <img src="{{ brand_asset_url('light') }}" alt="{{ showroom_name() }}" class="brand-lockup-full logo-light">
             </a>
 
             <nav class="nav">
@@ -65,7 +65,7 @@
         <div class="container footer-inner">
             <div class="footer-brand">
                 <a href="{{ route('home') }}" class="footer-brand-link">
-                    <img src="{{ brand_asset_url('light') }}" alt="Nahya Luxury Motors" class="brand-lockup">
+                    <img src="{{ brand_asset_url('light') }}" alt="{{ showroom_name() }}" class="brand-lockup">
                 </a>
                 @include('partials.social-links')
                 <p>{{ __('ui.footer.about') }}</p>
@@ -99,7 +99,7 @@
         </div>
 
         <div class="container footer-bottom">
-            <span>© {{ date('Y') }} Nahya Luxury Motors — {{ __('ui.footer.rights') }}</span>
+            <span>© {{ date('Y') }} {{ showroom_name() }} — {{ __('ui.footer.rights') }}</span>
         </div>
     </footer>
     @include('partials.about-modal')

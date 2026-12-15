@@ -11,7 +11,48 @@
     <a href="{{ route('admin.dashboard') }}" class="btn btn-outline">{{ __('ui.common.back') }}</a>
 </div>
 
-<form method="POST" action="{{ route('admin.settings.update') }}" class="panel">
+<form method="POST" action="{{ route('admin.settings.identity') }}" class="panel">
+    @csrf
+    @method('PUT')
+
+    <h2>{{ __('ui.admin.settings.identity_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.identity_desc') }}</p>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="identity-name">{{ __('ui.admin.settings.identity_name') }}</label>
+            <input type="text" id="identity-name" name="identity[name]" class="input"
+                   value="{{ old('identity.name', $identity['name']) }}" maxlength="80">
+            <span class="muted text-sm">{{ __('ui.admin.settings.identity_name_hint') }}</span>
+        </div>
+
+        <div class="field">
+            <label for="identity-tagline">{{ __('ui.admin.settings.identity_tagline') }}</label>
+            <input type="text" id="identity-tagline" name="identity[tagline]" class="input"
+                   value="{{ old('identity.tagline', $identity['tagline']) }}" maxlength="120">
+            <span class="muted text-sm">{{ __('ui.admin.settings.identity_tagline_hint') }}</span>
+        </div>
+
+        @foreach (['he', 'ar', 'en'] as $locale)
+            <div class="field" style="grid-column: 1 / -1;">
+                <label for="identity-about-{{ $locale }}">
+                    {{ __('ui.admin.settings.identity_about_locale', ['language' => config("app.locales.{$locale}.name", $locale)]) }}
+                </label>
+                <textarea id="identity-about-{{ $locale }}" name="identity[about][{{ $locale }}]" class="input"
+                          rows="3" dir="{{ locale_dir($locale) }}" maxlength="3000">{{ old('identity.about.'.$locale, $identity['about'][$locale] ?? '') }}</textarea>
+            </div>
+        @endforeach
+    </div>
+
+    <p class="muted text-sm" style="margin-top: 14px;">{{ __('ui.admin.settings.identity_about_hint') }}</p>
+
+    <div class="flex-between" style="margin-top: 18px;">
+        <p class="muted text-sm" style="margin: 0;">{{ __('ui.admin.settings.identity_hint') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.identity_save') }}</button>
+    </div>
+</form>
+
+<form method="POST" action="{{ route('admin.settings.update') }}" class="panel" style="margin-top: 20px;">
     @csrf
     @method('PUT')
 

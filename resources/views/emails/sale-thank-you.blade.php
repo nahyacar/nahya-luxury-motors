@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light only">
-    <title>תודה על הרכישה - Nahya Luxury Motors</title>
+    <title>תודה על הרכישה - {{ $brandName ?? showroom_name() }}</title>
 </head>
 <body style="margin: 0; padding: 0; background: #0b1220; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1f2937; -webkit-text-size-adjust: 100%;">
     <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent; mso-hide: all;">
-        תודה שנתת בנו אמון. החשבונית שלך מצורפת להודעה, וצוות Nahya Luxury Motors כאן לכל שאלה.
+        תודה שנתת בנו אמון. החשבונית שלך מצורפת להודעה, וצוות {{ $brandName ?? showroom_name() }} כאן לכל שאלה.
     </div>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background: #0b1220; padding: 36px 12px;">
@@ -24,7 +24,7 @@
                         <td style="background: #0f172a; padding: 34px 24px 30px; text-align: center;">
                             <a href="{{ url('/') }}" style="text-decoration: none; display: inline-block; color: #e2e8f0;">
                                 <img src="{{ brand_asset_url('light') }}"
-                                     alt="Nahya Luxury Motors"
+                                     alt="{{ $brandName ?? showroom_name() }}"
                                      width="160" height="66"
                                      style="display: block; margin: 0 auto; border: 0; outline: none; text-decoration: none; width: 160px; height: auto; max-width: 160px;">
                             </a>
@@ -93,7 +93,7 @@
                             </table>
 
                             <p style="margin: 0 0 4px; font-size: 15px; line-height: 1.9; color: #334155;">בכבוד רב ובהערכה,</p>
-                            <p style="margin: 0; font-size: 16px; line-height: 1.9; color: #a17c1a; font-weight: 700;">צוות Nahya Luxury Motors</p>
+                            <p style="margin: 0; font-size: 16px; line-height: 1.9; color: #a17c1a; font-weight: 700;">צוות {{ $brandName ?? showroom_name() }}</p>
                         </td>
                     </tr>
 
@@ -103,7 +103,12 @@
 
                     <tr>
                         <td style="background: #0f172a; padding: 28px 28px 24px; text-align: center; font-size: 13px; line-height: 2; color: #cbd5e1;">
-                            <div style="font-size: 12px; letter-spacing: 3px; color: #c9a227; margin-bottom: 10px;">NAHYA LUXURY MOTORS</div>
+                            <div style="font-size: 12px; letter-spacing: 3px; color: #c9a227; margin-bottom: 4px;">{{ mb_strtoupper($brandName ?? showroom_name()) }}</div>
+                            @if (filled($brandTagline ?? showroom_tagline('he')))
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 10px;">{{ $brandTagline ?? showroom_tagline('he') }}</div>
+                            @else
+                                <div style="height: 6px;"></div>
+                            @endif
                             <div dir="ltr">
                                 <a href="tel:{{ preg_replace('/[^0-9+]/', '', showroom_contact('phone')) }}" style="color: #ffffff; text-decoration: none;">{{ showroom_contact('phone') }}</a>
                                 <span style="color: #64748b;">&nbsp;|&nbsp;</span>
@@ -111,7 +116,7 @@
                             </div>
                             <div>{{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif</div>
                             <div style="margin-top: 10px;">
-                                <a href="{{ url('/') }}" style="color: #c9a227; text-decoration: none;">nahya-luxury-motors.onrender.com</a>
+                                <a href="{{ url('/') }}" style="color: #c9a227; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) }}</a>
                             </div>
                         </td>
                     </tr>

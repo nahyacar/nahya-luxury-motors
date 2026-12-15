@@ -34,7 +34,94 @@ class SettingController extends Controller
             $social[$network] = (string) Setting::get("social.{$network}", '');
         }
 
-        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social'));
+        $identity = [
+            'name' => showroom_name(),
+            'tagline' => showroom_tagline(),
+            'about' => [],
+        ];
+
+        foreach (['he', 'ar', 'en'] as $locale) {
+            $identity['about'][$locale] = showroom_about_lines($locale);
+        }
+
+        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social', 'identity'));
+    }
+
+    /**
+     * Save the showroom identity: the single display name, optional tagline
+     * and the "About us" text for each language. Empty fields fall back to
+     * the bundled defaults.
+     */
+    public function updateIdentity(Request $request)
+    {
+        $validated = $request->validate([
+            'identity' => ['nullable', 'array'],
+            'identity.name' => ['nullable', 'string', 'max:80'],
+            'identity.tagline' => ['nullable', 'string', 'max:120'],
+            'identity.about' => ['nullable', 'array'],
+            'identity.about.he' => ['nullable', 'string', 'max:3000'],
+            'identity.about.ar' => ['nullable', 'string', 'max:3000'],
+            'identity.about.en' => ['nullable', 'string', 'max:3000'],
+        ]);
+
+        $identity = $validated['identity'] ?? [];
+
+        $values = [
+            'name' => trim((string) ($identity['name'] ?? '')),
+            'tagline' => trim((string) ($identity['tagline'] ?? '')),
+            'about_he' => trim((string) ($identity['about']['he'] ?? '')),
+            'about_ar' => trim((string) ($identity['about']['ar'] ?? '')),
+            'about_en' => trim((string) ($identity['about']['en'] ?? '')),
+        ];
+
+        $keys = [
+            'name' => 'showroom.name',
+            'tagline' => 'showroom.tagline',
+            'about_he' => 'showroom.about.he',
+            'about_ar' => 'showroom.about.ar',
+            'about_en' => 'showroom.about.en',
+        ];
+
+        $oldValues = [];
+        $newValues = [];
+
+        foreach ($keys as $field => $key) {
+            $current = Setting::get($key);
+            $value = $values[$field];
+
+            if ($value === '') {
+                if ($current !== null) {
+                    Setting::query()->whereKey($key)->delete();
+                    $oldValues[$field] = $current;
+                    $newValues[$field] = null;
+                }
+
+                continue;
+            }
+
+            if ($current === $value) {
+                continue;
+            }
+
+            Setting::put($key, $value);
+            $oldValues[$field] = $current;
+            $newValues[$field] = $value;
+        }
+
+        if ($newValues !== []) {
+            ActivityLogger::log(
+                'UPDATE',
+                'settings',
+                'identity',
+                $oldValues,
+                $newValues,
+                'ui.activity.descriptions.identity_updated',
+            );
+        }
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', __('ui.flash.identity_saved'));
     }
 
     public function update(Request $request)
@@ -275,12 +362,14 @@ class SettingController extends Controller
             return back()->with('error', __('ui.flash.test_email_not_configured'));
         }
 
+        $brandName = showroom_name();
+
         try {
             Mail::raw(
-                __('ui.admin.settings.test_email_body', ['name' => config('app.name')]),
-                function ($message) use ($data) {
+                __('ui.admin.settings.test_email_body', ['name' => $brandName]),
+                function ($message) use ($data, $brandName) {
                     $message->to($data['email'])
-                        ->subject(__('ui.admin.settings.test_email_subject'));
+                        ->subject(__('ui.admin.settings.test_email_subject', ['name' => $brandName]));
                 }
             );
         } catch (Throwable $e) {

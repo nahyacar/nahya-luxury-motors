@@ -72,6 +72,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
 
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::put('settings/identity', [SettingController::class, 'updateIdentity'])->name('settings.identity');
         Route::put('settings/logos', [SettingController::class, 'updateLogos'])->name('settings.logos');
         Route::put('settings/social', [SettingController::class, 'updateSocial'])->name('settings.social');
         Route::post('settings/test-email', [SettingController::class, 'sendTestEmail'])->name('settings.test-email');

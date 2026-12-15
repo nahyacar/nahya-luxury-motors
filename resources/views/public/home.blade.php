@@ -1,13 +1,13 @@
 @extends('layouts.public')
 
-@section('title', __('ui.home.meta', ['city' => showroom_city_name()]))
+@section('title', __('ui.home.meta', ['name' => showroom_name(), 'city' => showroom_city_name()]))
 @section('body_class', 'home-page')
 
 @section('content')
     <section class="hero">
         <div class="container">
             <div class="hero-copy">
-                <span class="eyebrow">Nahya Luxury Motors</span>
+                <span class="eyebrow">{{ showroom_name() }}</span>
                 <h1>{{ __('ui.home.hero_title_1') }} <em>{{ __('ui.home.hero_title_2') }}</em></h1>
                 <p>{{ __('ui.home.hero_text', ['city' => showroom_city_name()]) }}</p>
                 <div class="hero-actions">
@@ -90,7 +90,7 @@
         <div class="container">
             <div class="section-head center">
                 <div>
-                    <h2>{{ __('ui.home.why') }} <span>{{ __('ui.home.why_span') }}</span></h2>
+                    <h2>{{ __('ui.home.why') }} <span>{{ __('ui.home.why_span', ['name' => showroom_name()]) }}</span></h2>
                     <p>{{ __('ui.home.why_sub') }}</p>
                 </div>
             </div>

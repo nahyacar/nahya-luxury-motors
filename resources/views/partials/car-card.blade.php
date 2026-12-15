@@ -59,7 +59,7 @@
     </div>
 
     <div class="car-body">
-        <span class="car-kicker" dir="ltr">{{ __('ui.common.showroom_line', ['city' => showroom_city_name()]) }}</span>
+        <span class="car-kicker" dir="ltr">{{ __('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name()]) }}</span>
 
         <a href="{{ route('cars.show', $car) }}" class="car-title-link"><h3 class="car-title">{{ $car->title }}</h3></a>
 

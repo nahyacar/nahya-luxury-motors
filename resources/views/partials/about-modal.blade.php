@@ -3,7 +3,7 @@
         <button type="button" class="about-modal-close" data-about-close aria-label="{{ __('ui.common.close') }}" title="{{ __('ui.common.close') }}">&times;</button>
         <span class="section-kicker">{{ __('ui.home.about_kicker') }}</span>
         <h2 id="about-modal-title">{{ __('ui.home.about_title') }}</h2>
-        <p>{{ __('ui.home.about_text', ['city' => showroom_city_name()]) }}</p>
+        <p>{{ showroom_about() }}</p>
     </div>
 </dialog>
 

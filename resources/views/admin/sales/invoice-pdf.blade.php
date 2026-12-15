@@ -1,8 +1,12 @@
+@php
+    $brandName = showroom_name();
+    $brandTagline = showroom_tagline('he');
+@endphp
 <!DOCTYPE html>
 <html dir="rtl">
 <head>
     <meta charset="utf-8">
-    <title>חשבונית {{ $sale->invoice_no }} — Nahya Luxury Motors</title>
+    <title>חשבונית {{ $sale->invoice_no }} — {{ $brandName }}</title>
     <style>
         body {
             font-family: selawik, sans-serif;
@@ -197,14 +201,16 @@
                     <td width="30%">
                         @php($brandLogo = brand_asset_data_uri('dark', true))
                         @if ($brandLogo !== '')
-                            <img src="{{ $brandLogo }}" alt="Nahya Luxury Motors" style="height: 15mm;">
+                            <img src="{{ $brandLogo }}" alt="{{ $brandName }}" style="height: 15mm;">
                         @else
-                            <div style="font-size: 18pt; font-weight: bold; letter-spacing: 4px; color: #0e1a2b;">NAHYA</div>
-                            <div style="font-size: 6pt; letter-spacing: 3px; color: #a17c1a;">LUXURY MOTORS</div>
+                            <div style="font-size: 13pt; font-weight: bold; letter-spacing: 2px; color: #0e1a2b;">{{ mb_strtoupper($brandName) }}</div>
+                            @if ($brandTagline !== '')
+                                <div style="font-size: 6pt; letter-spacing: 3px; color: #a17c1a;">{{ mb_strtoupper($brandTagline) }}</div>
+                            @endif
                         @endif
                     </td>
                     <td class="company" width="38%">
-                        <b>Nahya Luxury Motors</b><br>
+                        <b>{{ $brandName }}</b><br>
                         {{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif<br>
                         {{ showroom_contact('phone') }} | {{ showroom_contact('email') }}
                     </td>
@@ -377,11 +383,11 @@
             </table>
 
             <div class="thanks">
-                תודה שרכשתם אצל <b>Nahya Luxury Motors</b>. אנו מודים לכם על האמון בנו.
+                תודה שרכשתם אצל <b>{{ $brandName }}</b>. אנו מודים לכם על האמון בנו.
             </div>
 
             <div class="foot">
-                מסמך זה הופק ממערכת הניהול של Nahya Luxury Motors | נכון לתאריך {{ $sale->sale_date?->format('d/m/Y') }}
+                מסמך זה הופק ממערכת הניהול של {{ $brandName }} | נכון לתאריך {{ $sale->sale_date?->format('d/m/Y') }}
             </div>
         </div>
     </div>

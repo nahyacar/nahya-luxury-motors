@@ -6,7 +6,7 @@
     <div class="page-head">
         <div>
             <h1>{{ __('ui.admin.dashboard.heading') }}</h1>
-            <p>{{ __('ui.admin.dashboard.subtitle') }}</p>
+            <p>{{ __('ui.admin.dashboard.subtitle', ['name' => showroom_name()]) }}</p>
         </div>
         <a href="{{ route('admin.cars.create') }}" class="btn btn-gold">{{ __('ui.admin.dashboard.add_car') }}</a>
     </div>

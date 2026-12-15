@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $car->title.' — Nahya Luxury Motors')
+@section('title', $car->title.' — '.showroom_name())
 
 @php
     $statusClasses = ['available' => 'badge-green', 'reserved' => 'badge-amber', 'sold' => 'badge-red'];
