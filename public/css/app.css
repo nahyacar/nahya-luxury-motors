@@ -227,10 +227,17 @@ html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
     background: var(--bg-soft);
 }
 .lang-switch a {
-    padding: 4px 9px;
+    flex: 1 1 0;
+    min-width: 62px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0;
     border-radius: var(--radius-xs);
     font-size: 12px;
     color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
     transition: background 0.2s, color 0.2s;
 }
 .lang-switch a:hover { color: var(--text); }
@@ -1693,11 +1700,10 @@ table.data tbody tr:hover { background: var(--surface-hover); }
     .header-inner { gap: 8px; padding: 10px 0 8px; }
     .header-actions { gap: 6px; margin-inline-start: auto; }
     .header-actions .btn-outline { padding: 8px 10px; font-size: 12px; }
-    .lang-switch a { padding: 3px 6px; font-size: 11px; }
+    .lang-switch a { min-width: 34px; padding: 3px 0; font-size: 11px; }
     .lang-switch a { font-size: 0; }
     .lang-switch a::after { font-size: 11px; font-weight: 600; }
     .lang-switch a[lang="ar"]::after { content: "AR"; }
-    .lang-switch a[lang="en"]::after { content: "EN"; }
     .lang-switch a[lang="he"]::after { content: "HE"; }
     .theme-toggle { width: 34px; height: 34px; }
     .brand-lockup-full { height: 44px; }
