@@ -468,9 +468,8 @@ html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 .hero-stats {
     position: relative;
     z-index: 2;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 560px;
     margin: 56px auto 0;
     padding: 24px 12px;
@@ -485,7 +484,7 @@ html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
     border: 0;
     border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 0;
-    padding: 0 34px;
+    padding: 0 16px;
     min-width: 0;
     backdrop-filter: none;
     text-align: center;
