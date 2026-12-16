@@ -51,7 +51,15 @@
 
                 <div class="field">
                     <label>{{ __('ui.auth.password') }}</label>
-                    <input type="password" name="password" class="input" required>
+                    <input type="password" name="password" class="input" autocomplete="current-password" required>
+                </div>
+
+                <div class="field">
+                    <label class="checkbox-inline">
+                        <input type="hidden" name="remember" value="0">
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember', '1') === '1')>
+                        <span>{{ __('ui.auth.remember') }}</span>
+                    </label>
                 </div>
 
                 <button type="submit" class="btn btn-gold btn-block" style="margin-top: 8px;">{{ __('ui.auth.login') }}</button>

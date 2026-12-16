@@ -25,6 +25,7 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'string', 'max:160'],
             'password' => ['required', 'string'],
+            'remember' => ['nullable', 'boolean'],
         ]);
 
         $login = trim($credentials['email']);
@@ -35,7 +36,7 @@ class LoginController extends Controller
             'password' => $credentials['password'],
         ];
 
-        if (! Auth::attempt($attempt)) {
+        if (! Auth::attempt($attempt, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'email' => [__('ui.flash.login_failed')],
             ]);

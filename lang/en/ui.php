@@ -246,6 +246,7 @@ return [
         'email' => 'Email or username',
         'login_hint' => 'Sign in with your email address or username.',
         'password' => 'Password',
+        'remember' => 'Remember me on this device',
         'login' => 'Sign in',
         'back' => 'Back to website',
         'failed' => 'The email, username or password is incorrect.',
