@@ -329,4 +329,19 @@ class SalesAndIdentityTest extends TestCase
         $this->assertSame($admin->name, $log->user_name);
         $this->assertNotNull($log->ip_address);
     }
+
+    public function test_removing_a_sale_payment_asks_for_confirmation_in_both_languages(): void
+    {
+        $admin = $this->admin();
+        $this->car();
+
+        foreach (['he', 'ar'] as $locale) {
+            $this->actingAs($admin)
+                ->withSession(['locale' => $locale])
+                ->get(route('admin.sales.create'))
+                ->assertOk()
+                ->assertSee('const confirmDeletePayment = '.json_encode(__('ui.admin.sales.confirm_delete_payment', [], $locale), 15), false)
+                ->assertSee('window.confirm(confirmDeletePayment)', false);
+        }
+    }
 }

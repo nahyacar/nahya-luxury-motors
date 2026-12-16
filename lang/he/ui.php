@@ -647,6 +647,7 @@ return [
             'quick_add_failed' => 'לא ניתן לשמור את הלקוח.',
             'payments_title' => 'תשלומים',
             'payments_hint' => 'הוסף אמצעי תשלום אחד או יותר. ניתן לשלם חלקית.',
+            'confirm_delete_payment' => 'למחוק את אמצעי התשלום הזה?',
             'add_payment' => 'הוספת תשלום',
             'amount' => 'סכום (₪)',
             'reference' => 'אסמכתא',

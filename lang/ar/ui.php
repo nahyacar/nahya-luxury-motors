@@ -647,6 +647,7 @@ return [
             'quick_add_failed' => 'تعذر حفظ العميل.',
             'payments_title' => 'المدفوعات',
             'payments_hint' => 'أضف طريقة دفع واحدة أو أكثر. الدفع الجزئي مسموح.',
+            'confirm_delete_payment' => 'هل تريد حذف طريقة الدفع هذه؟',
             'add_payment' => 'إضافة دفعة',
             'amount' => 'المبلغ (₪)',
             'reference' => 'المرجع',

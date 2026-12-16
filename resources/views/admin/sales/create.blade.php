@@ -148,6 +148,7 @@
 
     <script>
         const currency = @json(config('app.currency.symbol', '₪'));
+        const confirmDeletePayment = @json(__('ui.admin.sales.confirm_delete_payment'));
         const template = document.getElementById('payment-template');
         const list = document.getElementById('payments-list');
         let paymentIndex = 0;
@@ -196,6 +197,10 @@
                 });
             });
             row.querySelector('.remove-payment').addEventListener('click', () => {
+                if (!window.confirm(confirmDeletePayment)) {
+                    return;
+                }
+
                 row.remove();
                 updateTotals();
             });
