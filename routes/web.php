@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SaleController as AdminSaleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AdvisorController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\LeadController;
@@ -19,6 +20,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/finance', [CatalogController::class, 'finance'])->name('finance');
+Route::get('/accessibility', [CatalogController::class, 'accessibility'])->name('accessibility');
+Route::post('/advisor', [AdvisorController::class, 'chat'])
+    ->middleware('throttle:30,1')
+    ->name('advisor.chat');
 Route::get('/cars/{car}', [CatalogController::class, 'show'])->name('cars.show');
 Route::get('/language/{locale}', function (string $locale) {
     abort_unless(in_array($locale, config('app.available_locales', []), true), 404);

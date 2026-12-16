@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('ui.home.meta', ['name' => showroom_name(), 'city' => showroom_city_name()]))</title>
     <link rel="icon" type="image/png" href="{{ brand_asset_url('favicon') }}">
     <link rel="apple-touch-icon" href="{{ brand_asset_url('mark') }}">
@@ -10,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     @include('partials.theme-colors')
     @include('partials.theme-init')
+    @include('partials.accessibility-init')
 </head>
 <body class="@yield('body_class')">
     <header class="site-header">
@@ -92,6 +94,7 @@
                 <p><a href="{{ route('home') }}#cars">{{ __('ui.nav.browse') }}</a></p>
                 <p><a href="{{ route('finance') }}">{{ __('ui.nav.finance') }}</a></p>
                 <p><a href="{{ route('home') }}#about" data-about-open aria-haspopup="dialog">{{ __('ui.nav.about') }}</a></p>
+                <p><a href="{{ route('accessibility') }}">{{ __('ui.footer.accessibility') }}</a></p>
                 <p><a href="{{ whatsapp_url() }}" target="_blank" rel="noopener">{{ __('ui.nav.contact') }}</a></p>
             </div>
 
@@ -114,6 +117,8 @@
         </div>
     </footer>
     @include('partials.about-modal')
+    @include('partials.accessibility-widget')
+    @include('partials.advisor-widget')
     @include('partials.theme-script')
     @stack('scripts')
 </body>

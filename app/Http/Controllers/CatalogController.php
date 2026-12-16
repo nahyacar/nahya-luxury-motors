@@ -13,6 +13,11 @@ class CatalogController extends Controller
         return view('public.finance');
     }
 
+    public function accessibility()
+    {
+        return view('public.accessibility');
+    }
+
     public function index(Request $request)
     {
         $filters = $request->only([

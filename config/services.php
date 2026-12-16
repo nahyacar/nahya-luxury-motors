@@ -38,6 +38,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'advisor' => [
+        'api_key' => env('ADVISOR_API_KEY'),
+        'base_url' => env('ADVISOR_BASE_URL', 'https://api.openai.com/v1'),
+        'model' => env('ADVISOR_MODEL', 'gpt-4o-mini'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
