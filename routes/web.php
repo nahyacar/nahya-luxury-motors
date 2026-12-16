@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CarController as AdminCarController;
 use App\Http\Controllers\Admin\CarImageController as AdminCarImageController;
+use App\Http\Controllers\Admin\CarLookupController as AdminCarLookupController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -52,6 +53,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
     Route::get('cars', [AdminCarController::class, 'index'])->name('cars.index');
     Route::get('cars/create', [AdminCarController::class, 'create'])->name('cars.create');
     Route::post('cars', [AdminCarController::class, 'store'])->name('cars.store');
+    Route::post('cars/lookup-plate', AdminCarLookupController::class)->name('cars.lookup-plate');
     Route::get('cars/{car}/edit', [AdminCarController::class, 'edit'])->name('cars.edit');
     Route::put('cars/{car}', [AdminCarController::class, 'update'])->name('cars.update');
     Route::delete('cars/{car}', [AdminCarController::class, 'destroy'])->name('cars.destroy');

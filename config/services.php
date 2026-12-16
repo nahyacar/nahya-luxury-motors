@@ -44,6 +44,17 @@ return [
         'model' => env('ADVISOR_MODEL', 'gpt-4o-mini'),
     ],
 
+    'vehicle_lookup' => [
+        'base_url' => env('VEHICLE_LOOKUP_BASE_URL', 'https://data.gov.il/api/3/action'),
+        'timeout' => (int) env('VEHICLE_LOOKUP_TIMEOUT', 15),
+        'cache_ttl' => (int) env('VEHICLE_LOOKUP_CACHE_TTL', 21600),
+        'resources' => [
+            'vehicles' => env('VEHICLE_LOOKUP_RESOURCE_VEHICLES', '053cea08-09bc-40ec-8f7a-156f0677aff3'),
+            'history' => env('VEHICLE_LOOKUP_RESOURCE_HISTORY', '56063a99-8a3e-4ff4-912e-5966c0279bad'),
+            'ownership' => env('VEHICLE_LOOKUP_RESOURCE_OWNERSHIP', 'bb2355dc-9ec7-4f06-9c3f-3344672171da'),
+        ],
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -21,6 +21,16 @@
         @endif
 
         <div class="form-grid">
+            <div class="field span-3">
+                <label for="car-license-plate">{{ __('ui.admin.form.license_plate') }}</label>
+                <div class="input-group">
+                    <input type="text" id="car-license-plate" name="license_plate" class="input" value="{{ old('license_plate', $car->license_plate) }}" placeholder="{{ __('ui.admin.form.license_plate_placeholder') }}" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="20">
+                    <button type="button" class="btn btn-gold" id="car-plate-lookup-btn" data-endpoint="{{ route('admin.cars.lookup-plate') }}" data-loading-label="{{ __('ui.admin.form.lookup_loading') }}">{{ __('ui.admin.form.lookup_plate') }}</button>
+                </div>
+                <p class="field-hint">{{ __('ui.admin.form.license_plate_hint') }}</p>
+                <div class="lookup-result" id="car-plate-lookup-result" role="status" aria-live="polite" hidden></div>
+            </div>
+
             <div class="field">
                 <label>{{ __('ui.admin.form.stock_no') }}</label>
                 <input type="text" name="stock_no" class="input" value="{{ old('stock_no', $car->stock_no) }}" placeholder="{{ __('ui.admin.form.auto_generated') }}">
@@ -638,6 +648,114 @@
 
                 brandCombo.input.addEventListener('input', function () {
                     brandCombo.input.setCustomValidity('');
+                });
+            }
+
+            const plateInput = document.getElementById('car-license-plate');
+            const plateButton = document.getElementById('car-plate-lookup-btn');
+            const plateResult = document.getElementById('car-plate-lookup-result');
+
+            if (form && plateInput && plateButton && plateResult) {
+                const endpoint = plateButton.dataset.endpoint || '';
+                const defaultLabel = plateButton.textContent;
+                const loadingLabel = plateButton.dataset.loadingLabel || defaultLabel;
+                const networkError = @json(__('ui.admin.car_lookup.network_error'));
+                const loadingMessage = @json(__('ui.admin.form.lookup_loading'));
+
+                const setFieldValue = function (name, value) {
+                    if (value === null || value === undefined || value === '') {
+                        return;
+                    }
+
+                    const field = form.querySelector('[name="' + name + '"]');
+
+                    if (! field) {
+                        return;
+                    }
+
+                    field.value = value;
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                };
+
+                const showResult = function (type, message, warnings) {
+                    plateResult.hidden = false;
+                    plateResult.className = 'lookup-result' + (type ? ' ' + type : '');
+                    plateResult.textContent = '';
+
+                    const text = document.createElement('div');
+                    text.textContent = message;
+                    plateResult.appendChild(text);
+
+                    if (warnings && warnings.length) {
+                        const list = document.createElement('ul');
+                        warnings.forEach(function (warning) {
+                            const item = document.createElement('li');
+                            item.textContent = warning;
+                            list.appendChild(item);
+                        });
+                        plateResult.appendChild(list);
+                    }
+                };
+
+                const lookupPlate = async function () {
+                    plateButton.disabled = true;
+                    plateButton.textContent = loadingLabel;
+                    showResult('loading', loadingMessage, []);
+
+                    try {
+                        const response = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': @json(csrf_token()),
+                            },
+                            body: JSON.stringify({ plate: plateInput.value.trim() }),
+                        });
+                        const payload = await response.json().catch(function () { return {}; });
+
+                        if (! response.ok) {
+                            showResult('missing', payload.message || networkError, []);
+                            return;
+                        }
+
+                        const fields = payload.fields || {};
+
+                        if (fields.brand_id) {
+                            brandCombo.setValue(fields.brand_id);
+                            refreshModels(fields.brand_id, fields.car_model_id || null);
+                        } else {
+                            brandCombo.clear(false);
+                            refreshModels(null, null);
+                        }
+
+                        setFieldValue('title', fields.title);
+                        setFieldValue('year', fields.year);
+                        setFieldValue('color', fields.color);
+                        setFieldValue('engine', fields.engine);
+                        setFieldValue('mileage', fields.mileage);
+                        setFieldValue('previous_owners', fields.previous_owners);
+
+                        if (fields.fuel_type) {
+                            setFieldValue('fuel_type', fields.fuel_type);
+                        }
+
+                        showResult('found', payload.message || '', payload.warnings || []);
+                    } catch (error) {
+                        showResult('missing', networkError, []);
+                    } finally {
+                        plateButton.disabled = false;
+                        plateButton.textContent = defaultLabel;
+                    }
+                };
+
+                plateButton.addEventListener('click', lookupPlate);
+                plateInput.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        lookupPlate();
+                    }
                 });
             }
         })();

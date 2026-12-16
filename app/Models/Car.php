@@ -16,6 +16,7 @@ class Car extends Model
         'car_model_id',
         'created_by',
         'stock_no',
+        'license_plate',
         'title',
         'year',
         'price',
@@ -35,6 +36,8 @@ class Car extends Model
         'status',
         'is_featured',
     ];
+
+    protected $hidden = ['license_plate'];
 
     protected function casts(): array
     {

@@ -841,6 +841,22 @@ if (! function_exists('parse_number')) {
     }
 }
 
+if (! function_exists('normalize_license_plate')) {
+    /**
+     * Normalize an Israeli license plate to 5-8 western digits.
+     */
+    function normalize_license_plate(?string $plate): ?string
+    {
+        $digits = preg_replace('/\D+/', '', to_western_digits((string) $plate));
+
+        if ($digits === null || strlen($digits) < 5 || strlen($digits) > 8) {
+            return null;
+        }
+
+        return $digits;
+    }
+}
+
 if (! function_exists('gmail_compose_href')) {
     /**
      * Build a Gmail compose link for the given address.

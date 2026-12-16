@@ -10,6 +10,7 @@ use App\Services\ActivityLogger;
 use App\Services\CarInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CarController extends Controller
 {
@@ -59,7 +60,7 @@ class CarController extends Controller
             'cars',
             $car->id,
             null,
-            $car->only(['stock_no', 'title', 'price', 'original_price', 'status']),
+            $car->only(['stock_no', 'license_plate', 'title', 'price', 'original_price', 'status']),
             'ui.activity.descriptions.car_created', ['car' => $car->title],
         );
 
@@ -82,7 +83,7 @@ class CarController extends Controller
     {
         $data = $this->validated($request, $car->id);
 
-        $old = $car->only(['stock_no', 'title', 'price', 'original_price', 'cost_price', 'mileage', 'status']);
+        $old = $car->only(['stock_no', 'license_plate', 'title', 'price', 'original_price', 'cost_price', 'mileage', 'status']);
 
         if ($this->exceedsImageLimit($request, $car)) {
             return back()->withInput()->withErrors(['images' => __('ui.flash.image_limit')]);
@@ -102,7 +103,7 @@ class CarController extends Controller
             'cars',
             $car->id,
             $old,
-            $car->only(['stock_no', 'title', 'price', 'original_price', 'cost_price', 'mileage', 'status']),
+            $car->only(['stock_no', 'license_plate', 'title', 'price', 'original_price', 'cost_price', 'mileage', 'status']),
             'ui.activity.descriptions.car_updated', ['car' => $car->title],
         );
 
@@ -143,10 +144,22 @@ class CarController extends Controller
             ->mapWithKeys(fn (string $field) => [$field => parse_number($request->input($field))])
             ->all());
 
+        $plateInput = $request->input('license_plate');
+        $normalizedPlate = normalize_license_plate(is_string($plateInput) ? $plateInput : null);
+
+        if (filled($plateInput) && $normalizedPlate === null) {
+            throw ValidationException::withMessages([
+                'license_plate' => __('ui.admin.car_lookup.invalid_plate'),
+            ]);
+        }
+
+        $request->merge(['license_plate' => $normalizedPlate]);
+
         return $request->validate([
             'brand_id' => ['required', 'exists:brands,id'],
             'car_model_id' => ['nullable', 'exists:car_models,id'],
             'stock_no' => ['nullable', 'string', 'max:30', 'unique:cars,stock_no'.($ignoreId ? ",{$ignoreId}" : '')],
+            'license_plate' => ['nullable', 'string', 'max:20'],
             'title' => ['required', 'string', 'max:160'],
             'year' => ['required', 'integer', 'min:1990', 'max:'.(date('Y') + 1)],
             'price' => ['required', 'numeric', 'min:0'],

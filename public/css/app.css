@@ -1939,8 +1939,12 @@ textarea.input,
 .input-group .input { flex: 1 1 auto; }
 .field-hint { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.6; }
 .lookup-result { margin-top: 10px; padding: 10px 14px; border-radius: 14px; font-size: 14px; border: 1px solid var(--border); }
+.lookup-result:empty { display: none; }
+.lookup-result.loading { background: color-mix(in srgb, var(--gold) 10%, transparent); border-color: color-mix(in srgb, var(--gold) 35%, transparent); color: var(--text); }
 .lookup-result.found { background: color-mix(in srgb, var(--green) 12%, transparent); border-color: color-mix(in srgb, var(--green) 40%, transparent); color: var(--text); }
 .lookup-result.missing { background: color-mix(in srgb, var(--amber) 12%, transparent); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--text); }
+.lookup-result ul { margin: 8px 0 0; padding-inline-start: 18px; list-style: disc; font-size: 13px; line-height: 1.7; }
+#car-plate-lookup-btn { white-space: nowrap; }
 .payment-list { display: flex; flex-direction: column; gap: 12px; }
 .payment-row {
     display: grid;
