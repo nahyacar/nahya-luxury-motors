@@ -787,20 +787,6 @@ html[data-theme="dark"] .combo-list { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55
 .car-card:hover .car-gal-slide.is-on img { transform: scale(1.045); }
 .car-media-empty { display: grid; place-items: center; height: 100%; color: var(--muted); }
 
-.car-year {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 4;
-    background: var(--brand);
-    color: var(--on-brand);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    padding: 7px 12px;
-    border-radius: var(--radius-xs);
-}
-
 .badge {
     display: inline-block;
     padding: 5px 11px;
@@ -816,38 +802,10 @@ html[data-theme="dark"] .combo-list { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55
 .badge-amber { background: var(--amber-soft); color: var(--amber); }
 .badge-muted { background: var(--panel-2); color: var(--muted); }
 
-.car-mileage {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 11px;
-    border-radius: var(--radius-xs);
-    background: rgba(255, 255, 255, 0.94);
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    backdrop-filter: blur(6px);
-}
-.car-mileage svg {
-    width: 13px;
-    height: 13px;
-    fill: none;
-    stroke: var(--gold-text);
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
 .car-flags {
     position: absolute;
-    bottom: 12px;
-    left: 12px;
+    top: 14px;
+    inset-inline-start: 14px;
     z-index: 4;
     display: flex;
     flex-direction: column;
@@ -859,21 +817,23 @@ html[data-theme="dark"] .combo-list { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(0, 0, 0, 0.58);
-    color: #fff;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
     backdrop-filter: blur(6px);
-    font-weight: 600;
+    font-weight: 700;
 }
 .car-flags .badge-status::before {
     content: "";
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #6ee7a8;
+    background: var(--on-brand);
 }
-.car-flags .badge-status.badge-amber::before { background: #fbbf24; }
-.car-flags .badge-status.badge-red::before { background: #f87171; }
-.car-flags .badge-status.badge-muted::before { background: #c4c4cc; }
+.car-flags .badge-status.badge-amber::before,
+.car-flags .badge-status.badge-red::before,
+.car-flags .badge-status.badge-muted::before { background: var(--on-brand); }
 
 .car-gal-arrow {
     position: absolute;
@@ -931,34 +891,89 @@ html[data-theme="dark"] .combo-list { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55
 }
 
 .car-body {
-    padding: 18px 16px 16px;
+    padding: 16px 18px 14px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 9px;
+    align-items: stretch;
+    gap: 14px;
     flex: 1;
-    text-align: center;
+    text-align: start;
 }
-.car-kicker { font-size: 13px; color: var(--gold-text); font-weight: 500; }
-.car-kicker .kicker-dot { color: var(--brand); margin: 0 2px; }
-.car-title-link { display: block; width: 100%; }
+.car-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.car-heading { flex: 1; min-width: 0; text-align: start; }
+.car-title-link { display: block; }
 .car-title {
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
     color: var(--text);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: 49px;
     transition: color 0.2s;
-    text-align: center;
+    text-align: start;
 }
 .car-title:hover { color: var(--gold-text); }
-.car-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; color: var(--muted); font-size: 12.5px; }
-.car-meta-item { display: inline-flex; align-items: center; gap: 5px; }
-.car-meta-item svg {
+.car-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+.car-sub-year { font-weight: 700; color: var(--text); }
+.car-sub-sep { color: var(--brand); font-weight: 700; }
+
+.car-price {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: end;
+    line-height: 1.25;
+}
+.car-price .price-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin: 0 0 2px;
+}
+.car-price .price-value {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--gold-text);
+    white-space: nowrap;
+}
+
+.car-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.car-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.car-chip svg {
     width: 15px;
     height: 15px;
     fill: none;
@@ -966,18 +981,27 @@ html[data-theme="dark"] .combo-list { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
+    flex-shrink: 0;
 }
 
 .car-footer {
     margin-top: auto;
     width: 100%;
-    padding-top: 10px;
+    padding-top: 8px;
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
-.price { font-size: 20px; font-weight: 700; color: var(--gold-text); line-height: 1.25; text-align: center; }
+.car-showroom {
+    margin-inline-start: auto;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.price { font-size: 20px; font-weight: 700; color: var(--gold-text); line-height: 1.25; }
 .price-label {
     display: inline;
     font-size: 13px;
@@ -994,22 +1018,19 @@ html[dir="rtl"] .price-label { margin: 0 0 0 2px; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    width: 100%;
-    height: 40px;
-    padding: 9px 16px;
-    border: 1px solid #29252d;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
+    gap: 6px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--gold-text);
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 700;
     white-space: nowrap;
-    transition: color 0.2s, background 0.2s, border-color 0.2s;
+    transition: color 0.2s;
 }
 .view-car .chevron {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -1017,8 +1038,10 @@ html[dir="rtl"] .price-label { margin: 0 0 0 2px; }
     stroke-linejoin: round;
     transition: transform 0.2s;
 }
-.view-car:hover { color: var(--on-brand); border-color: var(--brand); background: var(--brand); }
+.view-car:hover { color: var(--brand-dark); }
+.view-car:hover .chevron { transform: translateX(3px); }
 html[dir="rtl"] .view-car .chevron { transform: scaleX(-1); }
+html[dir="rtl"] .view-car:hover .chevron { transform: scaleX(-1) translateX(3px); }
 
 /* ---------- Empty / alerts ---------- */
 .empty {
@@ -1729,7 +1752,9 @@ table.data tbody tr:hover { background: var(--surface-hover); }
     .stats-grid { grid-template-columns: 1fr; }
     .footer-inner { grid-template-columns: 1fr; gap: 26px; }
     .section { padding: 54px 0; }
-    .car-footer { align-items: center; }
+    .car-body { padding: 14px 14px 12px; }
+    .car-title { font-size: 15.5px; }
+    .car-price .price-value { font-size: 18px; }
 }
 
 /* ---------- Dark-theme refinements ---------- */
@@ -1746,7 +1771,7 @@ html[data-theme="dark"] .contact-form,
 html[data-theme="dark"] .panel,
 html[data-theme="dark"] .stat-card { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); }
 html[data-theme="dark"] .feature-panel:hover { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
-html[data-theme="dark"] .view-car { border-color: var(--line-strong); }
+html[data-theme="dark"] .car-chip { background: var(--surface-2); }
 
 /* ---------- Squircle geometry ----------
    Generous continuous-curvature corners for every rectangular surface.
@@ -1767,10 +1792,8 @@ textarea.input,
 .lang-switch,
 .lang-switch a,
 .badge,
-.car-year,
-.car-mileage,
+.car-chip,
 .car-gal-dots,
-.view-car,
 .empty,
 .alert,
 .gallery-main,
