@@ -16,6 +16,10 @@ return [
     'in' => 'הערך שנבחר עבור :attribute אינו תקף.',
     'exists' => 'הערך שנבחר עבור :attribute אינו קיים.',
     'unique' => 'הערך של :attribute כבר תפוס.',
+    'gt' => [
+        'numeric' => 'שדה :attribute חייב להיות גדול מ-:value.',
+        'string' => 'שדה :attribute חייב להיות גדול מ-:value תווים.',
+    ],
 
     'max' => [
         'array' => 'שדה :attribute לא יכול להכיל יותר מ-:max פריטים.',
@@ -52,6 +56,7 @@ return [
         'title' => 'כותרת',
         'year' => 'שנה',
         'price' => 'מחיר',
+        'original_price' => 'מחיר מקורי',
         'cost_price' => 'מחיר עלות',
         'sale_price' => 'מחיר מכירה',
         'discount' => 'הנחה',

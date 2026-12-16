@@ -16,6 +16,10 @@ return [
     'in' => 'قيمة :attribute المحددة غير صالحة.',
     'exists' => 'قيمة :attribute المحددة غير موجودة.',
     'unique' => 'قيمة :attribute مستخدمة بالفعل.',
+    'gt' => [
+        'numeric' => 'يجب أن تكون قيمة :attribute أكبر من :value.',
+        'string' => 'يجب أن يتكون :attribute من أكثر من :value حرفًا.',
+    ],
 
     'max' => [
         'array' => 'يجب ألا تحتوي :attribute على أكثر من :max عناصر.',
@@ -52,6 +56,7 @@ return [
         'title' => 'العنوان',
         'year' => 'السنة',
         'price' => 'السعر',
+        'original_price' => 'السعر الأصلي',
         'cost_price' => 'سعر التكلفة',
         'sale_price' => 'سعر البيع',
         'discount' => 'الخصم',

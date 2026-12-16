@@ -485,6 +485,8 @@ return [
             'ad_title_placeholder' => 'לדוגמה: Mercedes-Benz S 580 4MATIC',
             'year' => 'שנת ייצור',
             'price' => 'מחיר (₪)',
+            'original_price' => 'מחיר מקורי (לפני הנחה)',
+            'original_price_hint' => 'אם תזינו מחיר גבוה מהמחיר הנוכחי, הוא יוצג משורט מתחת למחיר המבצע.',
             'cost_price' => 'מחיר עלות (₪)',
             'mileage' => 'קילומטראז׳ (ק״מ)',
             'previous_owners' => 'מספר בעלים קודמים',

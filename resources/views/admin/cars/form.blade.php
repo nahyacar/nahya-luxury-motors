@@ -84,6 +84,12 @@
             </div>
 
             <div class="field">
+                <label>{{ __('ui.admin.form.original_price') }}</label>
+                <input type="text" inputmode="numeric" name="original_price" class="input number-input" value="{{ old('original_price', $car->original_price) }}" data-money>
+                <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.admin.form.original_price_hint') }}</p>
+            </div>
+
+            <div class="field">
                 <label>{{ __('ui.admin.form.cost_price') }}</label>
                 <input type="text" inputmode="numeric" name="cost_price" class="input number-input" value="{{ old('cost_price', $car->cost_price) }}" data-money>
             </div>

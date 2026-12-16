@@ -64,6 +64,9 @@
 
             <div class="car-price">
                 <span class="price-value">{{ money($car->price) }}</span>
+                @if ($car->hasDiscount())
+                    <span class="price-original">{{ money($car->original_price) }}</span>
+                @endif
             </div>
         </div>
 

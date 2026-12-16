@@ -87,6 +87,9 @@
                 <div class="side-card">
                     <h3>{{ __('ui.car.price_note') }}</h3>
                     <span class="price">{{ money($car->price) }}</span>
+                    @if ($car->hasDiscount())
+                        <span class="price-original">{{ money($car->original_price) }}</span>
+                    @endif
 
                     @if ($car->status === 'available')
                         <form method="POST" action="{{ route('inquiries.store') }}">

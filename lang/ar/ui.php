@@ -485,6 +485,8 @@ return [
             'ad_title_placeholder' => 'مثال: Mercedes-Benz S 580 4MATIC',
             'year' => 'سنة الصنع',
             'price' => 'السعر (₪)',
+            'original_price' => 'السعر الأصلي (قبل الخصم)',
+            'original_price_hint' => 'إذا أدخلت سعراً أعلى من السعر الحالي، فسيظهر مشطوباً أسفل سعر العرض.',
             'cost_price' => 'سعر التكلفة (₪)',
             'mileage' => 'الممشى (كم)',
             'previous_owners' => 'عدد المالكين السابقين',

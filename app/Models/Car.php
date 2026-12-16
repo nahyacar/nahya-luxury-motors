@@ -19,6 +19,7 @@ class Car extends Model
         'title',
         'year',
         'price',
+        'original_price',
         'cost_price',
         'mileage',
         'previous_owners',
@@ -39,6 +40,7 @@ class Car extends Model
     {
         return [
             'price' => 'decimal:2',
+            'original_price' => 'decimal:2',
             'cost_price' => 'decimal:2',
             'year' => 'integer',
             'mileage' => 'integer',
@@ -47,6 +49,12 @@ class Car extends Model
             'seats' => 'integer',
             'is_featured' => 'boolean',
         ];
+    }
+
+    public function hasDiscount(): bool
+    {
+        return $this->original_price !== null
+            && (float) $this->original_price > (float) $this->price;
     }
 
     public function brand()

@@ -59,7 +59,7 @@ class CarController extends Controller
             'cars',
             $car->id,
             null,
-            $car->only(['stock_no', 'title', 'price', 'status']),
+            $car->only(['stock_no', 'title', 'price', 'original_price', 'status']),
             'ui.activity.descriptions.car_created', ['car' => $car->title],
         );
 
@@ -82,7 +82,7 @@ class CarController extends Controller
     {
         $data = $this->validated($request, $car->id);
 
-        $old = $car->only(['stock_no', 'title', 'price', 'cost_price', 'mileage', 'status']);
+        $old = $car->only(['stock_no', 'title', 'price', 'original_price', 'cost_price', 'mileage', 'status']);
 
         if ($this->exceedsImageLimit($request, $car)) {
             return back()->withInput()->withErrors(['images' => __('ui.flash.image_limit')]);
@@ -102,7 +102,7 @@ class CarController extends Controller
             'cars',
             $car->id,
             $old,
-            $car->only(['stock_no', 'title', 'price', 'cost_price', 'mileage', 'status']),
+            $car->only(['stock_no', 'title', 'price', 'original_price', 'cost_price', 'mileage', 'status']),
             'ui.activity.descriptions.car_updated', ['car' => $car->title],
         );
 
@@ -138,7 +138,7 @@ class CarController extends Controller
 
     private function validated(Request $request, ?int $ignoreId = null): array
     {
-        $request->merge(collect(['price', 'cost_price', 'mileage', 'horsepower', 'seats'])
+        $request->merge(collect(['price', 'original_price', 'cost_price', 'mileage', 'horsepower', 'seats'])
             ->filter(fn (string $field) => $request->filled($field))
             ->mapWithKeys(fn (string $field) => [$field => parse_number($request->input($field))])
             ->all());
@@ -150,6 +150,7 @@ class CarController extends Controller
             'title' => ['required', 'string', 'max:160'],
             'year' => ['required', 'integer', 'min:1990', 'max:'.(date('Y') + 1)],
             'price' => ['required', 'numeric', 'min:0'],
+            'original_price' => ['nullable', 'numeric', 'min:0', 'gt:price'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
             'mileage' => ['nullable', 'integer', 'min:0'],
             'previous_owners' => ['nullable', 'integer', 'min:0', 'max:99'],

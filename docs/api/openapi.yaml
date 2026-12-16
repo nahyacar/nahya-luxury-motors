@@ -516,8 +516,11 @@ components:
         model: { type: string, nullable: true, description: Model name in the requested locale }
         year: { type: integer }
         age: { type: integer }
-        price: { type: number, example: 950000 }
-        formatted_price: { type: string, example: '₪950,000' }
+        price: { type: number, example: 185000 }
+        formatted_price: { type: string, example: '₪185,000' }
+        original_price: { type: number, nullable: true, example: 195000 }
+        formatted_original_price: { type: string, nullable: true, example: '₪195,000' }
+        has_discount: { type: boolean }
         currency: { type: string, example: ILS }
         mileage: { type: integer }
         previous_owners: { type: integer, nullable: true, description: 'Number of owners before the showroom' }
