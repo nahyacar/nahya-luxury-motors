@@ -207,6 +207,61 @@
     </div>
 </form>
 
+<form method="POST" action="{{ route('admin.settings.colors') }}" class="panel" style="margin-top: 20px;">
+    @csrf
+    @method('PUT')
+
+    @php
+        $previewColor = old('colors.primary', $colors['primary']);
+        $palette = showroom_color_palette($previewColor);
+        $swatches = [
+            ['label' => __('ui.admin.settings.color_swatch_brand'), 'value' => $palette['light']['brand']],
+            ['label' => __('ui.admin.settings.color_swatch_dark'), 'value' => $palette['light']['brand_dark']],
+            ['label' => __('ui.admin.settings.color_swatch_soft'), 'value' => $palette['light']['brand_soft']],
+            ['label' => __('ui.admin.settings.color_swatch_text'), 'value' => $palette['light']['gold_text']],
+            ['label' => __('ui.admin.settings.color_swatch_light'), 'value' => $palette['light']['gold_light']],
+        ];
+    @endphp
+
+    <h2>{{ __('ui.admin.settings.colors_heading') }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.colors_desc') }}</p>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="colors-primary">{{ __('ui.admin.settings.colors_primary') }}</label>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <input type="color" id="colors-primary" name="colors[primary]"
+                       value="{{ $palette['primary'] }}"
+                       style="width: 64px; height: 46px; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--surface); cursor: pointer;">
+                <span class="muted text-sm" dir="ltr">{{ $palette['primary'] }}</span>
+            </div>
+            <span class="muted text-sm">{{ __('ui.admin.settings.colors_primary_hint') }}</span>
+        </div>
+
+        <div class="field">
+            <label>{{ __('ui.admin.settings.colors_preview') }}</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                @foreach ($swatches as $swatch)
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px;">
+                        <span style="display: block; width: 44px; height: 32px; border-radius: var(--radius-xs); border: 1px solid var(--line-strong); background: {{ $swatch['value'] }};"></span>
+                        <span class="muted" style="font-size: 10px; text-align: center;">{{ $swatch['label'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <label class="checkbox-inline" style="margin-top: 16px;">
+        <input type="checkbox" name="colors[reset]" value="1" @checked(old('colors.reset'))>
+        {{ __('ui.admin.settings.colors_reset') }}
+    </label>
+
+    <div class="flex-between" style="margin-top: 18px;">
+        <p class="muted text-sm" style="margin: 0;">{{ __('ui.admin.settings.colors_hint') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.colors_save') }}</button>
+    </div>
+</form>
+
 <form method="POST" action="{{ route('admin.settings.social') }}" class="panel" style="margin-top: 20px;">
     @csrf
     @method('PUT')

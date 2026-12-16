@@ -6,7 +6,9 @@
     <title>@yield('title', __('ui.home.meta', ['name' => showroom_name(), 'city' => showroom_city_name()]))</title>
     <link rel="icon" type="image/png" href="{{ brand_asset_url('favicon') }}">
     <link rel="apple-touch-icon" href="{{ brand_asset_url('mark') }}">
+    <meta name="theme-color" content="{{ showroom_primary_color() }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    @include('partials.theme-colors')
     @include('partials.theme-init')
 </head>
 <body class="@yield('body_class')">

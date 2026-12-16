@@ -44,7 +44,12 @@ class SettingController extends Controller
             $identity['about'][$locale] = showroom_about_lines($locale);
         }
 
-        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social', 'identity'));
+        $colors = [
+            'primary' => showroom_primary_color(),
+            'is_custom' => showroom_has_custom_color(),
+        ];
+
+        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social', 'identity', 'colors'));
     }
 
     /**
@@ -122,6 +127,58 @@ class SettingController extends Controller
         return redirect()
             ->route('admin.settings.index')
             ->with('success', __('ui.flash.identity_saved'));
+    }
+
+    /**
+     * Save the single accent color. All light and dark shades are derived
+     * from it automatically; clearing the field or ticking the reset box
+     * restores the bundled gold palette.
+     */
+    public function updateColors(Request $request)
+    {
+        $validated = $request->validate([
+            'colors' => ['required', 'array'],
+            'colors.primary' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'colors.reset' => ['nullable', 'boolean'],
+        ]);
+
+        $current = Setting::get('showroom.primary_color');
+        $reset = (bool) ($validated['colors']['reset'] ?? false);
+        $primary = strtolower(trim((string) ($validated['colors']['primary'] ?? '')));
+
+        if ($reset || $primary === '' || $primary === showroom_default_primary_color()) {
+            if ($current !== null) {
+                Setting::query()->whereKey('showroom.primary_color')->delete();
+                ActivityLogger::log(
+                    'UPDATE',
+                    'settings',
+                    'colors',
+                    ['primary' => $current],
+                    ['primary' => null],
+                    'ui.activity.descriptions.colors_updated',
+                );
+            }
+
+            return redirect()
+                ->route('admin.settings.index')
+                ->with('success', __('ui.flash.colors_saved'));
+        }
+
+        if ($current !== $primary) {
+            Setting::put('showroom.primary_color', $primary);
+            ActivityLogger::log(
+                'UPDATE',
+                'settings',
+                'colors',
+                ['primary' => $current],
+                ['primary' => $primary],
+                'ui.activity.descriptions.colors_updated',
+            );
+        }
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', __('ui.flash.colors_saved'));
     }
 
     public function update(Request $request)

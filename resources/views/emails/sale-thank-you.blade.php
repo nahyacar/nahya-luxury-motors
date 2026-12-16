@@ -1,3 +1,12 @@
+@php
+    $theme = showroom_color_palette();
+    $accent = $theme['light']['brand'];
+    $accentText = $theme['document']['accent'];
+    $accentOnDark = $theme['document']['on_dark'];
+    $accentSoft = $theme['light']['brand_soft'];
+    $accentBorder = $theme['light']['card_hover_border'];
+    $onAccent = $theme['light']['on_brand'];
+@endphp
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -17,7 +26,7 @@
                 <table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 620px; background: #ffffff; border-radius: 18px; overflow: hidden;">
 
                     <tr>
-                        <td height="4" style="height: 4px; background: #c9a227; font-size: 0; line-height: 0;">&nbsp;</td>
+                        <td height="4" style="height: 4px; background: {{ $accent }}; font-size: 0; line-height: 0;">&nbsp;</td>
                     </tr>
 
                     <tr>
@@ -33,7 +42,7 @@
 
                     <tr>
                         <td style="padding: 36px 36px 10px;">
-                            <p style="margin: 0 0 10px; font-size: 12px; letter-spacing: 3px; color: #a17c1a;">תודה על הרכישה</p>
+                            <p style="margin: 0 0 10px; font-size: 12px; letter-spacing: 3px; color: {{ $accentText }};">תודה על הרכישה</p>
                             <h1 style="margin: 0 0 22px; font-size: 28px; line-height: 1.35; color: #0f172a; font-weight: 700;">תודה שנתת בנו אמון</h1>
 
                             <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.9; color: #1f2937;">שלום <bdi>{{ $customerName }}</bdi>,</p>
@@ -50,9 +59,9 @@
 
                             <p style="margin: 0 0 12px; font-size: 13px; letter-spacing: 1px; color: #64748b;">פרטי הרכישה</p>
 
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background: #fbf8ef; border: 1px solid #eadfbf; border-radius: 14px; margin: 0 0 24px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background: {{ $accentSoft }}; border: 1px solid {{ $accentBorder }}; border-radius: 14px; margin: 0 0 24px;">
                                 <tr>
-                                    <td style="padding: 18px 20px; border-right: 3px solid #c9a227; border-radius: 14px;">
+                                    <td style="padding: 18px 20px; border-right: 3px solid {{ $accent }}; border-radius: 14px;">
                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
                                                 <td style="padding: 6px 0; font-size: 14px; color: #64748b;">מספר חשבונית</td>
@@ -64,7 +73,7 @@
                                             </tr>
                                             <tr>
                                                 <td style="padding: 6px 0; font-size: 14px; color: #64748b;">סה״כ לתשלום</td>
-                                                <td style="padding: 6px 0; font-size: 15px; color: #a17c1a; font-weight: 700; text-align: left;">{{ money($sale->total_amount) }}</td>
+                                                <td style="padding: 6px 0; font-size: 15px; color: {{ $accentText }}; font-weight: 700; text-align: left;">{{ money($sale->total_amount) }}</td>
                                             </tr>
                                             <tr>
                                                 <td style="padding: 6px 0; font-size: 14px; color: #64748b;">תאריך הרכישה</td>
@@ -86,24 +95,24 @@
 
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 28px;">
                                 <tr>
-                                    <td align="center" style="background: #c9a227; border-radius: 8px;">
-                                        <a href="{{ url('/') }}" style="display: inline-block; padding: 12px 28px; font-size: 14px; font-weight: 700; color: #0f172a; text-decoration: none;">לאתר שלנו</a>
+                                    <td align="center" style="background: {{ $accent }}; border-radius: 8px;">
+                                        <a href="{{ url('/') }}" style="display: inline-block; padding: 12px 28px; font-size: 14px; font-weight: 700; color: {{ $onAccent }}; text-decoration: none;">לאתר שלנו</a>
                                     </td>
                                 </tr>
                             </table>
 
                             <p style="margin: 0 0 4px; font-size: 15px; line-height: 1.9; color: #334155;">בכבוד רב ובהערכה,</p>
-                            <p style="margin: 0; font-size: 16px; line-height: 1.9; color: #a17c1a; font-weight: 700;">צוות {{ $brandName ?? showroom_name() }}</p>
+                            <p style="margin: 0; font-size: 16px; line-height: 1.9; color: {{ $accentText }}; font-weight: 700;">צוות {{ $brandName ?? showroom_name() }}</p>
                         </td>
                     </tr>
 
                     <tr>
-                        <td style="padding: 0 36px;"><div style="border-top: 1px solid #e7dfc9; font-size: 0; line-height: 0;">&nbsp;</div></td>
+                        <td style="padding: 0 36px;"><div style="border-top: 1px solid {{ $accentBorder }}; font-size: 0; line-height: 0;">&nbsp;</div></td>
                     </tr>
 
                     <tr>
                         <td style="background: #0f172a; padding: 28px 28px 24px; text-align: center; font-size: 13px; line-height: 2; color: #cbd5e1;">
-                            <div style="font-size: 12px; letter-spacing: 3px; color: #c9a227; margin-bottom: 4px;">{{ mb_strtoupper($brandName ?? showroom_name()) }}</div>
+                            <div style="font-size: 12px; letter-spacing: 3px; color: {{ $accentOnDark }}; margin-bottom: 4px;">{{ mb_strtoupper($brandName ?? showroom_name()) }}</div>
                             @if (filled($brandTagline ?? showroom_tagline('he')))
                                 <div style="font-size: 11px; color: #94a3b8; margin-bottom: 10px;">{{ $brandTagline ?? showroom_tagline('he') }}</div>
                             @else
@@ -116,7 +125,7 @@
                             </div>
                             <div>{{ showroom_city_name('he') }}@if (trim(showroom_contact('address')) !== ''), {{ trim(showroom_contact('address')) }}@endif</div>
                             <div style="margin-top: 10px;">
-                                <a href="{{ url('/') }}" style="color: #c9a227; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) }}</a>
+                                <a href="{{ url('/') }}" style="color: {{ $accentOnDark }}; text-decoration: none;">{{ parse_url(url('/'), PHP_URL_HOST) }}</a>
                             </div>
                         </td>
                     </tr>

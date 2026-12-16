@@ -125,6 +125,234 @@ if (! function_exists('showroom_about')) {
     }
 }
 
+if (! function_exists('showroom_default_primary_color')) {
+    /**
+     * The bundled gold accent used when no custom color has been saved.
+     */
+    function showroom_default_primary_color(): string
+    {
+        return '#cfa717';
+    }
+}
+
+if (! function_exists('showroom_primary_color')) {
+    /**
+     * The primary accent color selected in the settings page, or the bundled
+     * gold default when the stored value is missing or invalid.
+     */
+    function showroom_primary_color(): string
+    {
+        $stored = Setting::get('showroom.primary_color');
+
+        if (is_string($stored) && preg_match('/^#[0-9a-fA-F]{6}$/', trim($stored))) {
+            return strtolower(trim($stored));
+        }
+
+        return showroom_default_primary_color();
+    }
+}
+
+if (! function_exists('showroom_has_custom_color')) {
+    /**
+     * Whether a non-default accent color is stored. The default theme is
+     * left to the static stylesheet so it stays pixel-identical.
+     */
+    function showroom_has_custom_color(): bool
+    {
+        $stored = Setting::get('showroom.primary_color');
+
+        return is_string($stored)
+            && preg_match('/^#[0-9a-fA-F]{6}$/', trim($stored))
+            && strtolower(trim($stored)) !== showroom_default_primary_color();
+    }
+}
+
+if (! function_exists('showroom_color_hex_rgb')) {
+    /**
+     * @return array{0: int, 1: int, 2: int}
+     */
+    function showroom_color_hex_rgb(string $hex): array
+    {
+        $hex = ltrim($hex, '#');
+
+        return [
+            (int) hexdec(substr($hex, 0, 2)),
+            (int) hexdec(substr($hex, 2, 2)),
+            (int) hexdec(substr($hex, 4, 2)),
+        ];
+    }
+}
+
+if (! function_exists('showroom_color_rgb_hex')) {
+    /**
+     * @param  array{0: float|int, 1: float|int, 2: float|int}  $rgb
+     */
+    function showroom_color_rgb_hex(array $rgb): string
+    {
+        $clamp = static fn ($value): int => max(0, min(255, (int) round($value)));
+
+        return sprintf('#%02x%02x%02x', $clamp($rgb[0]), $clamp($rgb[1]), $clamp($rgb[2]));
+    }
+}
+
+if (! function_exists('showroom_color_mix')) {
+    /**
+     * Blend a color toward another one. $amount is the proportion of $to.
+     */
+    function showroom_color_mix(string $from, string $to, float $amount): string
+    {
+        $a = showroom_color_hex_rgb($from);
+        $b = showroom_color_hex_rgb($to);
+        $amount = max(0.0, min(1.0, $amount));
+
+        return showroom_color_rgb_hex([
+            $a[0] * (1 - $amount) + $b[0] * $amount,
+            $a[1] * (1 - $amount) + $b[1] * $amount,
+            $a[2] * (1 - $amount) + $b[2] * $amount,
+        ]);
+    }
+}
+
+if (! function_exists('showroom_color_luminance')) {
+    function showroom_color_luminance(string $hex): float
+    {
+        $channels = array_map(static function (int $value): float {
+            $channel = $value / 255;
+
+            return $channel <= 0.03928
+                ? $channel / 12.92
+                : (($channel + 0.055) / 1.055) ** 2.4;
+        }, showroom_color_hex_rgb($hex));
+
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    }
+}
+
+if (! function_exists('showroom_color_contrast')) {
+    /**
+     * WCAG contrast ratio between two hex colors.
+     */
+    function showroom_color_contrast(string $first, string $second): float
+    {
+        $a = showroom_color_luminance($first);
+        $b = showroom_color_luminance($second);
+
+        return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+    }
+}
+
+if (! function_exists('showroom_color_on')) {
+    /**
+     * Pick the readable foreground (dark ink or white) for a background.
+     */
+    function showroom_color_on(string $background): string
+    {
+        $dark = '#14161a';
+        $light = '#ffffff';
+        $darkRatio = showroom_color_contrast($background, $dark);
+        $lightRatio = showroom_color_contrast($background, $light);
+
+        if ($darkRatio >= $lightRatio) {
+            if ($darkRatio >= 4.5) {
+                return $dark;
+            }
+
+            return showroom_color_contrast($background, '#000000') > showroom_color_contrast($background, $light)
+                ? '#000000'
+                : $light;
+        }
+
+        if ($lightRatio >= 4.5) {
+            return $light;
+        }
+
+        return showroom_color_contrast($background, '#000000') > $lightRatio
+            ? '#000000'
+            : $light;
+    }
+}
+
+if (! function_exists('showroom_color_darken_for_contrast')) {
+    /**
+     * Darken a color just enough to be readable on a light background.
+     */
+    function showroom_color_darken_for_contrast(string $hex, string $against = '#ffffff', float $minimum = 5.5): string
+    {
+        if (showroom_color_contrast($hex, $against) >= $minimum) {
+            return strtolower($hex);
+        }
+
+        for ($amount = 0.05; $amount <= 0.95; $amount += 0.05) {
+            $candidate = showroom_color_mix($hex, '#000000', $amount);
+
+            if (showroom_color_contrast($candidate, $against) >= $minimum) {
+                return $candidate;
+            }
+        }
+
+        return '#000000';
+    }
+}
+
+if (! function_exists('showroom_color_palette')) {
+    /**
+     * Derive the light, dark and document colors from one primary accent.
+     * Keeping a single editable color ensures every component stays in tune.
+     *
+     * @return array<string, array<string, string>>
+     */
+    function showroom_color_palette(?string $color = null): array
+    {
+        $primary = is_string($color) && preg_match('/^#[0-9a-fA-F]{6}$/', trim($color))
+            ? strtolower(trim($color))
+            : showroom_primary_color();
+
+        $brandRgb = showroom_color_hex_rgb($primary);
+        $rgb = implode(', ', $brandRgb);
+
+        $light = [
+            'brand' => $primary,
+            'brand_dark' => showroom_color_mix($primary, '#000000', 0.14),
+            'brand_soft' => showroom_color_mix($primary, '#ffffff', 0.90),
+            'gold_text' => showroom_color_darken_for_contrast($primary, '#ffffff', 5.5),
+            'gold_light' => showroom_color_mix($primary, '#ffffff', 0.42),
+            'brand_rgb' => $rgb,
+            'on_brand' => showroom_color_on($primary),
+            'card_hover_border' => showroom_color_mix($primary, '#ffffff', 0.65),
+        ];
+        $light['on_gold_light'] = showroom_color_on($light['gold_light']);
+        $light['auth_gradient'] = 'linear-gradient(135deg, #ffffff 0%, '.$light['brand_soft'].' 100%)';
+
+        $darkBrand = showroom_color_mix($primary, '#ffffff', 0.10);
+        $darkRgb = implode(', ', showroom_color_hex_rgb($darkBrand));
+        $darkAuthEnd = showroom_color_mix($primary, '#0d0f13', 0.90);
+
+        $dark = [
+            'brand' => $darkBrand,
+            'brand_dark' => showroom_color_mix($primary, '#000000', 0.05),
+            'brand_soft' => 'rgba('.$darkRgb.', 0.14)',
+            'gold_text' => showroom_color_mix($primary, '#ffffff', 0.45),
+            'gold_light' => showroom_color_mix($primary, '#ffffff', 0.55),
+            'brand_rgb' => $darkRgb,
+            'on_brand' => showroom_color_on($darkBrand),
+            'card_hover_border' => 'rgba('.$darkRgb.', 0.45)',
+        ];
+        $dark['on_gold_light'] = showroom_color_on($dark['gold_light']);
+        $dark['auth_gradient'] = 'linear-gradient(135deg, #0d0f13 0%, '.$darkAuthEnd.' 100%)';
+
+        return [
+            'primary' => $primary,
+            'light' => $light,
+            'dark' => $dark,
+            'document' => [
+                'accent' => $light['gold_text'],
+                'border' => showroom_color_mix($primary, '#000000', 0.03),
+                'on_dark' => $dark['gold_text'],
+            ],
+        ];
+    }
+}
+
 if (! function_exists('showroom_contact')) {
     /**
      * A showroom contact field saved in settings, falling back to the

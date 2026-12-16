@@ -1,6 +1,10 @@
 @php
     $brandName = showroom_name();
     $brandTagline = showroom_tagline('he');
+    $theme = showroom_color_palette();
+    $accentBorder = $theme['document']['border'];
+    $accentText = $theme['document']['accent'];
+    $accentOnDark = $theme['document']['on_dark'];
 @endphp
 <!DOCTYPE html>
 <html dir="rtl">
@@ -21,7 +25,7 @@
         }
 
         .frame-inner {
-            border: 1px solid #c9a227;
+            border: 1px solid {{ $accentBorder }};
             padding: 15px 18px 12px;
         }
 
@@ -67,7 +71,7 @@
             margin: 13px 0 5px;
             font-size: 9pt;
             font-weight: bold;
-            color: #a17c1a;
+            color: {{ $accentText }};
             letter-spacing: 1.2px;
         }
 
@@ -140,7 +144,7 @@
 
         table.totals tr.grand td {
             background: #0e1a2b;
-            color: #e6cd77;
+            color: {{ $accentOnDark }};
             font-weight: bold;
             font-size: 10pt;
         }
@@ -180,7 +184,7 @@
             color: #3c4552;
         }
 
-        .thanks b { color: #a17c1a; }
+        .thanks b { color: {{ $accentText }}; }
 
         .foot {
             margin-top: 12px;
@@ -205,7 +209,7 @@
                         @else
                             <div style="font-size: 13pt; font-weight: bold; letter-spacing: 2px; color: #0e1a2b;">{{ mb_strtoupper($brandName) }}</div>
                             @if ($brandTagline !== '')
-                                <div style="font-size: 6pt; letter-spacing: 3px; color: #a17c1a;">{{ mb_strtoupper($brandTagline) }}</div>
+                                <div style="font-size: 6pt; letter-spacing: 3px; color: {{ $accentText }};">{{ mb_strtoupper($brandTagline) }}</div>
                             @endif
                         @endif
                     </td>
