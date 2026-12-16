@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Car;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\App;
@@ -382,6 +383,29 @@ if (! function_exists('showroom_color_palette')) {
                 'on_dark' => $dark['gold_text'],
             ],
         ];
+    }
+}
+
+if (! function_exists('footer_car_categories')) {
+    /**
+     * Body-type categories available in the public inventory, in a stable order.
+     *
+     * @return array<int, string>
+     */
+    function footer_car_categories(): array
+    {
+        $order = ['sedan', 'suv', 'coupe', 'convertible', 'hatchback', 'pickup'];
+
+        $available = Car::query()
+            ->where('status', 'available')
+            ->whereNotNull('body_type')
+            ->pluck('body_type')
+            ->unique()
+            ->all();
+
+        $categories = array_values(array_intersect($order, $available));
+
+        return $categories !== [] ? $categories : $order;
     }
 }
 

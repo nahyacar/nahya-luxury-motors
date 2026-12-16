@@ -28,6 +28,29 @@ class FooterLegalTest extends TestCase
         $this->assertStringContainsString('© '.date('Y').' '.showroom_name().'. '.__('ui.footer.rights', [], 'he'), $footer);
     }
 
+    public function test_footer_columns_match_the_new_layout(): void
+    {
+        $html = $this->get('/?locale=he')
+            ->assertOk()
+            ->getContent();
+
+        [, $footer] = explode('<footer', $html, 2);
+
+        $this->assertStringContainsString('class="footer-brand"', $footer);
+        $this->assertStringContainsString('class="footer-about"', $footer);
+        $this->assertStringContainsString('class="footer-col"', $footer);
+        $this->assertStringContainsString('class="footer-col footer-categories"', $footer);
+        $this->assertStringContainsString('class="footer-col footer-contact"', $footer);
+        $this->assertStringContainsString('class="footer-contact-link"', $footer);
+        $this->assertStringContainsString('class="footer-hours"', $footer);
+        $this->assertStringContainsString(__('ui.footer.links', [], 'he'), $footer);
+        $this->assertStringContainsString(__('ui.footer.car_categories', [], 'he'), $footer);
+        $this->assertStringContainsString(__('ui.footer.whatsapp', [], 'he'), $footer);
+        $this->assertStringContainsString(__('ui.footer.hours', [], 'he'), $footer);
+        $this->assertStringContainsString(route('home', ['body_type' => 'sedan']).'#cars', $footer);
+        $this->assertStringContainsString(__('ui.enums.body.sedan', [], 'he'), $footer);
+    }
+
     public function test_privacy_and_terms_pages_are_bilingual(): void
     {
         foreach (['he', 'ar'] as $locale) {
