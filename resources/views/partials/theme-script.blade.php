@@ -32,7 +32,7 @@
                 apply(next);
 
                 try {
-                    localStorage.setItem('nahya-theme', next);
+                    localStorage.setItem('luxury-showroom-theme', next);
                 } catch (e) {
                     // Ignore storage failures; the current page still switches.
                 }

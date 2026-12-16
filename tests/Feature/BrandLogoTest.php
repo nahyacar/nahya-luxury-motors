@@ -93,7 +93,7 @@ class BrandLogoTest extends TestCase
 
         $this->assertNull(Setting::get('brand.dark'));
         Storage::disk('public')->assertMissing('brand/custom-logo.png');
-        $this->assertSame(asset('images/brand/nahya-lockup.png'), brand_asset_url('dark'));
+        $this->assertSame(asset('images/brand/logo-dark.png'), brand_asset_url('dark'));
     }
 
     public function test_uploaded_logos_are_used_across_the_site(): void
@@ -133,20 +133,20 @@ class BrandLogoTest extends TestCase
 
     public function test_the_bundled_gold_logo_is_the_default_everywhere(): void
     {
-        $this->assertSame(asset('images/brand/nahya-lockup.png'), brand_asset_url('dark'));
-        $this->assertSame(asset('images/brand/nahya-lockup-light.png'), brand_asset_url('light'));
-        $this->assertSame(asset('images/brand/nahya-mark.png'), brand_asset_url('mark'));
+        $this->assertSame(asset('images/brand/logo-dark.png'), brand_asset_url('dark'));
+        $this->assertSame(asset('images/brand/logo-light.png'), brand_asset_url('light'));
+        $this->assertSame(asset('images/brand/logo-mark.png'), brand_asset_url('mark'));
         $this->assertSame(asset('favicon.png'), brand_asset_url('favicon'));
 
-        $this->assertFileExists(public_path('images/brand/nahya-lockup.png'));
-        $this->assertFileExists(public_path('images/brand/nahya-lockup-light.png'));
-        $this->assertFileExists(public_path('images/brand/nahya-mark.png'));
+        $this->assertFileExists(public_path('images/brand/logo-dark.png'));
+        $this->assertFileExists(public_path('images/brand/logo-light.png'));
+        $this->assertFileExists(public_path('images/brand/logo-mark.png'));
         $this->assertFileExists(public_path('favicon.png'));
 
         $this->get('/?locale=en')
             ->assertOk()
-            ->assertSee('images/brand/nahya-lockup.png', false)
-            ->assertSee('images/brand/nahya-lockup-light.png', false)
+            ->assertSee('images/brand/logo-dark.png', false)
+            ->assertSee('images/brand/logo-light.png', false)
             ->assertSee('favicon.png', false);
     }
 
@@ -157,7 +157,7 @@ class BrandLogoTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertDontSee('value="admin"', false)
-            ->assertDontSee('admin@nahya.com')
+            ->assertDontSee('admin@example.com')
             ->assertSee('name="email"', false);
     }
 }

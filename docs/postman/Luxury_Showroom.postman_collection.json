@@ -1,7 +1,7 @@
-{
+﻿{
   "info": {
-    "name": "Nahya Luxury Motors API",
-    "description": "End-to-end collection for the Nahya Luxury Motors showroom API.\n\n1. Run **Auth > Login** first — the token is stored automatically in the collection variable `token`.\n2. All protected requests use `Authorization: Bearer {{token}}`.\n3. Adjust `baseUrl` if the application runs on another port.",
+    "name": "Luxury Showroom API",
+    "description": "End-to-end collection for the Luxury Showroom showroom API.\n\n1. Run **Auth > Login** first â€” the token is stored automatically in the collection variable `token`.\n2. All protected requests use `Authorization: Bearer {{token}}`.\n3. Adjust `baseUrl` if the application runs on another port.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -41,7 +41,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@nahya.com\",\n  \"password\": \"Admin@12345\"\n}"
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"your-admin-password\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
           }

@@ -4,7 +4,7 @@ set -e
 PORT="${PORT:-8080}"
 export PORT
 
-echo "[entrypoint] Starting Nahya Luxury Motors on port ${PORT}"
+echo "[entrypoint] Starting Luxury Showroom on port ${PORT}"
 
 # Render injects $PORT; Apache must listen on it.
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf

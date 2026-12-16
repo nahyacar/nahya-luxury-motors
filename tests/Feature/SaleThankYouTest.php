@@ -161,7 +161,7 @@ class SaleThankYouTest extends TestCase
 
         $this->assertCount(1, $gateway->sent);
         $this->assertSame('+972501234567', $gateway->sent[0]['to']);
-        $this->assertStringContainsString('Nahya Luxury Motors', $gateway->sent[0]['message']);
+        $this->assertStringContainsString('Luxury Showroom', $gateway->sent[0]['message']);
         $this->assertStringContainsString('Mercedes-Benz S 580', $gateway->sent[0]['message']);
         $this->assertStringContainsString('תודה שרכשת', $gateway->sent[0]['message']);
     }
@@ -200,7 +200,7 @@ class SaleThankYouTest extends TestCase
         $this->assertStringContainsString('תודה שנתת בנו אמון', $html);
         $this->assertStringContainsString('החשבונית הרשמית מצורפת', $html);
         $this->assertStringContainsString(brand_asset_url('light'), $html);
-        $this->assertStringContainsString('Nahya Luxury Motors', $html);
+        $this->assertStringContainsString('Luxury Showroom', $html);
         $this->assertStringNotContainsString('شكرًا', $html);
 
         $text = view('emails.sale-thank-you-text', [

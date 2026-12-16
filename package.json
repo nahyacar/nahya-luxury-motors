@@ -1,5 +1,7 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
+    "name": "luxury-showroom",
+    "description": "Luxury Showroom - trilingual car showroom management system.",
     "private": true,
     "type": "module",
     "scripts": {

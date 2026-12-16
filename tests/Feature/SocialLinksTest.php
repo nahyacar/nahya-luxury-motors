@@ -67,30 +67,30 @@ class SocialLinksTest extends TestCase
         $this->actingAs($this->admin())
             ->put(route('admin.settings.social'), [
                 'social' => [
-                    'instagram' => '@nahya.motors',
-                    'facebook' => 'https://www.facebook.com/nahya.motors',
-                    'tiktok' => 'nahya.motors',
+                    'instagram' => '@luxury.motors',
+                    'facebook' => 'https://www.facebook.com/luxury.motors',
+                    'tiktok' => 'luxury.motors',
                 ],
             ])
             ->assertRedirect(route('admin.settings.index'))
             ->assertSessionHas('success');
 
-        $this->assertSame('https://www.instagram.com/nahya.motors', Setting::get('social.instagram'));
-        $this->assertSame('https://www.facebook.com/nahya.motors', Setting::get('social.facebook'));
-        $this->assertSame('https://www.tiktok.com/@nahya.motors', Setting::get('social.tiktok'));
+        $this->assertSame('https://www.instagram.com/luxury.motors', Setting::get('social.instagram'));
+        $this->assertSame('https://www.facebook.com/luxury.motors', Setting::get('social.facebook'));
+        $this->assertSame('https://www.tiktok.com/@luxury.motors', Setting::get('social.tiktok'));
 
         $log = AuditLog::where('table_name', 'settings')->latest('id')->first();
 
         $this->assertNotNull($log);
         $this->assertSame('Social Admin', $log->user_name);
-        $this->assertSame('https://www.instagram.com/nahya.motors', $log->new_values['instagram']);
+        $this->assertSame('https://www.instagram.com/luxury.motors', $log->new_values['instagram']);
 
         $this->get('/?locale=en')
             ->assertOk()
             ->assertSee('class="social-links', false)
-            ->assertSee('href="https://www.instagram.com/nahya.motors"', false)
-            ->assertSee('href="https://www.facebook.com/nahya.motors"', false)
-            ->assertSee('href="https://www.tiktok.com/@nahya.motors"', false)
+            ->assertSee('href="https://www.instagram.com/luxury.motors"', false)
+            ->assertSee('href="https://www.facebook.com/luxury.motors"', false)
+            ->assertSee('href="https://www.tiktok.com/@luxury.motors"', false)
             ->assertSee('aria-label="Instagram"', false)
             ->assertSee('aria-label="TikTok"', false);
     }

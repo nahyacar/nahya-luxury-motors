@@ -4,11 +4,15 @@ cd /d "%~dp0"
 
 set "HOST=127.0.0.1"
 set "PORT=8100"
-set "MARIA=%LOCALAPPDATA%\nahya\mariadb"
+if defined MARIA_HOME (
+    set "MARIA=%MARIA_HOME%"
+) else (
+    set "MARIA=%LOCALAPPDATA%\LuxuryShowroom\mariadb"
+)
 set "PIDFILE=storage\framework\server.pid"
 
 echo ============================================
-echo   Nahya Luxury Motors - Start everything
+echo   Luxury Showroom - Start everything
 echo ============================================
 echo.
 
@@ -26,14 +30,18 @@ if not exist ".env" (
 
 if not exist "%MARIA%\bin\mariadbd.exe" (
     echo [ERROR] Portable MariaDB was not found at %MARIA%.
-    echo See README.md for the installation instructions.
+    echo Set MARIA_HOME to the portable MariaDB folder, or see README.md.
     pause
     exit /b 1
 )
 
 set "PHP=php"
 where php >nul 2>&1
-if errorlevel 1 set "PHP=%LOCALAPPDATA%\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe"
+if errorlevel 1 (
+    echo [ERROR] PHP was not found in PATH.
+    pause
+    exit /b 1
+)
 
 if not exist "storage\framework" mkdir "storage\framework"
 if not exist "storage\logs" mkdir "storage\logs"

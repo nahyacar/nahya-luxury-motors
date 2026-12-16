@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Nahya Luxury Motors API
+  title: Luxury Showroom API
   description: |
-    REST API for the Nahya Luxury Motors car showroom.
+    REST API for the Luxury Showroom car showroom.
 
     **Authentication** — call `POST /auth/login` and send the returned token as
     `Authorization: Bearer <token>` on every protected endpoint.
@@ -10,8 +10,8 @@ info:
     **Envelope** — every response contains `success`, `message` and `data`.
   version: 1.0.0
   contact:
-    name: Nahya Luxury Motors
-    email: sales@nahya-motors.com
+    name: Luxury Showroom
+    email: support@example.com
 servers:
   - url: http://127.0.0.1:8100/api/v1
     description: Local development server
@@ -42,10 +42,10 @@ paths:
                 email:
                   type: string
                   format: email
-                  example: admin@nahya.com
+                  example: admin@example.com
                 password:
                   type: string
-                  example: Admin@12345
+                  example: StrongPass123
       responses:
         '200':
           description: Authenticated

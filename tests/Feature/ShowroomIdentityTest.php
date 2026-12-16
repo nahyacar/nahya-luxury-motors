@@ -106,15 +106,15 @@ class ShowroomIdentityTest extends TestCase
 
     public function test_defaults_are_used_before_a_custom_identity_is_saved(): void
     {
-        $this->assertSame('Nahya Luxury Motors', showroom_name());
+        $this->assertSame('Luxury Showroom', showroom_name());
         $this->assertSame(__('ui.brand.tagline'), showroom_tagline());
         $this->assertStringContainsString(':name', showroom_about_lines('en'));
-        $this->assertStringContainsString('Nahya Luxury Motors', showroom_about('en'));
+        $this->assertStringContainsString('Luxury Showroom', showroom_about('en'));
 
         $this->get('/?locale=en')
             ->assertOk()
-            ->assertSee('Nahya Luxury Motors')
-            ->assertSee(__('ui.home.meta', ['name' => 'Nahya Luxury Motors', 'city' => 'Tel Aviv']));
+            ->assertSee('Luxury Showroom')
+            ->assertSee(__('ui.home.meta', ['name' => 'Luxury Showroom', 'city' => 'Tel Aviv']));
     }
 
     public function test_guests_cannot_change_the_showroom_identity(): void
@@ -159,7 +159,7 @@ class ShowroomIdentityTest extends TestCase
             ->assertSee('Why <span>Apex Motors?</span>', false)
             ->assertSee('© '.date('Y').' Apex Motors')
             ->assertSee('alt="Apex Motors"', false)
-            ->assertDontSee('Nahya Luxury Motors');
+            ->assertDontSee('Luxury Showroom');
 
         $this->get('/?locale=ar')
             ->assertOk()
@@ -182,14 +182,14 @@ class ShowroomIdentityTest extends TestCase
             ->assertOk()
             ->assertSee('Sign in — Apex Motors')
             ->assertSee('alt="Apex Motors"', false)
-            ->assertDontSee('Nahya Luxury Motors');
+            ->assertDontSee('Luxury Showroom');
 
         $this->actingAs($this->admin())
             ->get(route('admin.dashboard').'?locale=en')
             ->assertOk()
             ->assertSee('A complete view of Apex Motors performance')
             ->assertSee('alt="Apex Motors"', false)
-            ->assertDontSee('Nahya Luxury Motors');
+            ->assertDontSee('Luxury Showroom');
     }
 
     public function test_identity_is_used_in_invoices_emails_and_sms(): void
@@ -203,8 +203,8 @@ class ShowroomIdentityTest extends TestCase
 
         $this->assertStringContainsString('Apex Motors', $invoice);
         $this->assertStringContainsString('alt="Apex Motors"', $invoice);
-        $this->assertStringNotContainsString('Nahya Luxury Motors', $invoice);
-        $this->assertStringNotContainsString('NAHYA', $invoice);
+        $this->assertStringNotContainsString('Luxury Showroom', $invoice);
+        $this->assertStringNotContainsString('LUXURY SHOWROOM', $invoice);
 
         $pdf = app(InvoicePdf::class)->render($sale);
         $this->assertStringStartsWith('%PDF', $pdf);
@@ -218,8 +218,8 @@ class ShowroomIdentityTest extends TestCase
         $this->assertStringContainsString('Performance and Luxury', $html);
         $this->assertStringContainsString('alt="Apex Motors"', $html);
         $this->assertStringContainsString(parse_url(url('/'), PHP_URL_HOST), $html);
-        $this->assertStringNotContainsString('Nahya Luxury Motors', $html);
-        $this->assertStringNotContainsString('NAHYA', $html);
+        $this->assertStringNotContainsString('Luxury Showroom', $html);
+        $this->assertStringNotContainsString('LUXURY SHOWROOM', $html);
 
         $text = view('emails.sale-thank-you-text', [
             'sale' => $sale,
@@ -228,15 +228,15 @@ class ShowroomIdentityTest extends TestCase
 
         $this->assertStringContainsString('Apex Motors', $text);
         $this->assertStringContainsString('Performance and Luxury', $text);
-        $this->assertStringNotContainsString('Nahya Luxury Motors', $text);
+        $this->assertStringNotContainsString('Luxury Showroom', $text);
 
         $sms = (new SaleThankYou($sale))->toSms($sale->customer);
         $this->assertStringContainsString('אצל Apex Motors', $sms);
-        $this->assertStringNotContainsString('Nahya Luxury Motors', $sms);
+        $this->assertStringNotContainsString('Luxury Showroom', $sms);
 
         $mail = (new SaleThankYou($sale))->toMail($sale->customer);
         $this->assertStringContainsString('Apex Motors', $mail->subject);
-        $this->assertStringNotContainsString('Nahya Luxury Motors', $mail->subject);
+        $this->assertStringNotContainsString('Luxury Showroom', $mail->subject);
     }
 
     public function test_about_text_falls_back_per_language_when_a_translation_is_empty(): void
@@ -246,15 +246,15 @@ class ShowroomIdentityTest extends TestCase
         $this->assertSame('نص مخصص لـ :name في :city.', showroom_about_lines('ar'));
         $this->assertStringContainsString(':name', showroom_about_lines('en'));
         $this->assertStringContainsString(':city', showroom_about_lines('en'));
-        $this->assertStringContainsString('Nahya Luxury Motors', showroom_about('en'));
+        $this->assertStringContainsString('Luxury Showroom', showroom_about('en'));
 
         $this->get('/?locale=ar')
             ->assertOk()
-            ->assertSee('نص مخصص لـ Nahya Luxury Motors في تل أبيب.');
+            ->assertSee('نص مخصص لـ Luxury Showroom في تل أبيب.');
 
         $this->get('/?locale=en')
             ->assertOk()
-            ->assertSee('Nahya Luxury Motors is a boutique showroom');
+            ->assertSee('Luxury Showroom is a boutique showroom');
     }
 
     public function test_empty_identity_fields_restore_the_defaults(): void
@@ -281,12 +281,12 @@ class ShowroomIdentityTest extends TestCase
         $this->assertNull(Setting::get('showroom.about.he'));
         $this->assertNull(Setting::get('showroom.about.ar'));
         $this->assertNull(Setting::get('showroom.about.en'));
-        $this->assertSame('Nahya Luxury Motors', showroom_name());
+        $this->assertSame('Luxury Showroom', showroom_name());
         $this->assertSame(__('ui.brand.tagline'), showroom_tagline());
 
         $this->get('/?locale=en')
             ->assertOk()
-            ->assertSee('Nahya Luxury Motors')
+            ->assertSee('Luxury Showroom')
             ->assertDontSee('Apex Motors');
     }
 

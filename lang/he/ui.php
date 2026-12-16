@@ -4,7 +4,7 @@ return [
 
     'brand' => [
         'tagline' => 'רכבי יוקרה',
-        'name' => 'Nahya Luxury Motors',
+        'name' => 'Luxury Showroom',
     ],
 
     'social' => [
@@ -64,11 +64,11 @@ return [
     ],
 
     'footer' => [
-        'about' => 'היעד הראשון שלך למכוניות יוקרה בישראל.',
+        'about' => 'היעד המהימן שלך לרכבים איכותיים.',
         'contact' => 'צור קשר',
-        'address' => 'שדרות רוטשילד 42',
-        'phone' => '03-555-0180',
-        'email' => 'sales@nahya.co.il',
+        'address' => 'כתובת האולם',
+        'phone' => '050-000-0000',
+        'email' => 'info@example.com',
         'hours' => 'שעות פתיחה',
         'links' => 'ניווט מהיר',
         'rights' => 'כל הזכויות שמורות.',

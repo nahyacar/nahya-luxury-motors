@@ -31,7 +31,7 @@ $template = static function (string $title, string $body): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{$title} — Nahya Luxury Motors</title>
+<title>{$title} — Luxury Showroom</title>
 <style>
     :root { --gold: #cfa717; --ink: #1a2230; --muted: #5d6b7d; --line: #d9dee6; }
     * { box-sizing: border-box; }

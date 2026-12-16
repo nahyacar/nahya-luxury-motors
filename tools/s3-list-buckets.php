@@ -4,7 +4,12 @@ use Aws\S3\S3Client;
 
 require __DIR__.'/../vendor/autoload.php';
 
-$endpoint = getenv('SUPABASE_STORAGE_ENDPOINT') ?: 'https://xlaouitsopuwocapxlzg.storage.supabase.co/storage/v1/s3';
+$endpoint = getenv('SUPABASE_STORAGE_ENDPOINT');
+
+if (! $endpoint) {
+    fwrite(STDERR, "SUPABASE_STORAGE_ENDPOINT must be set.\n");
+    exit(1);
+}
 
 $options = [
     'version' => 'latest',

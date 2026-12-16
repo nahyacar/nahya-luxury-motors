@@ -876,9 +876,9 @@ if (! function_exists('brand_asset_url')) {
     function brand_asset_url(string $variant): string
     {
         $defaults = [
-            'dark' => 'images/brand/nahya-lockup.png',
-            'light' => 'images/brand/nahya-lockup-light.png',
-            'mark' => 'images/brand/nahya-mark.png',
+            'dark' => 'images/brand/logo-dark.png',
+            'light' => 'images/brand/logo-light.png',
+            'mark' => 'images/brand/logo-mark.png',
             'favicon' => 'favicon.png',
         ];
 
@@ -913,9 +913,9 @@ if (! function_exists('brand_asset_data_uri')) {
     function brand_asset_data_uri(string $variant, bool $onWhite = false): string
     {
         $defaults = [
-            'dark' => 'images/brand/nahya-lockup.png',
-            'light' => 'images/brand/nahya-lockup-light.png',
-            'mark' => 'images/brand/nahya-mark.png',
+            'dark' => 'images/brand/logo-dark.png',
+            'light' => 'images/brand/logo-light.png',
+            'mark' => 'images/brand/logo-mark.png',
             'favicon' => 'favicon.png',
         ];
 

@@ -3,11 +3,15 @@ setlocal
 cd /d "%~dp0"
 
 set "PORT=8100"
-set "MARIA=%LOCALAPPDATA%\nahya\mariadb"
+if defined MARIA_HOME (
+    set "MARIA=%MARIA_HOME%"
+) else (
+    set "MARIA=%LOCALAPPDATA%\LuxuryShowroom\mariadb"
+)
 set "PIDFILE=storage\framework\server.pid"
 
 echo ============================================
-echo   Nahya Luxury Motors - Stop everything
+echo   Luxury Showroom - Stop everything
 echo ============================================
 echo.
 

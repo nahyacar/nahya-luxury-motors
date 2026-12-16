@@ -48,7 +48,7 @@ RUN composer dump-autoload --no-dev --optimize --no-scripts \
     && mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
-COPY docker/php.ini /usr/local/etc/php/conf.d/zz-nahya.ini
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint
 

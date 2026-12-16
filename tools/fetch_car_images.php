@@ -34,7 +34,7 @@ $blacklist = [
     'wreck', 'concept', 'render', 'drawing', 'blueprint',
 ];
 
-$userAgent = 'NahyaLuxuryMotors/1.0 (educational project; contact: sales@nahya-motors.com)';
+$userAgent = 'LuxuryShowroom/1.0';
 
 function apiGet(string $url, string $userAgent): ?array
 {

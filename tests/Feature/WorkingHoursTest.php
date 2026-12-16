@@ -39,8 +39,8 @@ class WorkingHoursTest extends TestCase
             'showroom' => [
                 'phone' => '+972 3 555 0180',
                 'city' => 'tel_aviv',
-                'address' => '42 Rothschild Blvd',
-                'email' => 'sales@nahya.co.il',
+                'address' => '1 Herzl Street',
+                'email' => 'sales@example.com',
             ],
             'working_hours' => array_replace($days, $overrides),
         ];
@@ -70,7 +70,7 @@ class WorkingHoursTest extends TestCase
             'phone' => '+972 9 123 4567',
             'city' => 'herzliya',
             'address' => 'Hamenofim St. 15',
-            'email' => 'hello@nahya.co.il',
+            'email' => 'hello@example.com',
         ];
 
         $this->actingAs($this->admin())
@@ -81,17 +81,17 @@ class WorkingHoursTest extends TestCase
         $this->assertSame('091234567', Setting::get('showroom.phone'));
         $this->assertSame('herzliya', Setting::get('showroom.city'));
         $this->assertSame('Hamenofim St. 15', Setting::get('showroom.address'));
-        $this->assertSame('hello@nahya.co.il', Setting::get('showroom.email'));
+        $this->assertSame('hello@example.com', Setting::get('showroom.email'));
 
         $this->get('/?locale=en')
             ->assertOk()
             ->assertSee('09-123-4567', false)
             ->assertSee('Hamenofim St. 15, Herzliya', false)
             ->assertSee('Luxury car showroom in Herzliya', false)
-            ->assertSee('hello@nahya.co.il', false)
+            ->assertSee('hello@example.com', false)
             ->assertSee('href="tel:091234567"', false)
             ->assertSee('mail.google.com/mail/', false)
-            ->assertSee('to=hello%40nahya.co.il', false);
+            ->assertSee('to=hello%40example.com', false);
     }
 
     public function test_home_car_cards_show_the_saved_city(): void
@@ -116,8 +116,8 @@ class WorkingHoursTest extends TestCase
 
         $this->get('/?locale=en')
             ->assertOk()
-            ->assertSee('Nahya Luxury Motors · Herzliya', false)
-            ->assertDontSee('Nahya Luxury Motors · Tel Aviv', false);
+            ->assertSee('Luxury Showroom · Herzliya', false)
+            ->assertDontSee('Luxury Showroom · Tel Aviv', false);
     }
 
     public function test_showroom_city_must_be_one_of_the_supported_cities(): void

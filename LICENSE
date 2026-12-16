@@ -1,0 +1,106 @@
+LUXURY SHOWROOM — SINGLE-SITE COMMERCIAL LICENSE
+Version 1.0
+
+Copyright (c) 2026 Luxury Showroom. All rights reserved.
+
+This license governs your use of the "Luxury Showroom" software package,
+including its source code, templates, stylesheets, documentation, scripts and
+bundled assets (the "Software"). By downloading, installing or using the
+Software you agree to these terms. If you do not agree, do not install or use
+the Software.
+
+1. LICENSE GRANT
+
+Subject to the payment of the applicable purchase price and compliance with
+this license, the Licensor grants you a non-exclusive, non-transferable,
+worldwide, perpetual license to:
+
+   a. install and use one (1) production copy of the Software for one (1)
+      showroom business operating under one (1) primary domain name (a
+      "Single Site");
+   b. customise the Software's branding, text, colours, logos, settings,
+      language defaults and other configuration for that Single Site, including
+      modifications to the source code for your own use; and
+   c. keep one (1) non-public staging or backup copy for testing and disaster
+      recovery of the same Single Site, provided it is not made available to
+      the public as a separate showroom website.
+
+2. RESTRICTIONS
+
+You may NOT:
+
+   a. sell, resell, rent, lease, license, sublicense, distribute, publish or
+      otherwise transfer the Software or any modified version of it to any
+      third party;
+   b. make the Software's source code available publicly or to third parties,
+      including in a public repository, template marketplace, file-sharing
+      service or software bundle;
+   c. use the Software to operate more than one showroom business, more than
+      one public domain, or a multi-tenant, software-as-a-service, franchisor
+      or agency offering for third parties;
+   d. remove, obscure or alter the copyright and licence notices in the
+      Software (including this file); or
+   e. claim authorship or ownership of the original Software or its bundled
+      placeholder assets.
+
+If you need to deploy the Software for multiple showrooms, domains, clients or
+as a hosted service, you must obtain a separate multi-site or agency license
+from the Licensor.
+
+3. OWNERSHIP
+
+The Licensor retains all right, title and interest in and to the Software,
+including all intellectual property rights. This license grants only the
+limited rights expressly stated in Section 1. You retain ownership of the
+content, branding, logos, customer data and other materials you upload or
+create using the Software.
+
+4. THIRD-PARTY COMPONENTS
+
+The Software includes or depends on third-party components distributed under
+their own licenses, including but not limited to Laravel, Laravel Sanctum,
+mPDF, Selawik and Noto Sans Hebrew fonts, and the bundled brand/model reference
+data. Those components remain governed by their respective licenses. Nothing
+in this license limits your rights under an applicable third-party open-source
+license.
+
+5. SUPPORT AND UPDATES
+
+This license does not include maintenance, support, updates or upgrades unless
+separately agreed in writing with the Licensor. Any updates or upgrades
+provided to you are licensed on the terms of this license.
+
+6. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT.
+THE LICENSOR DOES NOT WARRANT THAT THE SOFTWARE WILL BE UNINTERRUPTED,
+ERROR-FREE, SECURE OR COMPLIANT WITH ANY PARTICULAR REGULATION.
+
+7. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR SHALL NOT BE
+LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE
+DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, GOODWILL OR BUSINESS
+INTERRUPTION, ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THIS
+LICENSE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THE LICENSOR'S
+TOTAL AGGREGATE LIABILITY UNDER THIS LICENSE SHALL NOT EXCEED THE AMOUNT PAID
+BY YOU FOR THE SOFTWARE.
+
+8. TERMINATION
+
+This license is effective until terminated. It terminates automatically if you
+breach any term of this license. Upon termination you must stop using the
+Software and delete all copies in your possession or control, except that you
+may retain a copy solely as required by applicable law or for backup/archive
+purposes. Sections 2, 3, 6, 7 and 9 survive termination.
+
+9. GOVERNING LAW
+
+This license is governed by the laws of the Licensor's principal place of
+business, without regard to conflict-of-law rules. Any dispute arising from
+this license shall be brought before the competent courts of that jurisdiction,
+unless mandatory local consumer law provides otherwise.
+
+For multi-site licensing, custom development or support, contact the Licensor.

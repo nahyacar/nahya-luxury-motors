@@ -25,7 +25,7 @@ $selection = [
     12 => [6, 3],
 ];
 
-$userAgent = 'NahyaLuxuryMotors/1.0 (educational project; contact: sales@nahya-motors.com)';
+$userAgent = 'LuxuryShowroom/1.0';
 
 function fetchBinary(string $url, string $userAgent): ?string
 {

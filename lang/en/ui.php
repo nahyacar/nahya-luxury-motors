@@ -4,7 +4,7 @@ return [
 
     'brand' => [
         'tagline' => 'Premium Automobiles',
-        'name' => 'Nahya Luxury Motors',
+        'name' => 'Luxury Showroom',
     ],
 
     'social' => [
@@ -64,11 +64,11 @@ return [
     ],
 
     'footer' => [
-        'about' => 'Your first destination for luxury automobiles in Israel.',
+        'about' => 'Your trusted destination for quality automobiles.',
         'contact' => 'Contact us',
-        'address' => '42 Rothschild Blvd',
-        'phone' => '03-555-0180',
-        'email' => 'sales@nahya.co.il',
+        'address' => 'Showroom address',
+        'phone' => '050-000-0000',
+        'email' => 'info@example.com',
         'hours' => 'Opening hours',
         'links' => 'Quick links',
         'rights' => 'All rights reserved.',

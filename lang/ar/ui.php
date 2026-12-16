@@ -4,7 +4,7 @@ return [
 
     'brand' => [
         'tagline' => 'سيارات فاخرة',
-        'name' => 'Nahya Luxury Motors',
+        'name' => 'Luxury Showroom',
     ],
 
     'social' => [
@@ -64,11 +64,11 @@ return [
     ],
 
     'footer' => [
-        'about' => 'وجهتك الأولى للسيارات الفاخرة في إسرائيل.',
+        'about' => 'وجهتك الموثوقة للسيارات عالية الجودة.',
         'contact' => 'تواصل معنا',
-        'address' => 'شارع روتشيلد 42',
-        'phone' => '03-555-0180',
-        'email' => 'sales@nahya.co.il',
+        'address' => 'عنوان المعرض',
+        'phone' => '050-000-0000',
+        'email' => 'info@example.com',
         'hours' => 'ساعات العمل',
         'links' => 'روابط سريعة',
         'rights' => 'جميع الحقوق محفوظة.',
