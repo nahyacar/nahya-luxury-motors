@@ -41,6 +41,12 @@
                            lang="{{ $code }}" hreflang="{{ $code }}">{{ $meta['name'] }}</a>
                     @endforeach
                 </div>
+
+                @auth
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-sm">
+                        {{ __('ui.nav.dashboard') }}
+                    </a>
+                @endauth
             </div>
         </div>
     </header>

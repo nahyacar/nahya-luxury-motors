@@ -26,7 +26,7 @@ class PublicAdminLinkTest extends TestCase
         $this->assertStringContainsString('class="footer-admin-link"', $footer);
     }
 
-    public function test_signed_in_users_see_the_dashboard_link_in_the_footer_instead_of_the_header(): void
+    public function test_signed_in_users_see_the_dashboard_button_in_the_header_and_footer(): void
     {
         foreach (['admin', 'staff'] as $role) {
             $user = User::factory()->create([
@@ -45,8 +45,10 @@ class PublicAdminLinkTest extends TestCase
             [$header, $rest] = explode('</header>', $html, 2);
             [, $footer] = explode('<footer', $rest, 2);
 
-            $this->assertStringNotContainsString(route('admin.dashboard'), $header);
-            $this->assertStringNotContainsString(__('ui.nav.dashboard'), $header);
+            $this->assertStringContainsString(route('admin.dashboard'), $header);
+            $this->assertStringContainsString(__('ui.nav.dashboard'), $header);
+            $this->assertStringContainsString('class="btn btn-outline btn-sm"', $header);
+            $this->assertStringNotContainsString(route('login'), $header);
             $this->assertStringContainsString(route('admin.dashboard'), $footer);
             $this->assertStringContainsString(__('ui.nav.dashboard'), $footer);
             $this->assertStringContainsString('class="footer-admin-link"', $footer);
