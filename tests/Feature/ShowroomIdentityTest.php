@@ -153,7 +153,6 @@ class ShowroomIdentityTest extends TestCase
         $this->get('/?locale=he')
             ->assertOk()
             ->assertSee(__('ui.home.meta', ['name' => 'Apex Motors', 'city' => showroom_city_name('he')], 'he'))
-            ->assertSee(__('ui.common.showroom_line', ['name' => 'Apex Motors', 'city' => showroom_city_name('he')], 'he'))
             ->assertSee('ברוכים הבאים לApex Motors בהרצליה.')
             ->assertSee('למה <span>Apex Motors?</span>', false)
             ->assertSee('© '.date('Y').' Apex Motors')

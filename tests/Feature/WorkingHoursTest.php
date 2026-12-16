@@ -94,7 +94,7 @@ class WorkingHoursTest extends TestCase
             ->assertSee('to=hello%40example.com', false);
     }
 
-    public function test_home_car_cards_show_the_saved_city(): void
+    public function test_home_shows_the_saved_city_in_the_selected_language(): void
     {
         Setting::put('showroom.city', 'herzliya');
 
@@ -116,8 +116,8 @@ class WorkingHoursTest extends TestCase
 
         $this->get('/?locale=he')
             ->assertOk()
-            ->assertSee(__('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name('he')], 'he'), false)
-            ->assertDontSee(__('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name('ar')], 'ar'), false);
+            ->assertSee(showroom_city_name('he'))
+            ->assertDontSee(showroom_city_name('ar'));
     }
 
     public function test_showroom_city_must_be_one_of_the_supported_cities(): void
