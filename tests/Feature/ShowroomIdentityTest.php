@@ -96,7 +96,6 @@ class ShowroomIdentityTest extends TestCase
                     'about' => [
                         'he' => 'ברוכים הבאים ל:name ב:city.',
                         'ar' => 'مرحباً بكم في :name في :city.',
-                        'en' => 'Welcome to :name in :city.',
                     ],
                 ], $overrides),
             ])
@@ -108,13 +107,13 @@ class ShowroomIdentityTest extends TestCase
     {
         $this->assertSame('Luxury Showroom', showroom_name());
         $this->assertSame(__('ui.brand.tagline'), showroom_tagline());
-        $this->assertStringContainsString(':name', showroom_about_lines('en'));
-        $this->assertStringContainsString('Luxury Showroom', showroom_about('en'));
+        $this->assertStringContainsString(':name', showroom_about_lines('he'));
+        $this->assertStringContainsString('Luxury Showroom', showroom_about('he'));
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('Luxury Showroom')
-            ->assertSee(__('ui.home.meta', ['name' => 'Luxury Showroom', 'city' => 'Tel Aviv']));
+            ->assertSee(__('ui.home.meta', ['name' => 'Luxury Showroom', 'city' => showroom_city_name('he')], 'he'));
     }
 
     public function test_guests_cannot_change_the_showroom_identity(): void
@@ -138,7 +137,7 @@ class ShowroomIdentityTest extends TestCase
 
         $this->assertSame('Apex Motors', Setting::get('showroom.name'));
         $this->assertSame('Performance and Luxury', Setting::get('showroom.tagline'));
-        $this->assertSame('Welcome to :name in :city.', Setting::get('showroom.about.en'));
+        $this->assertNull(Setting::get('showroom.about.en'));
         $this->assertSame('مرحباً بكم في :name في :city.', Setting::get('showroom.about.ar'));
         $this->assertSame('ברוכים הבאים ל:name ב:city.', Setting::get('showroom.about.he'));
 
@@ -151,12 +150,12 @@ class ShowroomIdentityTest extends TestCase
 
         $car = $this->car();
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
-            ->assertSee('Apex Motors — Luxury car showroom in Herzliya')
-            ->assertSee('Apex Motors · Herzliya')
-            ->assertSee('Welcome to Apex Motors in Herzliya.')
-            ->assertSee('Why <span>Apex Motors?</span>', false)
+            ->assertSee(__('ui.home.meta', ['name' => 'Apex Motors', 'city' => showroom_city_name('he')], 'he'))
+            ->assertSee(__('ui.common.showroom_line', ['name' => 'Apex Motors', 'city' => showroom_city_name('he')], 'he'))
+            ->assertSee('ברוכים הבאים לApex Motors בהרצליה.')
+            ->assertSee('למה <span>Apex Motors?</span>', false)
             ->assertSee('© '.date('Y').' Apex Motors')
             ->assertSee('alt="Apex Motors"', false)
             ->assertDontSee('Luxury Showroom');
@@ -166,28 +165,23 @@ class ShowroomIdentityTest extends TestCase
             ->assertSee('مرحباً بكم في Apex Motors في هرتسليا.')
             ->assertSee('لماذا <span>Apex Motors؟</span>', false);
 
-        $this->get('/?locale=he')
+        $this->get(route('cars.show', $car).'?locale=he')
             ->assertOk()
-            ->assertSee('ברוכים הבאים לApex Motors בהרצליה.')
-            ->assertSee('למה <span>Apex Motors?</span>', false);
-
-        $this->get(route('cars.show', $car).'?locale=en')
-            ->assertOk()
-            ->assertSee('Identity Test Car — Apex Motors')
+            ->assertSee('Identity Test Car')
             ->assertSee('Apex Motors');
 
         auth()->logout();
 
-        $this->get(route('login').'?locale=en')
+        $this->get(route('login').'?locale=he')
             ->assertOk()
-            ->assertSee('Sign in — Apex Motors')
+            ->assertSee(__('ui.auth.title', [], 'he').' — Apex Motors')
             ->assertSee('alt="Apex Motors"', false)
             ->assertDontSee('Luxury Showroom');
 
         $this->actingAs($this->admin())
-            ->get(route('admin.dashboard').'?locale=en')
+            ->get(route('admin.dashboard').'?locale=he')
             ->assertOk()
-            ->assertSee('A complete view of Apex Motors performance')
+            ->assertSee(__('ui.admin.dashboard.subtitle', ['name' => 'Apex Motors'], 'he'))
             ->assertSee('alt="Apex Motors"', false)
             ->assertDontSee('Luxury Showroom');
     }
@@ -244,17 +238,17 @@ class ShowroomIdentityTest extends TestCase
         Setting::put('showroom.about.ar', 'نص مخصص لـ :name في :city.');
 
         $this->assertSame('نص مخصص لـ :name في :city.', showroom_about_lines('ar'));
-        $this->assertStringContainsString(':name', showroom_about_lines('en'));
-        $this->assertStringContainsString(':city', showroom_about_lines('en'));
-        $this->assertStringContainsString('Luxury Showroom', showroom_about('en'));
+        $this->assertStringContainsString(':name', showroom_about_lines('he'));
+        $this->assertStringContainsString(':city', showroom_about_lines('he'));
+        $this->assertStringContainsString('Luxury Showroom', showroom_about('he'));
 
         $this->get('/?locale=ar')
             ->assertOk()
             ->assertSee('نص مخصص لـ Luxury Showroom في تل أبيب.');
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
-            ->assertSee('Luxury Showroom is a boutique showroom');
+            ->assertSee(showroom_about('he'));
     }
 
     public function test_empty_identity_fields_restore_the_defaults(): void
@@ -269,7 +263,6 @@ class ShowroomIdentityTest extends TestCase
                     'about' => [
                         'he' => '',
                         'ar' => '',
-                        'en' => '',
                     ],
                 ],
             ])
@@ -284,7 +277,7 @@ class ShowroomIdentityTest extends TestCase
         $this->assertSame('Luxury Showroom', showroom_name());
         $this->assertSame(__('ui.brand.tagline'), showroom_tagline());
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('Luxury Showroom')
             ->assertDontSee('Apex Motors');
@@ -301,8 +294,8 @@ class ShowroomIdentityTest extends TestCase
             ->assertSee(route('admin.settings.identity'), false)
             ->assertSee('name="identity[name]"', false)
             ->assertSee('value="Apex Motors"', false)
-            ->assertSee('name="identity[about][en]"', false)
-            ->assertSee('Welcome to :name in :city.', false);
+            ->assertSee('name="identity[about][he]"', false)
+            ->assertSee('ברוכים הבאים ל:name ב:city.', false);
     }
 
     public function test_identity_fields_are_validated(): void
@@ -314,12 +307,12 @@ class ShowroomIdentityTest extends TestCase
                     'name' => str_repeat('a', 81),
                     'tagline' => str_repeat('b', 121),
                     'about' => [
-                        'en' => str_repeat('c', 3001),
+                        'he' => str_repeat('c', 3001),
                     ],
                 ],
             ])
             ->assertRedirect(route('admin.settings.index'))
-            ->assertSessionHasErrors(['identity.name', 'identity.tagline', 'identity.about.en']);
+            ->assertSessionHasErrors(['identity.name', 'identity.tagline', 'identity.about.he']);
 
         $this->assertNull(Setting::get('showroom.name'));
     }

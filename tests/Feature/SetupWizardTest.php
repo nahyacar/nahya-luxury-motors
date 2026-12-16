@@ -52,9 +52,10 @@ class SetupWizardTest extends TestCase
             ->assertSee('name="showroom[phone]"', false)
             ->assertSee(route('setup.store'), false);
 
-        $this->get(route('setup.show').'?locale=en')
+        $this->get(route('setup.show').'?locale=ar')
             ->assertOk()
-            ->assertSee('Welcome to your showroom website');
+            ->assertSee('lang="ar"', false)
+            ->assertSee(__('ui.setup.heading', [], 'ar'));
     }
 
     public function test_completing_setup_creates_the_admin_and_saves_the_showroom_settings(): void
@@ -182,7 +183,7 @@ class SetupWizardTest extends TestCase
     public function test_the_language_chosen_during_setup_becomes_the_default_for_new_visitors(): void
     {
         $this->post(route('setup.store'), $this->payload([
-            'showroom' => ['locale' => 'en'],
+            'showroom' => ['locale' => 'ar'],
         ]))->assertRedirect(route('admin.dashboard'));
 
         auth()->logout();
@@ -190,9 +191,9 @@ class SetupWizardTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('lang="en"', false)
-            ->assertSee('dir="ltr"', false)
-            ->assertSee('Browse inventory');
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false)
+            ->assertSee(__('ui.nav.browse', [], 'ar'));
 
         // A visitor who explicitly switches language keeps that choice.
         $this->get('/language/he')->assertRedirect();
@@ -224,25 +225,25 @@ class SetupWizardTest extends TestCase
                 'identity' => [
                     'name' => 'Language Motors',
                     'tagline' => '',
-                    'locale' => 'en',
+                    'locale' => 'ar',
                     'about' => [],
                 ],
             ])
             ->assertRedirect(route('admin.settings.index'))
             ->assertSessionHas('success');
 
-        $this->assertSame('en', Setting::get('showroom.default_locale'));
-        $this->assertSame('en', showroom_default_locale());
+        $this->assertSame('ar', Setting::get('showroom.default_locale'));
+        $this->assertSame('ar', showroom_default_locale());
 
         $log = AuditLog::where('table_name', 'settings')->latest('id')->first();
-        $this->assertSame('en', $log->new_values['locale']);
+        $this->assertSame('ar', $log->new_values['locale']);
 
         auth()->logout();
         $this->flushSession();
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('lang="en"', false)
+            ->assertSee('lang="ar"', false)
             ->assertSee('Language Motors');
     }
 }

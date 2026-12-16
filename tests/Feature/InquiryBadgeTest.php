@@ -40,11 +40,11 @@ class InquiryBadgeTest extends TestCase
         $this->inquiry('replied', 'Answered Lead');
 
         $response = $this->actingAs($this->admin())
-            ->get(route('admin.dashboard', ['locale' => 'en']));
+            ->get(route('admin.dashboard', ['locale' => 'he']));
 
         $response->assertOk();
         $response->assertSee('class="nav-badge"', false);
-        $response->assertSee('aria-label="2 unanswered inquiries"', false);
+        $response->assertSee('aria-label="'.__('ui.admin.bookings.unanswered_badge', ['count' => 2], 'he').'"', false);
     }
 
     public function test_sidebar_badge_is_hidden_when_every_inquiry_is_answered(): void
@@ -52,7 +52,7 @@ class InquiryBadgeTest extends TestCase
         $this->inquiry('replied', 'Answered Lead');
 
         $response = $this->actingAs($this->admin())
-            ->get(route('admin.dashboard', ['locale' => 'en']));
+            ->get(route('admin.dashboard', ['locale' => 'he']));
 
         $response->assertOk();
         $response->assertDontSee('nav-badge', false);
@@ -113,10 +113,10 @@ class InquiryBadgeTest extends TestCase
         $this->inquiry('new', 'New Lead');
 
         $response = $this->actingAs($this->admin())
-            ->get(route('admin.bookings.index', ['locale' => 'en']));
+            ->get(route('admin.bookings.index', ['locale' => 'he']));
 
         $response->assertOk();
-        $response->assertSee('Save all changes');
+        $response->assertSee(__('ui.admin.bookings.save_all', [], 'he'));
         $response->assertSee('statuses[', false);
 
         $html = $response->getContent();

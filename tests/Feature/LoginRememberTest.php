@@ -27,10 +27,10 @@ class LoginRememberTest extends TestCase
     {
         Setting::put('setup.completed_at', now()->toDateTimeString());
 
-        $this->get(route('login').'?locale=en')
+        $this->get(route('login').'?locale=he')
             ->assertOk()
             ->assertSee('name="remember"', false)
-            ->assertSee(__('ui.auth.remember'))
+            ->assertSee(__('ui.auth.remember', [], 'he'))
             ->assertSee('checked', false);
     }
 

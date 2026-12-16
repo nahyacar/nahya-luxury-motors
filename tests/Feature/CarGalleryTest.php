@@ -87,9 +87,9 @@ class CarGalleryTest extends TestCase
         $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<span dir="ltr">›<\/span>/u', $arabic);
         $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<span dir="ltr">‹<\/span>/u', $arabic);
 
-        $english = $this->get(route('cars.show', $car).'?locale=en')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<span dir="ltr">‹<\/span>/u', $english);
-        $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<span dir="ltr">›<\/span>/u', $english);
+        $hebrew = $this->get(route('cars.show', $car).'?locale=he')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<span dir="ltr">›<\/span>/u', $hebrew);
+        $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<span dir="ltr">‹<\/span>/u', $hebrew);
     }
 
     public function test_admin_can_upload_multiple_photos_at_once(): void

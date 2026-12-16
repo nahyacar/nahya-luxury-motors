@@ -85,19 +85,19 @@ class SocialLinksTest extends TestCase
         $this->assertSame('Social Admin', $log->user_name);
         $this->assertSame('https://www.instagram.com/luxury.motors', $log->new_values['instagram']);
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('class="social-links', false)
             ->assertSee('href="https://www.instagram.com/luxury.motors"', false)
             ->assertSee('href="https://www.facebook.com/luxury.motors"', false)
             ->assertSee('href="https://www.tiktok.com/@luxury.motors"', false)
-            ->assertSee('aria-label="Instagram"', false)
-            ->assertSee('aria-label="TikTok"', false);
+            ->assertSee('aria-label="'.__('ui.social.instagram', [], 'he').'"', false)
+            ->assertSee('aria-label="'.__('ui.social.tiktok', [], 'he').'"', false);
     }
 
     public function test_empty_fields_hide_the_icons(): void
     {
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertDontSee('social-links', false);
 
@@ -107,10 +107,10 @@ class SocialLinksTest extends TestCase
             ])
             ->assertRedirect(route('admin.settings.index'));
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('href="https://www.instagram.com/showroom"', false)
-            ->assertDontSee('aria-label="Facebook"', false);
+            ->assertDontSee('aria-label="'.__('ui.social.facebook', [], 'he').'"', false);
     }
 
     public function test_a_saved_link_can_be_removed(): void
@@ -126,7 +126,7 @@ class SocialLinksTest extends TestCase
 
         $this->assertNull(Setting::get('social.instagram'));
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertDontSee('instagram.com/showroom', false);
     }

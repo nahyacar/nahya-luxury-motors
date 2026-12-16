@@ -1,6 +1,6 @@
 ﻿# Luxury Showroom
 
-A complete, white-label car showroom management system built with **Laravel 12**, **MySQL / MariaDB** (or PostgreSQL) and a dependency-free **trilingual interface** (Arabic, English and Hebrew).
+A complete, white-label car showroom management system built with **Laravel 12**, **MySQL / MariaDB** (or PostgreSQL) and a dependency-free **bilingual interface** (Hebrew and Arabic, with Hebrew as the automatic default).
 
 Every showroom installs its own copy with its own domain and database, then configures its name, logos, colours, copy, contact details, hours, default language and social links from the admin panel — no code changes required.
 
@@ -12,12 +12,12 @@ Every showroom installs its own copy with its own domain and database, then conf
 |---|---|
 | Backend | Laravel 12, PHP 8.3, service layer, API resources |
 | Database | MySQL 8 / MariaDB 10.6+ / PostgreSQL with migrations and advanced SQL objects |
-| Public site | Trilingual catalogue (Arabic / English / Hebrew) with automatic RTL/LTR, light and dark themes, car gallery, inquiry form, WhatsApp contact and about modal |
+| Public site | Bilingual catalogue (Hebrew / Arabic, Hebrew default) with RTL layout, light and dark themes, car gallery, inquiry form, WhatsApp contact and about modal |
 | Admin | Inventory, photo management, customers, sales with split payments, invoices, inquiries, reports, activity log and account management |
 | Branding | First-run `/setup` wizard plus editable showroom name, tagline, about text, logos, primary colour, contact details, hours, default language and social links |
 | Invoices & messages | Automatic Hebrew thank-you email and SMS after a sale, PDF invoice with editable payment stamp, and invoice regeneration from the sales list |
 | API | REST endpoints under `/api/v1`, Sanctum bearer tokens, OpenAPI contract in `docs/api` |
-| Testing | 161 automated feature tests (1023 assertions) |
+| Testing | 162 automated feature tests (1024 assertions) |
 | Packaging | Dockerfile, Render + Supabase free-tier deployment guidance and no external CDN requirement |
 
 ---
@@ -88,7 +88,7 @@ The `/setup` wizard creates the first administrator, saves your showroom identit
 On a fresh database, visiting `/login` redirects to `/setup`, which asks for:
 
 - Administrator name, email and password
-- Showroom name, optional tagline and default language (Arabic, English or Hebrew)
+- Showroom name, optional tagline and default language (Hebrew or Arabic; Hebrew pre-selected)
 - Primary accent colour
 - Contact phone, email, city and street address
 
@@ -102,7 +102,7 @@ Sign in and open **Admin → Settings**. Only administrators (`admin` role) can 
 
 | Panel | What you can change |
 |---|---|
-| Identity & language | Showroom name (one field used across the public site, admin, emails, SMS and invoices), optional tagline, default language for new visitors, and the about text in Arabic, Hebrew and English using `:name` and `:city` placeholders |
+| Identity & language | Showroom name (one field used across the public site, admin, emails, SMS and invoices), optional tagline, default language for new visitors, and the about text in Hebrew and Arabic using `:name` and `:city` placeholders |
 | Logos | Upload your own dark-background and light-background lockups, square mark and favicon with live previews; reset any asset to the bundled placeholder |
 | Brand colour | One primary accent colour; lighter, darker, text-safe and document shades are derived automatically while the navy hero and footer sections stay intact |
 | Contact & hours | Phone, email, city and street address, plus opening hours for each day |
@@ -137,14 +137,13 @@ The login form accepts either the email address or the username (case-insensitiv
 
 | Language | Code | Direction | Notes |
 |---|---|---|---|
-| Arabic | `ar` | RTL | Default in `.env.example`; can be changed in setup/settings |
-| English | `en` | LTR | |
-| Hebrew | `he` | RTL | |
+| Hebrew | `he` | RTL | Automatic default (also in `.env.example`); can be changed in setup/settings |
+| Arabic | `ar` | RTL | Available from the language switcher |
 
-- New visitors receive the default language saved by the administrator; visitors can switch language from the header, admin sidebar or login page.
+- New visitors receive the default language saved by the administrator (Hebrew unless changed); visitors can switch between Hebrew and Arabic from the header, admin sidebar or login page.
 - The choice is stored in the session; `GET /language/{locale}` switches it.
-- `?locale=en` forces a language for one request; API clients may use `Accept-Language`.
-- Interface copy lives in `lang/{ar,en,he}/ui.php`; editable showroom copy lives in the database settings.
+- `?locale=he` or `?locale=ar` forces a language for one request; API clients may use `Accept-Language: he` or `ar`. Unsupported locales (including English) fall back to the saved default, which is Hebrew by default.
+- Interface copy lives in `lang/{he,ar}/ui.php`; editable showroom copy lives in the database settings.
 - Phone numbers are stored as local digits (`0521234567`) and displayed with dashes (`052-123-4567`); customer lookup uses the 9-digit Israeli national ID.
 
 ---
@@ -169,8 +168,8 @@ All customisation is stored in the `settings` table under these keys:
 |---|---|
 | `showroom.name` | Showroom display name |
 | `showroom.tagline` | Optional tagline |
-| `showroom.default_locale` | Default language (`ar`, `en`, `he`) |
-| `showroom.about.{ar,en,he}` | About text per language |
+| `showroom.default_locale` | Default language (`he`, `ar`) |
+| `showroom.about.{he,ar}` | About text per language |
 | `showroom.primary_color` | Primary accent colour (`#rrggbb`) |
 | `showroom.phone`, `showroom.email`, `showroom.city`, `showroom.address` | Contact details |
 | `working_hours.0` … `working_hours.6` | Opening hours overrides per weekday |
@@ -190,7 +189,7 @@ Empty identity/logo/colour fields are removed from the table so the bundled defa
 | Authentication | `Authorization: Bearer <token>` (Laravel Sanctum) |
 | Success envelope | `{ "success": true, "message": "...", "data": ... }` |
 | Error envelope | `{ "success": false, "message": "...", "errors": ... }` |
-| Localisation | Send `Accept-Language: ar\|en\|he` or append `?locale=en` |
+| Localisation | Send `Accept-Language: he\|ar` or append `?locale=he` / `?locale=ar` (unknown values fall back to Hebrew) |
 
 ```bash
 # Log in with the administrator email or username
@@ -198,8 +197,8 @@ curl -X POST http://127.0.0.1:8100/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@example.com","password":"your-admin-password"}'
 
-# Browse the public catalogue in English
-curl "http://127.0.0.1:8100/api/v1/cars?sort=price_asc&max_price=1200000&locale=en"
+# Browse the public catalogue in Hebrew (use locale=ar for Arabic)
+curl "http://127.0.0.1:8100/api/v1/cars?sort=price_asc&max_price=1200000&locale=he"
 ```
 
 - OpenAPI contract: `docs/api/openapi.yaml`; Swagger UI: `docs/api/index.html` (serve locally with `php -S 127.0.0.1:8200 -t docs/api`).
@@ -225,7 +224,7 @@ curl "http://127.0.0.1:8100/api/v1/cars?sort=price_asc&max_price=1200000&locale=
 │   ├── seeders/                    Yad2 brand/model reference catalogue
 │   └── data/yad2/                  Bundled manufacturers and model snapshot
 ├── docs/api/                       OpenAPI contract and Swagger UI
-├── lang/ar|en|he/ui.php            Interface translations
+├── lang/he|ar/ui.php               Interface translations
 ├── public/
 │   ├── css/app.css                 RTL/LTR design system (no CDN)
 │   ├── images/brand/               Bundled placeholder logos
@@ -261,7 +260,7 @@ Create a separate test database (default name in `phpunit.xml` is `luxury_showro
 php artisan test
 ```
 
-Expected result: **161 passed, 1023 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
+Expected result: **162 passed, 1024 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
 
 ---
 
@@ -283,7 +282,7 @@ Required production environment variables:
 | `APP_DEBUG` | `false` |
 | `APP_KEY` | `php artisan key:generate --show` |
 | `APP_URL` | `https://your-showroom-domain` |
-| `APP_LOCALE` | `ar`, `en` or `he` (only the pre-setup default; the wizard stores the real default) |
+| `APP_LOCALE` | `he` or `ar` (only the pre-setup default; Hebrew is initial, and the wizard stores the real default) |
 | `DB_CONNECTION` | `pgsql` or `mysql` |
 | `DB_HOST` / `DB_PORT` | Database host / port |
 | `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | Database credentials |

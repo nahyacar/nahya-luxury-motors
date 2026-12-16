@@ -104,7 +104,7 @@ class BrandLogoTest extends TestCase
         Setting::put('brand.light', 'brand/custom-logo.png');
         Setting::put('brand.favicon', 'brand/custom-logo.png');
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('brand/custom-logo.png', false);
 
@@ -143,7 +143,7 @@ class BrandLogoTest extends TestCase
         $this->assertFileExists(public_path('images/brand/logo-mark.png'));
         $this->assertFileExists(public_path('favicon.png'));
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('images/brand/logo-dark.png', false)
             ->assertSee('images/brand/logo-light.png', false)

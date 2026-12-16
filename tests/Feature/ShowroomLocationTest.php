@@ -24,7 +24,7 @@ class ShowroomLocationTest extends TestCase
             ->assertDontSee('Waze');
     }
 
-    public function test_location_link_uses_the_english_city_in_every_language(): void
+    public function test_location_link_uses_the_english_city_for_maps_in_both_languages(): void
     {
         Setting::put('showroom.city', 'herzliya');
         Setting::put('showroom.address', 'Hamenofim 15');
@@ -35,7 +35,7 @@ class ShowroomLocationTest extends TestCase
             ->assertOk()
             ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.$query, false);
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=ar')
             ->assertOk()
             ->assertSee('https://www.google.com/maps/search/?api=1&amp;query='.$query, false);
     }

@@ -83,11 +83,11 @@ class WorkingHoursTest extends TestCase
         $this->assertSame('Hamenofim St. 15', Setting::get('showroom.address'));
         $this->assertSame('hello@example.com', Setting::get('showroom.email'));
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('09-123-4567', false)
-            ->assertSee('Hamenofim St. 15, Herzliya', false)
-            ->assertSee('Luxury car showroom in Herzliya', false)
+            ->assertSee('Hamenofim St. 15, '.showroom_city_name('he'), false)
+            ->assertSee(__('ui.home.meta', ['name' => showroom_name(), 'city' => showroom_city_name('he')], 'he'), false)
             ->assertSee('hello@example.com', false)
             ->assertSee('href="tel:091234567"', false)
             ->assertSee('mail.google.com/mail/', false)
@@ -114,10 +114,10 @@ class WorkingHoursTest extends TestCase
             'status' => 'available',
         ]);
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
-            ->assertSee('Luxury Showroom · Herzliya', false)
-            ->assertDontSee('Luxury Showroom · Tel Aviv', false);
+            ->assertSee(__('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name('he')], 'he'), false)
+            ->assertDontSee(__('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name('ar')], 'ar'), false);
     }
 
     public function test_showroom_city_must_be_one_of_the_supported_cities(): void
@@ -136,14 +136,14 @@ class WorkingHoursTest extends TestCase
 
     public function test_settings_page_lists_the_supported_cities(): void
     {
-        $this->withSession(['locale' => 'en'])
+        $this->withSession(['locale' => 'he'])
             ->actingAs($this->admin())
             ->get(route('admin.settings.index'))
             ->assertOk()
             ->assertSee('name="showroom[city]"', false)
-            ->assertSee('Herzliya')
-            ->assertSee('Tel Aviv')
-            ->assertSee('Jerusalem');
+            ->assertSee(config('showroom.cities.herzliya.he'))
+            ->assertSee(config('showroom.cities.tel_aviv.he'))
+            ->assertSee(config('showroom.cities.jerusalem.he'));
     }
 
     public function test_showroom_contact_email_must_be_valid(): void
@@ -188,11 +188,11 @@ class WorkingHoursTest extends TestCase
                 6 => ['closed' => '1'],
             ]));
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('08:30', false)
             ->assertSee('20:00', false)
-            ->assertSee('Closed', false);
+            ->assertSee(__('ui.working_hours.closed', [], 'he'), false);
     }
 
     public function test_closing_time_must_be_after_the_opening_time(): void

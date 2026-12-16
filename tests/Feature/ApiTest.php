@@ -235,7 +235,7 @@ class ApiTest extends TestCase
     {
         $car = $this->car();
 
-        $this->getJson("/api/v1/cars/{$car->id}", ['Accept-Language' => 'en'])
+        $this->getJson("/api/v1/cars/{$car->id}", ['Accept-Language' => 'he'])
             ->assertOk()
             ->assertJsonPath('data.formatted_price', '₪250,000')
             ->assertJsonPath('data.currency', 'ILS');
@@ -245,8 +245,17 @@ class ApiTest extends TestCase
     {
         $car = $this->car(['title' => 'Locale Test Car']);
 
-        $this->getJson("/api/v1/cars/{$car->id}?locale=he", ['Accept-Language' => 'en'])
+        $this->getJson("/api/v1/cars/{$car->id}?locale=he", ['Accept-Language' => 'ar'])
             ->assertOk()
             ->assertJsonPath('data.title', 'Locale Test Car');
+    }
+
+    public function test_english_accept_language_falls_back_to_hebrew(): void
+    {
+        $car = $this->car(['title' => 'Fallback Test Car']);
+
+        $this->getJson("/api/v1/cars/{$car->id}", ['Accept-Language' => 'en'])
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Fallback Test Car');
     }
 }

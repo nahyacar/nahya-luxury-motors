@@ -33,15 +33,15 @@ class HomePillarsTest extends TestCase
             ->assertDontSee('שנתיים');
     }
 
-    public function test_the_home_page_lists_three_pillars_in_english(): void
+    public function test_requesting_english_falls_back_to_hebrew(): void
     {
         $response = $this->get('/?locale=en');
 
         $response->assertOk()
-            ->assertSee('Full transparency')
-            ->assertSee('Trusted warranty')
-            ->assertSee('Personal handover')
-            ->assertDontSee('150-point')
-            ->assertDontSee('two years');
+            ->assertSee('lang="he"', false)
+            ->assertSee('שקיפות מלאה')
+            ->assertSee('אחריות אמינה')
+            ->assertSee('מסירה אישית')
+            ->assertDontSee('Full transparency');
     }
 }

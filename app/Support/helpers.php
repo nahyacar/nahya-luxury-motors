@@ -128,15 +128,19 @@ if (! function_exists('showroom_about')) {
 if (! function_exists('showroom_default_locale')) {
     /**
      * The language a first-time visitor sees, chosen during setup or in the
-     * settings page. Falls back to the application default (Arabic).
+     * settings page. Falls back to the application default (Hebrew).
      */
     function showroom_default_locale(): string
     {
         $stored = Setting::get('showroom.default_locale');
         $available = config('app.available_locales', []);
 
-        return is_string($stored) && in_array($stored, $available, true)
-            ? $stored
+        if (is_string($stored) && in_array($stored, $available, true)) {
+            return $stored;
+        }
+
+        return in_array('he', $available, true)
+            ? 'he'
             : (string) config('app.locale');
     }
 }
@@ -432,7 +436,7 @@ if (! function_exists('showroom_city_name')) {
         $locale = $locale ?: app()->getLocale();
         $city = config('showroom.cities.'.showroom_city_key(), []);
 
-        return $city[$locale] ?? $city['en'] ?? showroom_city_key();
+        return $city[$locale] ?? $city['he'] ?? showroom_city_key();
     }
 }
 

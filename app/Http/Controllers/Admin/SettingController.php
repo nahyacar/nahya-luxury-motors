@@ -41,7 +41,7 @@ class SettingController extends Controller
             'about' => [],
         ];
 
-        foreach (['he', 'ar', 'en'] as $locale) {
+        foreach (config('app.available_locales', []) as $locale) {
             $identity['about'][$locale] = showroom_about_lines($locale);
         }
 
@@ -68,7 +68,6 @@ class SettingController extends Controller
             'identity.about' => ['nullable', 'array'],
             'identity.about.he' => ['nullable', 'string', 'max:3000'],
             'identity.about.ar' => ['nullable', 'string', 'max:3000'],
-            'identity.about.en' => ['nullable', 'string', 'max:3000'],
         ]);
 
         $identity = $validated['identity'] ?? [];
@@ -78,7 +77,6 @@ class SettingController extends Controller
             'tagline' => trim((string) ($identity['tagline'] ?? '')),
             'about_he' => trim((string) ($identity['about']['he'] ?? '')),
             'about_ar' => trim((string) ($identity['about']['ar'] ?? '')),
-            'about_en' => trim((string) ($identity['about']['en'] ?? '')),
         ];
 
         $keys = [
@@ -86,7 +84,6 @@ class SettingController extends Controller
             'tagline' => 'showroom.tagline',
             'about_he' => 'showroom.about.he',
             'about_ar' => 'showroom.about.ar',
-            'about_en' => 'showroom.about.en',
         ];
 
         $oldValues = [];

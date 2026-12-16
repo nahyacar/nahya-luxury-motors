@@ -103,7 +103,7 @@ APP_NAME="Your Showroom Name"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://your-showroom-domain.com
-APP_LOCALE=ar
+APP_LOCALE=he
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -116,7 +116,7 @@ DB_PASSWORD=your_db_password
 Notes:
 
 - `APP_NAME` is only the Laravel application label; the public showroom name is entered in `/setup` and stored in the database.
-- `APP_LOCALE` sets the initial pre-setup language; the wizard stores the real default language for visitors.
+- `APP_LOCALE` sets the initial pre-setup language (`he` or `ar`); Hebrew is the automatic default, and the wizard stores the real default language for visitors.
 - Leave `APP_DEBUG=false` in production so stack traces are never shown to visitors.
 - For PostgreSQL use `DB_CONNECTION=pgsql` and set `DB_PORT=5432` (plus `DB_SSLMODE=require` if your provider requires SSL).
 
@@ -194,7 +194,7 @@ https://your-showroom-domain.com/setup
 Fill in:
 
 1. **Administrator account** — your name, email and a strong password (minimum 8 characters).
-2. **Showroom identity** — showroom name, optional tagline, default language (Arabic / English / Hebrew) and primary accent colour.
+2. **Showroom identity** — showroom name, optional tagline, default language (Hebrew / Arabic; Hebrew pre-selected) and primary accent colour.
 3. **Contact details** — phone, email, city and street address.
 
 Submit the form. The wizard creates your administrator account, saves all settings, signs you in and opens **Admin → Dashboard**. The `/setup` page is now locked and cannot be reused.
@@ -320,7 +320,7 @@ Set `SEED_DATABASE=true` once if you want the brand/model catalogue loaded autom
 - [ ] `APP_URL` matches the live HTTPS domain
 - [ ] `/setup` wizard completed; `/setup` now redirects to `/login`
 - [ ] Real showroom name, logo(s), colours, about text and contact details saved
-- [ ] Default language chosen and tested in all three languages if needed
+- [ ] Default language chosen and tested in Hebrew and Arabic if needed
 - [ ] SMTP configured and test email received
 - [ ] Twilio configured if SMS is required (otherwise `SMS_DRIVER=log` or `none`)
 - [ ] Storage link or S3-compatible bucket configured; test uploading a car photo and logo

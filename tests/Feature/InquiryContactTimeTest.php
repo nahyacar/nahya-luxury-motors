@@ -65,7 +65,7 @@ class InquiryContactTimeTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('admin.bookings.index', ['locale' => 'en']))
+            ->get(route('admin.bookings.index', ['locale' => 'he']))
             ->assertOk()
             ->assertSee('Morning');
     }

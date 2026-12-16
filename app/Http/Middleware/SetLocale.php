@@ -14,7 +14,7 @@ class SetLocale
      *  1. an explicit ?locale= query parameter,
      *  2. the session (web requests),
      *  3. the Accept-Language header (API requests only),
-     *  4. the application default (Arabic).
+     *  4. the application default (Hebrew).
      */
     public function handle(Request $request, Closure $next): Response
     {

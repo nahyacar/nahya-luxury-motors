@@ -162,7 +162,7 @@
                             <select id="setup-showroom-city" name="showroom[city]" class="input" required>
                                 @foreach ($cities as $key => $names)
                                     <option value="{{ $key }}" @selected(old('showroom.city', showroom_city_key()) === $key)>
-                                        {{ $names[app()->getLocale()] ?? $names['en'] ?? $key }}
+                                        {{ $names[app()->getLocale()] ?? $names['he'] ?? $key }}
                                     </option>
                                 @endforeach
                             </select>

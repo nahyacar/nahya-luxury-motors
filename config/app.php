@@ -78,9 +78,9 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'ar'),
+    'locale' => env('APP_LOCALE', 'he'),
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'ar'),
+    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'he'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
@@ -89,18 +89,17 @@ return [
     | Supported Locales
     |--------------------------------------------------------------------------
     |
-    | The showroom is trilingual. Arabic is the default interface language;
-    | Hebrew and English are available from the language switcher. The
-    | direction is used by the layouts to set the correct document flow.
+    | The showroom is bilingual. Hebrew is the default interface language;
+    | Arabic is available from the language switcher. Both are right-to-left,
+    | and the direction is used by the layouts to set the document flow.
     |
     */
 
-    'available_locales' => ['ar', 'en', 'he'],
+    'available_locales' => ['he', 'ar'],
 
     'locales' => [
-        'ar' => ['name' => 'العربية', 'english' => 'Arabic', 'dir' => 'rtl', 'flag' => 'AR'],
-        'en' => ['name' => 'English', 'english' => 'English', 'dir' => 'ltr', 'flag' => 'EN'],
         'he' => ['name' => 'עברית', 'english' => 'Hebrew', 'dir' => 'rtl', 'flag' => 'HE'],
+        'ar' => ['name' => 'العربية', 'english' => 'Arabic', 'dir' => 'rtl', 'flag' => 'AR'],
     ],
 
     'currency' => [

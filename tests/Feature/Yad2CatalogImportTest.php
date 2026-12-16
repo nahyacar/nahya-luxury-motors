@@ -73,7 +73,7 @@ class Yad2CatalogImportTest extends TestCase
 
         $model = CarModel::where('brand_id', $brand->id)->where('name', 'Corolla')->firstOrFail();
         $this->assertSame('קורולה', $model->name_he);
-        $this->assertSame('Corolla', $model->display_name);
+        $this->assertSame('קורולה', $model->display_name);
 
         $latin = CarModel::where('brand_id', $brand->id)->where('name', 'Corolla Cross')->firstOrFail();
         $this->assertSame('Corolla Cross', $latin->name_he);

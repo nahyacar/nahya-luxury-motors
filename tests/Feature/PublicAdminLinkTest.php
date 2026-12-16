@@ -12,7 +12,7 @@ class PublicAdminLinkTest extends TestCase
 
     public function test_guest_admin_link_is_in_the_footer_and_not_the_header(): void
     {
-        $html = $this->get('/?locale=en')
+        $html = $this->get('/?locale=he')
             ->assertOk()
             ->getContent();
 
@@ -38,7 +38,7 @@ class PublicAdminLinkTest extends TestCase
             ]);
 
             $html = $this->actingAs($user)
-                ->get('/?locale=en')
+                ->get('/?locale=he')
                 ->assertOk()
                 ->getContent();
 

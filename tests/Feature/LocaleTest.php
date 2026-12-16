@@ -9,44 +9,46 @@ class LocaleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_default_locale_is_arabic_right_to_left(): void
+    public function test_default_locale_is_hebrew_right_to_left(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('lang="ar"', false)
+            ->assertSee('lang="he"', false)
             ->assertSee('dir="rtl"', false)
-            ->assertSee('العربية');
+            ->assertSee(__('ui.nav.browse', [], 'he'));
     }
 
-    public function test_english_page_is_left_to_right(): void
+    public function test_arabic_page_is_right_to_left(): void
+    {
+        $this->get('/?locale=ar')
+            ->assertOk()
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false)
+            ->assertSee(__('ui.nav.browse', [], 'ar'));
+    }
+
+    public function test_english_is_no_longer_a_supported_locale(): void
     {
         $this->get('/?locale=en')
             ->assertOk()
-            ->assertSee('lang="en"', false)
-            ->assertSee('dir="ltr"', false)
-            ->assertSee('Browse inventory');
-    }
-
-    public function test_hebrew_page_is_right_to_left(): void
-    {
-        $this->get('/?locale=he')
-            ->assertOk()
             ->assertSee('lang="he"', false)
-            ->assertSee('dir="rtl"', false)
-            ->assertSee('לצפייה במלאי');
+            ->assertDontSee('lang="en"', false)
+            ->assertDontSee('Browse inventory');
+
+        $this->get('/language/en')->assertNotFound();
     }
 
     public function test_language_switch_stores_the_locale_in_the_session(): void
     {
-        $this->get('/language/en')
+        $this->get('/language/ar')
             ->assertRedirect();
 
-        $this->assertSame('en', session('locale'));
+        $this->assertSame('ar', session('locale'));
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('dir="ltr"', false)
-            ->assertSee('Browse inventory');
+            ->assertSee('lang="ar"', false)
+            ->assertSee(__('ui.nav.browse', [], 'ar'));
     }
 
     public function test_unknown_locale_is_rejected(): void

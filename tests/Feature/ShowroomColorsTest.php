@@ -103,7 +103,7 @@ class ShowroomColorsTest extends TestCase
         $this->assertGreaterThanOrEqual(5.5, showroom_color_contrast($palette['light']['gold_text'], '#ffffff'));
         $this->assertSame('#14161a', $palette['light']['on_brand']);
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('<meta name="theme-color" content="#cfa717">', false)
             ->assertDontSee('id="showroom-theme-colors"', false);
@@ -141,7 +141,7 @@ class ShowroomColorsTest extends TestCase
         $this->assertSame('Color Admin', $log->user_name);
         $this->assertSame('#1e5aa8', $log->new_values['primary']);
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('<meta name="theme-color" content="#1e5aa8">', false)
             ->assertSee('id="showroom-theme-colors"', false)
@@ -151,13 +151,13 @@ class ShowroomColorsTest extends TestCase
 
         auth()->logout();
 
-        $this->get(route('login').'?locale=en')
+        $this->get(route('login').'?locale=he')
             ->assertOk()
             ->assertSee('id="showroom-theme-colors"', false)
             ->assertSee('--brand: #1e5aa8;', false);
 
         $this->actingAs($this->admin())
-            ->get(route('admin.dashboard').'?locale=en')
+            ->get(route('admin.dashboard').'?locale=he')
             ->assertOk()
             ->assertSee('id="showroom-theme-colors"', false)
             ->assertSee('--brand: #1e5aa8;', false);
@@ -195,7 +195,7 @@ class ShowroomColorsTest extends TestCase
         $this->assertSame('#cfa717', showroom_primary_color());
         $this->assertFalse(showroom_has_custom_color());
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=he')
             ->assertOk()
             ->assertDontSee('id="showroom-theme-colors"', false);
 

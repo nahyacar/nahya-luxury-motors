@@ -34,19 +34,19 @@ class ContactAndAboutTest extends TestCase
             ->assertSee('data-about-open', false)
             ->assertDontSee('id="about"', false)
             ->assertSee('معرض بوتيك للسيارات الفاخرة والرياضية في هرتسليا')
-            ->assertSee('فريق يتحدث العربية والعبرية والإنجليزية');
+            ->assertSee('فريق يتحدث العربية والعبرية');
     }
 
-    public function test_about_section_is_translated_for_every_language(): void
+    public function test_about_section_is_translated_in_hebrew_and_arabic(): void
     {
         $this->get('/?locale=he')
             ->assertOk()
             ->assertSee('על האולם')
             ->assertSee('אולם בוטיק לרכבי יוקרה');
 
-        $this->get('/?locale=en')
+        $this->get('/?locale=ar')
             ->assertOk()
-            ->assertSee('About the showroom')
-            ->assertSee('boutique showroom for luxury and sports cars');
+            ->assertSee('عن المعرض')
+            ->assertSee('معرض بوتيك للسيارات الفاخرة');
     }
 }

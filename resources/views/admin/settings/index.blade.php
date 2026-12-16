@@ -45,7 +45,7 @@
             <span class="muted text-sm">{{ __('ui.admin.settings.identity_locale_hint') }}</span>
         </div>
 
-        @foreach (['he', 'ar', 'en'] as $locale)
+        @foreach (config('app.available_locales') as $locale)
             <div class="field" style="grid-column: 1 / -1;">
                 <label for="identity-about-{{ $locale }}">
                     {{ __('ui.admin.settings.identity_about_locale', ['language' => config("app.locales.{$locale}.name", $locale)]) }}
@@ -89,7 +89,7 @@
             <select id="showroom-city" name="showroom[city]" class="input" required>
                 @foreach ($cities as $key => $names)
                     <option value="{{ $key }}" @selected(old('showroom.city', $contact['city']) === $key)>
-                        {{ $names[app()->getLocale()] ?? $names['en'] ?? $key }}
+                        {{ $names[app()->getLocale()] ?? $names['he'] ?? $key }}
                     </option>
                 @endforeach
             </select>
