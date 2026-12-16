@@ -13,12 +13,12 @@ Every showroom installs its own copy with its own domain and database, then conf
 | Backend | Laravel 12, PHP 8.3, service layer, API resources |
 | Database | MySQL 8 / MariaDB 10.6+ / PostgreSQL with migrations and advanced SQL objects |
 | Public site | Bilingual catalogue (Hebrew / Arabic, Hebrew default) with RTL layout, light and dark themes, car gallery, inquiry form, WhatsApp contact and about modal |
-| Admin | Inventory with admin-only license plate lookup (official Israeli Ministry of Transport open data on `data.gov.il`), photo management, customers, sales with split payments, invoices, inquiries, reports, activity log and account management |
+| Admin | Inventory with admin-only license plate lookup (official Israeli Ministry of Transport open data on `data.gov.il`, including engine displacement and horsepower), photo management, customers, sales with split payments, invoices, inquiries, reports, activity log and account management |
 | Branding | First-run `/setup` wizard plus editable showroom name, tagline, about text, logos, primary colour, contact details, hours, default language and social links |
 | Invoices & messages | Automatic Hebrew thank-you email and SMS after a sale, PDF invoice with editable payment stamp, and invoice regeneration from the sales list |
 | Finance & tools | Bilingual finance calculator, accessibility toolbar with statement page, and AI advisor that answers from live inventory (optional OpenAI-compatible key via `ADVISOR_API_KEY`) |
 | API | REST endpoints under `/api/v1`, Sanctum bearer tokens, OpenAPI contract in `docs/api` |
-| Testing | 187 automated feature tests (1190 assertions) |
+| Testing | 188 automated feature tests (1202 assertions) |
 | Packaging | Dockerfile, Render + Supabase free-tier deployment guidance and no external CDN requirement |
 
 ---
@@ -261,7 +261,7 @@ Create a separate test database (default name in `phpunit.xml` is `luxury_showro
 php artisan test
 ```
 
-Expected result: **187 passed, 1190 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
+Expected result: **188 passed, 1202 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
 
 ---
 

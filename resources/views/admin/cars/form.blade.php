@@ -734,6 +734,7 @@
                         setFieldValue('year', fields.year);
                         setFieldValue('color', fields.color);
                         setFieldValue('engine', fields.engine);
+                        setFieldValue('horsepower', fields.horsepower);
                         setFieldValue('mileage', fields.mileage);
                         setFieldValue('previous_owners', fields.previous_owners);
 

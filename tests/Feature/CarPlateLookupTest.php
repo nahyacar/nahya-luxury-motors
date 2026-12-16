@@ -55,7 +55,9 @@ class CarPlateLookupTest extends TestCase
     {
         return array_merge([
             'mispar_rechev' => 12345678,
+            'tozeret_cd' => 320,
             'tozeret_nm' => 'טויוטה יפן',
+            'degem_cd' => 4455,
             'kinuy_mishari' => 'COROLLA HYBRID',
             'degem_nm' => 'ZRE210',
             'ramat_gimur' => 'STYLE',
@@ -70,12 +72,27 @@ class CarPlateLookupTest extends TestCase
         ], $overrides);
     }
 
-    private function fakeGov(array $vehicleOverrides = [], bool $failEnrichment = false): void
+    private function specsRows(): array
+    {
+        return [[
+            'tozeret_cd' => 320,
+            'degem_cd' => 4455,
+            'shnat_yitzur' => 2022,
+            'kinuy_mishari' => 'COROLLA HYBRID',
+            'ramat_gimur' => 'STYLE',
+            'delek_nm' => 'חשמל/בנזין',
+            'nefah_manoa' => 1798,
+            'koah_sus' => 140,
+        ]];
+    }
+
+    private function fakeGov(array $vehicleOverrides = [], bool $failEnrichment = false, ?array $specRows = null): void
     {
         $resources = config('services.vehicle_lookup.resources');
         $vehicle = $this->vehicleRecord($vehicleOverrides);
+        $specs = $specRows ?? $this->specsRows();
 
-        Http::fake(function (ClientRequest $request) use ($resources, $vehicle, $failEnrichment) {
+        Http::fake(function (ClientRequest $request) use ($resources, $vehicle, $failEnrichment, $specs) {
             parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
 
             $resource = $query['resource_id'] ?? null;
@@ -114,6 +131,13 @@ class CarPlateLookupTest extends TestCase
                 ]);
             }
 
+            if ($resource === $resources['specs']) {
+                return Http::response([
+                    'success' => true,
+                    'result' => ['records' => $specs],
+                ]);
+            }
+
             return Http::response(['success' => true, 'result' => ['records' => []]]);
         });
     }
@@ -133,18 +157,66 @@ class CarPlateLookupTest extends TestCase
             ->assertJsonPath('fields.year', 2022)
             ->assertJsonPath('fields.color', 'Pearl White')
             ->assertJsonPath('fields.fuel_type', 'hybrid')
-            ->assertJsonPath('fields.engine', '2ZR')
+            ->assertJsonPath('fields.engine', '1.8L')
+            ->assertJsonPath('fields.horsepower', 140)
             ->assertJsonPath('fields.mileage', 54000)
             ->assertJsonPath('fields.previous_owners', 2)
             ->assertJsonPath('fields.title', 'טויוטה COROLLA HYBRID 2022')
-            ->assertJsonPath('details.vin', 'VIN123456789');
+            ->assertJsonPath('details.vin', 'VIN123456789')
+            ->assertJsonPath('details.engine_code', '2ZR')
+            ->assertJsonPath('details.displacement_cc', 1798)
+            ->assertJsonPath('details.horsepower', 140);
 
-        Http::assertSent(function (ClientRequest $request) {
+        $resources = config('services.vehicle_lookup.resources');
+
+        Http::assertSent(function (ClientRequest $request) use ($resources) {
             parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
             $filters = json_decode($query['filters'] ?? '{}', true);
 
-            return ($filters['mispar_rechev'] ?? null) === '12345678';
+            return ($query['resource_id'] ?? null) === $resources['vehicles']
+                && ($filters['mispar_rechev'] ?? null) === '12345678';
         });
+
+        Http::assertSent(function (ClientRequest $request) use ($resources) {
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+            $filters = json_decode($query['filters'] ?? '{}', true);
+
+            return ($query['resource_id'] ?? null) === $resources['specs']
+                && ($filters['tozeret_cd'] ?? null) === 320
+                && ($filters['degem_cd'] ?? null) === 4455
+                && ($filters['shnat_yitzur'] ?? null) === 2022;
+        });
+    }
+
+    public function test_specs_picker_prefers_the_matching_trim_for_engine_and_horsepower(): void
+    {
+        $this->seedCatalog();
+        $this->fakeGov([], false, [
+            [
+                'tozeret_cd' => 320,
+                'degem_cd' => 4455,
+                'shnat_yitzur' => 2022,
+                'kinuy_mishari' => 'COROLLA HYBRID',
+                'ramat_gimur' => 'BASE',
+                'nefah_manoa' => 1987,
+                'koah_sus' => 122,
+            ],
+            [
+                'tozeret_cd' => 320,
+                'degem_cd' => 4455,
+                'shnat_yitzur' => 2022,
+                'kinuy_mishari' => 'COROLLA HYBRID',
+                'ramat_gimur' => 'STYLE',
+                'nefah_manoa' => 1798,
+                'koah_sus' => 140,
+            ],
+        ]);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('admin.cars.lookup-plate'), ['plate' => '12345678'])
+            ->assertOk()
+            ->assertJsonPath('fields.engine', '1.8L')
+            ->assertJsonPath('fields.horsepower', 140);
     }
 
     public function test_plate_lookup_results_are_cached(): void
@@ -161,7 +233,7 @@ class CarPlateLookupTest extends TestCase
             ->postJson(route('admin.cars.lookup-plate'), ['plate' => '12345678'])
             ->assertOk();
 
-        Http::assertSentCount(3);
+        Http::assertSentCount(4);
     }
 
     public function test_lookup_validates_the_plate_and_localizes_errors(): void
@@ -199,12 +271,20 @@ class CarPlateLookupTest extends TestCase
         $this->seedCatalog();
         $this->fakeGov([], true);
 
-        $this->actingAs($this->admin())
+        $response = $this->actingAs($this->admin())
+            ->withSession(['locale' => 'he'])
             ->postJson(route('admin.cars.lookup-plate'), ['plate' => '12345678'])
             ->assertOk()
             ->assertJsonPath('found', true)
+            ->assertJsonPath('fields.engine', '2ZR')
+            ->assertJsonPath('fields.horsepower', null)
             ->assertJsonPath('fields.mileage', null)
             ->assertJsonPath('fields.previous_owners', null);
+
+        $warnings = $response->json('warnings');
+
+        $this->assertContains(__('ui.admin.car_lookup.warning_engine', [], 'he'), $warnings);
+        $this->assertContains(__('ui.admin.car_lookup.warning_horsepower', [], 'he'), $warnings);
     }
 
     public function test_guests_cannot_look_up_plates(): void

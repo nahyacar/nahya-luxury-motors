@@ -22,7 +22,7 @@ class VehicleLookupService
             return null;
         }
 
-        $cacheKey = 'vehicle_lookup:'.$plate;
+        $cacheKey = 'vehicle_lookup:v2:'.$plate;
 
         if (Cache::has($cacheKey)) {
             $cached = Cache::get($cacheKey);
@@ -58,8 +58,125 @@ class VehicleLookupService
 
         $history = $this->searchQuietly($this->resource('history'), $plate, 1)[0] ?? null;
         $ownership = $this->searchQuietly($this->resource('ownership'), $plate, 100);
+        $specs = $this->findSpecsQuietly($record);
 
-        return $this->normalizeRecord($plate, $record, $history, $ownership);
+        return $this->normalizeRecord($plate, $record, $history, $ownership, $specs);
+    }
+
+    /**
+     * Fetch the technical specification sheet (engine size, horsepower, etc.)
+     * for the exact model code and production year of the vehicle.
+     *
+     * @param  array<string, mixed>  $record
+     * @return array<string, mixed>|null
+     */
+    private function findSpecsQuietly(array $record): ?array
+    {
+        $resourceId = $this->resource('specs');
+
+        if ($resourceId === null) {
+            return null;
+        }
+
+        $filters = [];
+
+        foreach (['tozeret_cd', 'degem_cd', 'shnat_yitzur'] as $field) {
+            $value = $record[$field] ?? null;
+
+            if ($value === null || $value === '') {
+                return null;
+            }
+
+            $filters[$field] = is_numeric($value) ? (int) $value : $value;
+        }
+
+        try {
+            $rows = $this->searchByFilters($resourceId, $filters, 50);
+        } catch (Throwable) {
+            return null;
+        }
+
+        if ($rows === []) {
+            return null;
+        }
+
+        return $this->pickSpecs($rows, $record);
+    }
+
+    /**
+     * Choose the specification row that best matches the licensed trim.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $record
+     * @return array<string, mixed>
+     */
+    private function pickSpecs(array $rows, array $record): array
+    {
+        $targetName = $this->normalizeSpecText($record['kinuy_mishari'] ?? '');
+        $targetTrim = $this->normalizeSpecText($record['ramat_gimur'] ?? '');
+        $targetFuel = $this->normalizeSpecText($record['sug_delek_nm'] ?? '');
+
+        $best = $rows[0];
+        $bestScore = -1;
+        $bestHasData = false;
+
+        foreach ($rows as $row) {
+            $score = 0;
+
+            $name = $this->normalizeSpecText($row['kinuy_mishari'] ?? '');
+
+            if ($targetName !== '' && $name !== '') {
+                if ($name === $targetName) {
+                    $score += 6;
+                } elseif (str_contains($name, $targetName) || str_contains($targetName, $name)) {
+                    $score += 3;
+                }
+            }
+
+            $trim = $this->normalizeSpecText($row['ramat_gimur'] ?? '');
+
+            if ($targetTrim !== '' && $trim !== '') {
+                if ($trim === $targetTrim) {
+                    $score += 4;
+                } elseif (str_contains($trim, $targetTrim) || str_contains($targetTrim, $trim)) {
+                    $score += 2;
+                }
+            }
+
+            $fuel = $this->normalizeSpecText($row['delek_nm'] ?? '');
+
+            if ($targetFuel !== '' && $fuel !== '' && $fuel === $targetFuel) {
+                $score += 1;
+            }
+
+            $hasDisplacement = is_numeric($row['nefah_manoa'] ?? null) && (int) $row['nefah_manoa'] > 0;
+            $hasPower = is_numeric($row['koah_sus'] ?? null) && (int) $row['koah_sus'] > 0;
+
+            if ($hasDisplacement) {
+                $score += 1;
+            }
+
+            if ($hasPower) {
+                $score += 1;
+            }
+
+            $hasData = $hasDisplacement || $hasPower;
+
+            if ($score > $bestScore || ($score === $bestScore && $hasData && ! $bestHasData)) {
+                $best = $row;
+                $bestScore = $score;
+                $bestHasData = $hasData;
+            }
+        }
+
+        return $best;
+    }
+
+    private function normalizeSpecText(mixed $value): string
+    {
+        $value = mb_strtolower(trim((string) $value), 'UTF-8');
+
+        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', $value);
     }
 
     /**
@@ -83,6 +200,15 @@ class VehicleLookupService
      */
     private function search(string $resourceId, string $plate, int $limit): array
     {
+        return $this->searchByFilters($resourceId, ['mispar_rechev' => $plate], $limit);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<int, array<string, mixed>>
+     */
+    private function searchByFilters(string $resourceId, array $filters, int $limit): array
+    {
         $url = rtrim((string) config('services.vehicle_lookup.base_url'), '/').'/datastore_search';
 
         try {
@@ -90,7 +216,7 @@ class VehicleLookupService
                 ->timeout(max(1, (int) config('services.vehicle_lookup.timeout', 15)))
                 ->get($url, [
                     'resource_id' => $resourceId,
-                    'filters' => json_encode(['mispar_rechev' => $plate], JSON_UNESCAPED_UNICODE),
+                    'filters' => json_encode($filters, JSON_UNESCAPED_UNICODE),
                     'limit' => $limit,
                 ]);
         } catch (Throwable $exception) {
@@ -130,9 +256,10 @@ class VehicleLookupService
      * @param  array<string, mixed>  $record
      * @param  array<string, mixed>|null  $history
      * @param  array<int, array<string, mixed>>  $ownership
+     * @param  array<string, mixed>|null  $specs
      * @return array<string, mixed>
      */
-    private function normalizeRecord(string $plate, array $record, ?array $history, array $ownership): array
+    private function normalizeRecord(string $plate, array $record, ?array $history, array $ownership, ?array $specs): array
     {
         $manufacturer = trim((string) ($record['tozeret_nm'] ?? ''));
         $commercial = trim((string) ($record['kinuy_mishari'] ?? ''));
@@ -148,6 +275,12 @@ class VehicleLookupService
         $mileage = $history['kilometer_test_aharon'] ?? null;
         $mileage = is_numeric($mileage) && (int) $mileage > 0 ? (int) $mileage : null;
 
+        $displacement = $specs['nefah_manoa'] ?? null;
+        $displacement = is_numeric($displacement) && (int) $displacement > 0 ? (int) $displacement : null;
+
+        $horsepower = $specs['koah_sus'] ?? null;
+        $horsepower = is_numeric($horsepower) && (int) $horsepower > 0 ? (int) $horsepower : null;
+
         return [
             'plate' => $plate,
             'manufacturer' => $manufacturer,
@@ -159,7 +292,10 @@ class VehicleLookupService
             'color_en' => $this->translateColor($color),
             'fuel_type' => $this->mapFuel($fuelLabel),
             'fuel_label' => $fuelLabel,
+            'engine' => $this->formatEngine($displacement, $engineCode),
             'engine_code' => $engineCode,
+            'displacement_cc' => $displacement,
+            'horsepower' => $horsepower,
             'mileage' => $mileage,
             'previous_owners' => $this->previousOwners($ownership),
             'vin' => trim((string) ($record['misgeret'] ?? '')),
@@ -170,6 +306,15 @@ class VehicleLookupService
             'license_valid_until' => trim((string) ($record['tokef_dt'] ?? '')),
             'source' => 'data.gov.il',
         ];
+    }
+
+    private function formatEngine(?int $displacement, string $engineCode): ?string
+    {
+        if ($displacement !== null) {
+            return number_format($displacement / 1000, 1, '.', '').'L';
+        }
+
+        return $engineCode !== '' ? $engineCode : null;
     }
 
     private function mapFuel(string $label): ?string

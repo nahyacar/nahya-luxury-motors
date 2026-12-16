@@ -86,6 +86,14 @@ class CarLookupController extends Controller
             $warnings[] = __('ui.admin.car_lookup.warning_fuel');
         }
 
+        if (($vehicle['displacement_cc'] ?? null) === null) {
+            $warnings[] = __('ui.admin.car_lookup.warning_engine');
+        }
+
+        if (($vehicle['horsepower'] ?? null) === null) {
+            $warnings[] = __('ui.admin.car_lookup.warning_horsepower');
+        }
+
         if (($vehicle['mileage'] ?? null) === null) {
             $warnings[] = __('ui.admin.car_lookup.warning_mileage');
         }
@@ -108,7 +116,8 @@ class CarLookupController extends Controller
             'year' => $year,
             'color' => $vehicle['color_en'] ?: ($vehicle['color'] ?? null),
             'fuel_type' => $vehicle['fuel_type'] ?? null,
-            'engine' => $vehicle['engine_code'] ?: null,
+            'engine' => $vehicle['engine'] ?? null,
+            'horsepower' => $vehicle['horsepower'] ?? null,
             'mileage' => $vehicle['mileage'] ?? null,
             'previous_owners' => $vehicle['previous_owners'] ?? null,
         ];
@@ -124,6 +133,9 @@ class CarLookupController extends Controller
             'last_test' => $vehicle['last_test'] ?? '',
             'license_valid_until' => $vehicle['license_valid_until'] ?? '',
             'fuel_label' => $vehicle['fuel_label'] ?? '',
+            'engine_code' => $vehicle['engine_code'] ?? '',
+            'displacement_cc' => $vehicle['displacement_cc'] ?? null,
+            'horsepower' => $vehicle['horsepower'] ?? null,
         ];
 
         return [

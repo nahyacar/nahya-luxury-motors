@@ -52,6 +52,7 @@ return [
             'vehicles' => env('VEHICLE_LOOKUP_RESOURCE_VEHICLES', '053cea08-09bc-40ec-8f7a-156f0677aff3'),
             'history' => env('VEHICLE_LOOKUP_RESOURCE_HISTORY', '56063a99-8a3e-4ff4-912e-5966c0279bad'),
             'ownership' => env('VEHICLE_LOOKUP_RESOURCE_OWNERSHIP', 'bb2355dc-9ec7-4f06-9c3f-3344672171da'),
+            'specs' => env('VEHICLE_LOOKUP_RESOURCE_SPECS', '142afde2-6228-49f9-8a29-9b6c3a0cbe40'),
         ],
     ],
 
