@@ -63,7 +63,6 @@
             </div>
 
             <div class="car-price">
-                <span class="price-label">{{ __('ui.common.starting_from') }}</span>
                 <span class="price-value">{{ money($car->price) }}</span>
             </div>
         </div>
@@ -88,7 +87,6 @@
                 {{ __('ui.common.details') }}
                 <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 7 14.5 12 9.5 17"/></svg>
             </a>
-            <span class="car-showroom" dir="ltr">{{ __('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name()]) }}</span>
         </div>
     </div>
 </article>

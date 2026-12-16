@@ -58,6 +58,7 @@
                 <div>
                     <h2>{{ __('ui.home.inventory') }} <span>{{ __('ui.home.inventory_span') }}</span></h2>
                     <p>{{ __('ui.home.inventory_count', ['count' => $cars->total()]) }}</p>
+                    <p class="inventory-showroom" dir="ltr">{{ __('ui.common.showroom_line', ['name' => showroom_name(), 'city' => showroom_city_name()]) }}</p>
                 </div>
             </div>
 
