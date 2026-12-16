@@ -18,6 +18,7 @@ use App\Http\Controllers\SetupController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'index'])->name('home');
+Route::get('/finance', [CatalogController::class, 'finance'])->name('finance');
 Route::get('/cars/{car}', [CatalogController::class, 'show'])->name('cars.show');
 Route::get('/language/{locale}', function (string $locale) {
     abort_unless(in_array($locale, config('app.available_locales', []), true), 404);

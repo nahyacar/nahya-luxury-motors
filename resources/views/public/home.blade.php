@@ -83,7 +83,7 @@
         <div class="container">
             <h2>{{ __('ui.home.finance_title') }}</h2>
             <p>{{ __('ui.home.finance_text') }}</p>
-            <a href="#contact" class="btn btn-gold">{{ __('ui.home.finance_cta') }}</a>
+            <a href="{{ route('finance') }}" class="btn btn-gold">{{ __('ui.nav.finance') }}</a>
         </div>
     </section>
 

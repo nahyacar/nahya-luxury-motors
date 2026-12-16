@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
+    public function finance()
+    {
+        return view('public.finance');
+    }
+
     public function index(Request $request)
     {
         $filters = $request->only([
