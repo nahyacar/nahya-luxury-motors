@@ -1350,24 +1350,50 @@ html[data-theme="dark"] .gallery-nav:hover { background: var(--brand); border-co
 }
 .footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 20px 0;
-    font-size: 12px;
+    padding: 22px 0;
+    font-size: 13px;
     color: var(--footer-text);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px 24px;
     flex-wrap: wrap;
 }
+.footer-copyright { color: rgba(255, 255, 255, 0.5); }
+.footer-legal-links {
+    display: flex;
+    align-items: center;
+    gap: 10px 22px;
+    flex-wrap: wrap;
+}
+.footer-legal-links a { color: rgba(255, 255, 255, 0.6); }
+.footer-legal-links a:hover { color: var(--gold-light); }
 .site-footer .footer-admin-link {
-    color: rgba(255, 255, 255, 0.32);
-    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
     text-decoration: none;
     transition: color 0.2s;
+}
+.footer-lock {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
 }
 .site-footer .footer-admin-link:hover,
 .site-footer .footer-admin-link:focus-visible {
     color: var(--gold-light);
+}
+@media (max-width: 720px) {
+    .footer-bottom { justify-content: center; text-align: center; }
+    .footer-legal-links { justify-content: center; gap: 8px 16px; }
 }
 
 /* ---------- Auth ---------- */

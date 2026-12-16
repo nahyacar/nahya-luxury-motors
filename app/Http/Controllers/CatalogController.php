@@ -18,6 +18,16 @@ class CatalogController extends Controller
         return view('public.accessibility');
     }
 
+    public function privacy()
+    {
+        return view('public.legal', ['page' => 'privacy']);
+    }
+
+    public function terms()
+    {
+        return view('public.legal', ['page' => 'terms']);
+    }
+
     public function index(Request $request)
     {
         $filters = $request->only([

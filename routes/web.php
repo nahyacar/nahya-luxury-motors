@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/finance', [CatalogController::class, 'finance'])->name('finance');
 Route::get('/accessibility', [CatalogController::class, 'accessibility'])->name('accessibility');
+Route::get('/privacy', [CatalogController::class, 'privacy'])->name('legal.privacy');
+Route::get('/terms', [CatalogController::class, 'terms'])->name('legal.terms');
 Route::post('/advisor', [AdvisorController::class, 'chat'])
     ->middleware('throttle:30,1')
     ->name('advisor.chat');

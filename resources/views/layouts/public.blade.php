@@ -110,10 +110,18 @@
         </div>
 
         <div class="container footer-bottom">
-            <span>© {{ date('Y') }} {{ showroom_name() }} — {{ __('ui.footer.rights') }}</span>
-            <a href="{{ auth()->check() ? route('admin.dashboard') : route('login') }}" class="footer-admin-link">
-                {{ auth()->check() ? __('ui.nav.dashboard') : __('ui.nav.admin') }}
-            </a>
+            <span class="footer-copyright">© {{ date('Y') }} {{ showroom_name() }}. {{ __('ui.footer.rights') }}</span>
+            <div class="footer-legal-links">
+                <a href="{{ route('legal.privacy') }}">{{ __('ui.footer.privacy') }}</a>
+                <a href="{{ route('legal.terms') }}">{{ __('ui.footer.terms') }}</a>
+                <a href="{{ route('accessibility') }}">{{ __('ui.footer.accessibility') }}</a>
+                <a href="{{ auth()->check() ? route('admin.dashboard') : route('login') }}" class="footer-admin-link">
+                    @unless (auth()->check())
+                        <svg class="footer-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    @endunless
+                    {{ auth()->check() ? __('ui.nav.dashboard') : __('ui.nav.admin') }}
+                </a>
+            </div>
         </div>
     </footer>
     @include('partials.about-modal')
