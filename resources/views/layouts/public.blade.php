@@ -28,9 +28,11 @@
             </nav>
 
             <div class="header-actions">
-                <a href="{{ phone_href(showroom_contact('phone')) }}" class="header-phone" dir="ltr">
+                <a href="{{ phone_href(showroom_contact('phone')) }}" class="header-phone"
+                   aria-label="{{ __('ui.nav.call_us') }} {{ showroom_contact('phone') }}"
+                   title="{{ showroom_contact('phone') }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h2.3l1.4 4.2-1.9 1.5a14.7 14.7 0 0 0 6.9 6.9l1.5-1.9L21 15.1v2.3a2.6 2.6 0 0 1-2.8 2.6A17.6 17.6 0 0 1 4 5.8 2.6 2.6 0 0 1 6.6 3Z"/></svg>
-                    {{ showroom_contact('phone') }}
+                    {{ __('ui.nav.call_us') }}
                 </a>
 
                 @include('partials.theme-toggle')
