@@ -37,6 +37,7 @@ class SettingController extends Controller
         $identity = [
             'name' => showroom_name(),
             'tagline' => showroom_tagline(),
+            'locale' => showroom_default_locale(),
             'about' => [],
         ];
 
@@ -63,6 +64,7 @@ class SettingController extends Controller
             'identity' => ['nullable', 'array'],
             'identity.name' => ['nullable', 'string', 'max:80'],
             'identity.tagline' => ['nullable', 'string', 'max:120'],
+            'identity.locale' => ['nullable', Rule::in(config('app.available_locales', []))],
             'identity.about' => ['nullable', 'array'],
             'identity.about.he' => ['nullable', 'string', 'max:3000'],
             'identity.about.ar' => ['nullable', 'string', 'max:3000'],
@@ -111,6 +113,18 @@ class SettingController extends Controller
             Setting::put($key, $value);
             $oldValues[$field] = $current;
             $newValues[$field] = $value;
+        }
+
+        $locale = $identity['locale'] ?? null;
+
+        if (is_string($locale) && in_array($locale, config('app.available_locales', []), true)) {
+            $currentLocale = Setting::get('showroom.default_locale');
+
+            if ($currentLocale !== $locale) {
+                Setting::put('showroom.default_locale', $locale);
+                $oldValues['locale'] = $currentLocale;
+                $newValues['locale'] = $locale;
+            }
         }
 
         if ($newValues !== []) {

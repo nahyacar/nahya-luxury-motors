@@ -33,6 +33,18 @@
             <span class="muted text-sm">{{ __('ui.admin.settings.identity_tagline_hint') }}</span>
         </div>
 
+        <div class="field">
+            <label for="identity-locale">{{ __('ui.admin.settings.identity_locale') }}</label>
+            <select id="identity-locale" name="identity[locale]" class="input">
+                @foreach (config('app.locales') as $code => $meta)
+                    <option value="{{ $code }}" @selected(old('identity.locale', $identity['locale']) === $code)>
+                        {{ $meta['name'] }}
+                    </option>
+                @endforeach
+            </select>
+            <span class="muted text-sm">{{ __('ui.admin.settings.identity_locale_hint') }}</span>
+        </div>
+
         @foreach (['he', 'ar', 'en'] as $locale)
             <div class="field" style="grid-column: 1 / -1;">
                 <label for="identity-about-{{ $locale }}">

@@ -13,6 +13,10 @@ class LoginController extends Controller
 {
     public function show()
     {
+        if (! setup_is_complete()) {
+            return redirect()->route('setup.show');
+        }
+
         return view('auth.login');
     }
 

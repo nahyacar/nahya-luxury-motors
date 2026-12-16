@@ -152,6 +152,8 @@ class BrandLogoTest extends TestCase
 
     public function test_the_login_page_does_not_prefill_a_username(): void
     {
+        $this->admin();
+
         $this->get(route('login'))
             ->assertOk()
             ->assertDontSee('value="admin"', false)

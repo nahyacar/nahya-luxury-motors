@@ -125,6 +125,34 @@ if (! function_exists('showroom_about')) {
     }
 }
 
+if (! function_exists('showroom_default_locale')) {
+    /**
+     * The language a first-time visitor sees, chosen during setup or in the
+     * settings page. Falls back to the application default (Arabic).
+     */
+    function showroom_default_locale(): string
+    {
+        $stored = Setting::get('showroom.default_locale');
+        $available = config('app.available_locales', []);
+
+        return is_string($stored) && in_array($stored, $available, true)
+            ? $stored
+            : (string) config('app.locale');
+    }
+}
+
+if (! function_exists('setup_is_complete')) {
+    /**
+     * Setup is locked as soon as the first administrator exists or the
+     * completion marker is stored, so the wizard cannot be replayed later.
+     */
+    function setup_is_complete(): bool
+    {
+        return Setting::get('setup.completed_at') !== null
+            || User::query()->where('role', User::ROLE_ADMIN)->exists();
+    }
+}
+
 if (! function_exists('showroom_default_primary_color')) {
     /**
      * The bundled gold accent used when no custom color has been saved.

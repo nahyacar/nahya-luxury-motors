@@ -21,10 +21,10 @@ class SetLocale
         $locale = $request->query('locale')
             ?? ($request->hasSession() ? $request->session()->get('locale') : null)
             ?? ($request->is('api/*') ? $this->fromAcceptLanguage($request) : null)
-            ?? config('app.locale');
+            ?? showroom_default_locale();
 
         if (! in_array($locale, config('app.available_locales', []), true)) {
-            $locale = config('app.locale');
+            $locale = showroom_default_locale();
         }
 
         App::setLocale($locale);
