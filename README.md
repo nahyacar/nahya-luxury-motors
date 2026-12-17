@@ -18,7 +18,7 @@ Every showroom installs its own copy with its own domain and database, then conf
 | Invoices & messages | Automatic Hebrew thank-you email and SMS after a sale, PDF invoice with editable payment stamp, and invoice regeneration from the sales list |
 | Finance & tools | Bilingual finance calculator, accessibility toolbar with statement page, and AI advisor that answers from live inventory (optional OpenAI-compatible key via `ADVISOR_API_KEY`) |
 | API | REST endpoints under `/api/v1`, Sanctum bearer tokens, OpenAPI contract in `docs/api` |
-| Testing | 194 automated feature tests (1262 assertions) |
+| Testing | 195 automated feature tests (1271 assertions) |
 | Packaging | Dockerfile, Render + Supabase free-tier deployment guidance and no external CDN requirement |
 
 ---
@@ -261,7 +261,7 @@ Create a separate test database (default name in `phpunit.xml` is `luxury_showro
 php artisan test
 ```
 
-Expected result: **194 passed, 1262 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
+Expected result: **195 passed, 1271 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
 
 ---
 
