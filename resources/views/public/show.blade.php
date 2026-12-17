@@ -28,8 +28,12 @@
                             <img id="gallery-image" src="{{ $image->url }}" alt="{{ $car->title }}">
 
                             @if ($galleryImages->count() > 1)
-                                <button type="button" class="gallery-nav gallery-nav-prev" data-gallery-prev aria-label="{{ __('ui.car.previous_photo') }}"><span dir="ltr">{{ locale_dir() === 'rtl' ? '›' : '‹' }}</span></button>
-                                <button type="button" class="gallery-nav gallery-nav-next" data-gallery-next aria-label="{{ __('ui.car.next_photo') }}"><span dir="ltr">{{ locale_dir() === 'rtl' ? '‹' : '›' }}</span></button>
+                                <button type="button" class="gallery-nav gallery-nav-prev" data-gallery-prev aria-label="{{ __('ui.car.previous_photo') }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ locale_dir() === 'rtl' ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6' }}"/></svg>
+                                </button>
+                                <button type="button" class="gallery-nav gallery-nav-next" data-gallery-next aria-label="{{ __('ui.car.next_photo') }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ locale_dir() === 'rtl' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6' }}"/></svg>
+                                </button>
                                 <span class="gallery-counter" id="gallery-counter"
                                       data-template="{{ __('ui.car.photo_counter', ['current' => '__CURRENT__', 'total' => '__TOTAL__']) }}">
                                     {{ __('ui.car.photo_counter', ['current' => $primaryIndex + 1, 'total' => $galleryImages->count()]) }}

@@ -84,12 +84,17 @@ class CarGalleryTest extends TestCase
         $this->image($car, 'cars/second.jpg', false, 2);
 
         $arabic = $this->get(route('cars.show', $car).'?locale=ar')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<span dir="ltr">›<\/span>/u', $arabic);
-        $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<span dir="ltr">‹<\/span>/u', $arabic);
+        $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<svg[^>]*>.*?<path d="M9 6l6 6-6 6"/s', $arabic);
+        $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<svg[^>]*>.*?<path d="M15 6l-6 6 6 6"/s', $arabic);
 
         $hebrew = $this->get(route('cars.show', $car).'?locale=he')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<span dir="ltr">›<\/span>/u', $hebrew);
-        $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<span dir="ltr">‹<\/span>/u', $hebrew);
+        $this->assertMatchesRegularExpression('/gallery-nav-prev[^>]*>\s*<svg[^>]*>.*?<path d="M9 6l6 6-6 6"/s', $hebrew);
+        $this->assertMatchesRegularExpression('/gallery-nav-next[^>]*>\s*<svg[^>]*>.*?<path d="M15 6l-6 6 6 6"/s', $hebrew);
+        $this->assertStringContainsString('class="gallery-nav gallery-nav-prev"', $hebrew);
+
+        $home = $this->get('/?locale=ar')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/car-gal-arrow prev[^>]*>\s*<svg[^>]*>.*?<path d="M9 6l6 6-6 6"/s', $home);
+        $this->assertMatchesRegularExpression('/car-gal-arrow next[^>]*>\s*<svg[^>]*>.*?<path d="M15 6l-6 6 6 6"/s', $home);
     }
 
     public function test_admin_can_upload_multiple_photos_at_once(): void

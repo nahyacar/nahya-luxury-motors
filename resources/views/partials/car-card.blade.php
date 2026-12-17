@@ -24,9 +24,13 @@
 
                 @if ($cardImages->count() > 1)
                     <button type="button" class="car-gal-arrow prev" data-car-prev
-                            aria-label="{{ __('ui.car.previous_photo') }}"><span dir="ltr">{{ locale_dir() === 'rtl' ? '›' : '‹' }}</span></button>
+                            aria-label="{{ __('ui.car.previous_photo') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ locale_dir() === 'rtl' ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6' }}"/></svg>
+                    </button>
                     <button type="button" class="car-gal-arrow next" data-car-next
-                            aria-label="{{ __('ui.car.next_photo') }}"><span dir="ltr">{{ locale_dir() === 'rtl' ? '‹' : '›' }}</span></button>
+                            aria-label="{{ __('ui.car.next_photo') }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ locale_dir() === 'rtl' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6' }}"/></svg>
+                    </button>
 
                     <div class="car-gal-dots" aria-label="{{ __('ui.car.gallery') }}">
                         @foreach ($cardImages as $index => $image)
