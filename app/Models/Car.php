@@ -104,7 +104,14 @@ class Car extends Model
         return $query->where(function (Builder $q) use ($term) {
             $q->where('title', 'like', "%{$term}%")
                 ->orWhere('stock_no', 'like', "%{$term}%")
-                ->orWhereHas('brand', fn (Builder $b) => $b->where('name', 'like', "%{$term}%"));
+                ->orWhereHas('brand', function (Builder $b) use ($term) {
+                    $b->where('name', 'like', "%{$term}%")
+                        ->orWhere('name_he', 'like', "%{$term}%");
+                })
+                ->orWhereHas('carModel', function (Builder $m) use ($term) {
+                    $m->where('name', 'like', "%{$term}%")
+                        ->orWhere('name_he', 'like', "%{$term}%");
+                });
         });
     }
 

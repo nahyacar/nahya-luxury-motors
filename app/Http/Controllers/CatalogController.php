@@ -32,10 +32,11 @@ class CatalogController extends Controller
     {
         $filters = $request->only([
             'brand_id', 'body_type', 'transmission', 'fuel_type', 'condition',
-            'year_from', 'year_to', 'min_price', 'max_price', 'search',
+            'year_from', 'year_to', 'min_price', 'max_price', 'search', 'sort',
         ]);
         $filters['min_price'] = parse_number($filters['min_price'] ?? null);
         $filters['max_price'] = parse_number($filters['max_price'] ?? null);
+        $filters['search'] = trim((string) ($filters['search'] ?? '')) ?: null;
         $filters['status'] = 'available';
 
         $cars = Car::with(['brand', 'carModel', 'images'])
@@ -43,6 +44,13 @@ class CatalogController extends Controller
             ->sortBy($request->query('sort'))
             ->paginate(9)
             ->withQueryString();
+
+        $brands = Brand::query()
+            ->whereHas('cars', fn ($query) => $query->where('status', 'available'))
+            ->orderBy('name')
+            ->get();
+
+        $bodyTypes = footer_car_categories();
 
         $featuredBrands = Brand::query()
             ->withCount(['cars as available_cars_count' => fn ($query) => $query->where('status', 'available')])
@@ -56,7 +64,7 @@ class CatalogController extends Controller
             'available' => Car::where('status', 'available')->count(),
         ];
 
-        return view('public.home', compact('cars', 'featuredBrands', 'stats'));
+        return view('public.home', compact('cars', 'brands', 'bodyTypes', 'featuredBrands', 'stats', 'filters'));
     }
 
     public function show(Car $car)

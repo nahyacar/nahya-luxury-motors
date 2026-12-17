@@ -687,6 +687,7 @@ html[data-theme="dark"] .brand-tile:hover { box-shadow: 0 14px 30px rgba(0, 0, 0
 }
 .filter-bar .filter-actions { display: flex; flex-direction: row; gap: 8px; align-items: flex-end; }
 .filter-bar .filter-actions .btn { padding: 11px 16px; white-space: nowrap; flex: 1 1 auto; }
+.inventory-filter { margin-bottom: 30px; }
 
 /* ---------- Inputs ---------- */
 .input, select.input, textarea.input {
