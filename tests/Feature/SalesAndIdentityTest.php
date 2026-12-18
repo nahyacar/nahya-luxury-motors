@@ -215,7 +215,7 @@ class SalesAndIdentityTest extends TestCase
         $this->assertDatabaseCount('sales', 0);
     }
 
-    public function test_returning_a_sold_car_to_available_removes_its_sale(): void
+    public function test_returning_a_sold_car_to_available_cancels_its_sale_with_a_credit_note(): void
     {
         $admin = $this->admin();
         $car = $this->car();
@@ -256,10 +256,22 @@ class SalesAndIdentityTest extends TestCase
 
         $this->assertSame('available', $car->fresh()->status);
         $this->assertSame($customer->id, $sale->customer_id);
-        $this->assertDatabaseMissing('sales', ['id' => $sale->id]);
-        $this->assertDatabaseMissing('payments', ['sale_id' => $sale->id]);
+
+        // Nothing is deleted: the sale is cancelled, kept for the archive,
+        // its payments stay and a credit note is issued against the invoice.
+        $sale->refresh();
+        $this->assertSame('cancelled', $sale->status);
+        $this->assertNotNull($sale->cancelled_at);
+        $this->assertDatabaseHas('payments', ['sale_id' => $sale->id]);
+
+        $creditNote = $sale->documents()->where('type', 'credit_note')->first();
+        $this->assertNotNull($creditNote);
+        $this->assertNotNull($creditNote->parent_id);
+        $this->assertSame('not_required', $creditNote->allocation_status);
+        $this->assertSame('issued', $creditNote->status);
+
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'DELETE',
+            'action' => 'CANCEL',
             'table_name' => 'sales',
             'record_id' => $sale->id,
             'user_name' => $admin->name,

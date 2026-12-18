@@ -10,6 +10,7 @@ use App\Services\ActivityLogger;
 use App\Services\CarInventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class CarController extends Controller
@@ -165,6 +166,9 @@ class CarController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
             'original_price' => ['nullable', 'numeric', 'min:0', 'gt:price'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
+            'purchased_from' => ['nullable', Rule::in(['private', 'dealer', 'auction'])],
+            'purchase_date' => ['nullable', 'date'],
+            'purchase_invoice_no' => ['nullable', 'string', 'max:40'],
             'mileage' => ['nullable', 'integer', 'min:0'],
             'previous_owners' => ['nullable', 'integer', 'min:0', 'max:99'],
             'transmission' => ['required', 'in:automatic,manual'],

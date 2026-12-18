@@ -196,6 +196,7 @@ Fill in:
 1. **Administrator account** — your name, email and a strong password (minimum 8 characters).
 2. **Showroom identity** — showroom name, optional tagline, default language (Hebrew / Arabic; Hebrew pre-selected) and primary accent colour.
 3. **Contact details** — phone, email, city and street address.
+4. **Tax identity** — business type (`עוסק מורשה`, `חברה בע״מ` or `עוסק פטור`) and business number (`ע.מ` / `ח.פ`, 9 digits with check digit). Tax invoices stay disabled until these are saved.
 
 Submit the form. The wizard creates your administrator account, saves all settings, signs you in and opens **Admin → Dashboard**. The `/setup` page is now locked and cannot be reused.
 
@@ -211,6 +212,7 @@ Open **Admin → Settings** to finish branding:
 - **Logos:** upload your own dark/light lockups, square mark and favicon. The package ships with neutral “Luxury Showroom” placeholders; replace them with your real artwork.
 - **Brand colour:** choose one primary accent colour; the rest of the palette is derived automatically.
 - **Contact & hours:** phone, email, city, street address and opening hours for each day.
+- **Tax & business identity:** business type, ע.מ / ח.פ, VAT rate (18% by law) and the allocation-number threshold. The issued Hebrew documents (tax invoice, invoice/receipt, exempt dealer invoice, receipts and credit notes) are listed under **Admin → Documents** with PDF downloads and CSV export. Have your accountant review a sample invoice before going live.
 - **Social links:** paste Instagram, Facebook and TikTok profile URLs or handles. Empty fields hide that icon from the footer.
 - **Test email:** send a test message after entering SMTP details.
 
@@ -320,6 +322,8 @@ Set `SEED_DATABASE=true` once if you want the brand/model catalogue loaded autom
 - [ ] `APP_URL` matches the live HTTPS domain
 - [ ] `/setup` wizard completed; `/setup` now redirects to `/login`
 - [ ] Real showroom name, logo(s), colours, about text and contact details saved
+- [ ] Business type and ע.מ / ח.פ saved in Settings; a sample tax invoice checked by your accountant (`רו״ח`)
+- [ ] Each car's purchase source (`private`, `dealer`, `auction`) and purchase cost recorded so margin VAT is calculated correctly
 - [ ] Default language chosen and tested in Hebrew and Arabic if needed
 - [ ] SMTP configured and test email received
 - [ ] Twilio configured if SMS is required (otherwise `SMS_DRIVER=log` or `none`)
@@ -363,6 +367,8 @@ php artisan view:cache
 | 419 Page Expired | Session storage/cookies are misconfigured; ensure `SESSION_DRIVER=database`, `APP_KEY` is set and `storage/framework/sessions` is writable |
 | Email not received | Run `php artisan config:clear`; use the Settings test-email panel; check spam and `storage/logs/laravel.log` |
 | PDF invoice missing Hebrew text | Ensure `resources/fonts/mpdf/` is present and PHP `gd` is installed |
+| Sale issues only an internal confirmation instead of a tax invoice | Save the business type and ע.מ / ח.פ in **Admin → Settings → Tax & business identity** |
+| Invoice shows a missing allocation-number warning | Enter the 9-digit allocation number from the Israel Tax Authority for business customers on the standard track above the threshold |
 | Setup wizard field validation fails for phone | Use a valid Israeli phone format such as `052-123-4567` or `+972 52 123 4567` |
 | 403 on Settings or Users | Only administrator accounts can open those pages; staff accounts cannot |
 | Large logo upload fails | Increase PHP `upload_max_filesize` / `post_max_size`; favicon max 1 MB, other logos max 4 MB |

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Models\User;
+use App\Rules\BusinessNumber;
 use App\Rules\IsraeliPhone;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
@@ -42,6 +43,11 @@ class SetupController extends Controller
         $request->merge([
             'showroom' => array_merge((array) $request->input('showroom', []), [
                 'phone' => normalize_phone($request->input('showroom.phone')),
+                'business_number' => preg_replace(
+                    '/\D+/',
+                    '',
+                    to_western_digits((string) $request->input('showroom.business_number', ''))
+                ),
             ]),
         ]);
 
@@ -60,6 +66,12 @@ class SetupController extends Controller
             'showroom.email' => ['required', 'email', 'max:120'],
             'showroom.city' => ['required', Rule::in(array_keys(config('showroom.cities', [])))],
             'showroom.address' => ['required', 'string', 'max:200'],
+            'showroom.business_type' => ['required', Rule::in(['licensed', 'company', 'exempt'])],
+            'showroom.business_number' => ['required', 'string', new BusinessNumber],
+        ], [
+            'showroom.business_type.required' => __('ui.validation.business_type_required', [], $request->input('showroom.locale') ?: 'he'),
+            'showroom.business_number.required' => __('ui.validation.business_number_required', [], $request->input('showroom.locale') ?: 'he'),
+            'showroom.business_number.business_number' => __('ui.validation.business_number', [], $request->input('showroom.locale') ?: 'he'),
         ]);
 
         $showroom = $data['showroom'];
@@ -93,6 +105,11 @@ class SetupController extends Controller
                 Setting::put("showroom.{$field}", trim((string) $showroom[$field]));
             }
 
+            Setting::put('tax.business_type', $showroom['business_type']);
+            Setting::put('tax.business_number', trim((string) $showroom['business_number']));
+            Setting::put('tax.vat_rate', '18');
+            Setting::put('tax.allocation_threshold', '5000');
+
             Setting::put('setup.completed_at', now()->toDateTimeString());
 
             return $admin;
@@ -121,6 +138,8 @@ class SetupController extends Controller
                 'name' => showroom_name(),
                 'locale' => $locale,
                 'primary_color' => showroom_primary_color(),
+                'business_type' => showroom_business_type(),
+                'business_number' => showroom_business_number(),
             ],
             'ui.activity.descriptions.setup_completed',
             ['name' => showroom_name()],

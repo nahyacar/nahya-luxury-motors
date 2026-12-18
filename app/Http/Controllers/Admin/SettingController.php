@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Rules\BusinessNumber;
 use App\Rules\IsraeliPhone;
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
@@ -50,7 +51,78 @@ class SettingController extends Controller
             'is_custom' => showroom_has_custom_color(),
         ];
 
-        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social', 'identity', 'colors'));
+        $tax = [
+            'business_type' => showroom_business_type(),
+            'business_number' => showroom_business_number(),
+            'vat_rate' => showroom_vat_rate(),
+            'allocation_threshold' => showroom_allocation_threshold(),
+            'ready' => showroom_tax_ready(),
+        ];
+
+        return view('admin.settings.index', compact('schedule', 'dayNames', 'contact', 'cities', 'social', 'identity', 'colors', 'tax'));
+    }
+
+    /**
+     * Save the showroom's tax identity and VAT settings. These values are
+     * printed on every legal document and gate tax-invoice issuance.
+     */
+    public function updateTax(Request $request)
+    {
+        $request->merge([
+            'tax' => array_merge((array) $request->input('tax', []), [
+                'business_number' => preg_replace(
+                    '/\D+/',
+                    '',
+                    to_western_digits((string) $request->input('tax.business_number', ''))
+                ),
+                'vat_rate' => parse_number($request->input('tax.vat_rate')),
+                'allocation_threshold' => parse_number($request->input('tax.allocation_threshold')),
+            ]),
+        ]);
+
+        $data = $request->validate([
+            'tax' => ['required', 'array'],
+            'tax.business_type' => ['required', Rule::in(['licensed', 'company', 'exempt'])],
+            'tax.business_number' => ['required', 'string', new BusinessNumber],
+            'tax.vat_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            'tax.allocation_threshold' => ['required', 'numeric', 'min:0'],
+        ], [
+            'tax.business_type.required' => __('ui.validation.business_type_required'),
+            'tax.business_number.required' => __('ui.validation.business_number_required'),
+            'tax.business_number.business_number' => __('ui.validation.business_number'),
+        ]);
+
+        $before = [
+            'business_type' => showroom_business_type(),
+            'business_number' => showroom_business_number(),
+            'vat_rate' => showroom_vat_rate(),
+            'allocation_threshold' => showroom_allocation_threshold(),
+        ];
+
+        $after = [
+            'business_type' => $data['tax']['business_type'],
+            'business_number' => (string) $data['tax']['business_number'],
+            'vat_rate' => (float) $data['tax']['vat_rate'],
+            'allocation_threshold' => (float) $data['tax']['allocation_threshold'],
+        ];
+
+        Setting::put('tax.business_type', $after['business_type']);
+        Setting::put('tax.business_number', $after['business_number']);
+        Setting::put('tax.vat_rate', (string) $after['vat_rate']);
+        Setting::put('tax.allocation_threshold', (string) $after['allocation_threshold']);
+
+        ActivityLogger::log(
+            'UPDATE',
+            'settings',
+            'tax',
+            $before,
+            $after,
+            'ui.activity.descriptions.tax_updated',
+        );
+
+        return redirect()
+            ->route('admin.settings.index')
+            ->with('success', __('ui.flash.tax_saved'));
     }
 
     /**

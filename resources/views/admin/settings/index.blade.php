@@ -313,6 +313,63 @@
     </div>
 </form>
 
+<form method="POST" action="{{ route('admin.settings.tax') }}" class="panel" style="margin-top: 20px;">
+    @csrf
+    @method('PUT')
+
+    <div class="flex-between" style="align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+        <div>
+            <h2 style="margin-bottom: 6px;">{{ __('ui.admin.settings.tax_heading') }}</h2>
+            <p class="muted" style="margin-bottom: 16px;">{{ __('ui.admin.settings.tax_desc') }}</p>
+        </div>
+        <span class="badge {{ $tax['ready'] ? 'badge-green' : 'badge-red' }}">
+            {{ $tax['ready'] ? __('ui.admin.settings.tax_ready_badge') : __('ui.admin.settings.tax_missing_badge') }}
+        </span>
+    </div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="tax-business-type">{{ __('ui.admin.settings.tax_business_type') }} *</label>
+            <select id="tax-business-type" name="tax[business_type]" class="input" required>
+                @foreach (['licensed', 'company', 'exempt'] as $type)
+                    <option value="{{ $type }}" @selected(old('tax.business_type', $tax['business_type']) === $type)>
+                        {{ __('ui.tax.business_types.'.$type) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="tax-business-number">{{ __('ui.admin.settings.tax_business_number') }} *</label>
+            <input type="text" id="tax-business-number" name="tax[business_number]" class="input" dir="ltr"
+                   inputmode="numeric" value="{{ old('tax.business_number', $tax['business_number']) }}"
+                   placeholder="000000000" maxlength="12" required>
+            <span class="muted text-sm">{{ __('ui.admin.settings.tax_business_number_hint') }}</span>
+        </div>
+
+        <div class="field">
+            <label for="tax-vat-rate">{{ __('ui.admin.settings.tax_vat_rate') }} *</label>
+            <input type="text" id="tax-vat-rate" name="tax[vat_rate]" class="input number-input" inputmode="decimal"
+                   value="{{ old('tax.vat_rate', rtrim(rtrim(number_format((float) $tax['vat_rate'], 2, '.', ''), '0'), '.')) }}"
+                   data-money required>
+            <span class="muted text-sm">{{ __('ui.admin.settings.tax_vat_rate_hint') }}</span>
+        </div>
+
+        <div class="field">
+            <label for="tax-allocation-threshold">{{ __('ui.admin.settings.tax_allocation_threshold') }} *</label>
+            <input type="text" id="tax-allocation-threshold" name="tax[allocation_threshold]" class="input number-input"
+                   inputmode="numeric" value="{{ old('tax.allocation_threshold', (int) $tax['allocation_threshold']) }}"
+                   data-money required>
+            <span class="muted text-sm">{{ __('ui.admin.settings.tax_allocation_threshold_hint') }}</span>
+        </div>
+    </div>
+
+    <div class="flex-between" style="margin-top: 18px; gap: 12px; flex-wrap: wrap;">
+        <p class="muted text-sm" style="margin: 0; max-width: 640px;">{{ __('ui.admin.settings.tax_notice') }}</p>
+        <button type="submit" class="btn btn-gold">{{ __('ui.admin.settings.tax_save') }}</button>
+    </div>
+</form>
+
 <form method="POST" action="{{ route('admin.settings.test-email') }}" class="panel" style="margin-top: 20px;">
     @csrf
 

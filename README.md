@@ -13,12 +13,12 @@ Every showroom installs its own copy with its own domain and database, then conf
 | Backend | Laravel 12, PHP 8.3, service layer, API resources |
 | Database | MySQL 8 / MariaDB 10.6+ / PostgreSQL with migrations and advanced SQL objects |
 | Public site | Bilingual catalogue (Hebrew / Arabic, Hebrew default) with RTL layout, home-screen search and filters (keyword, brand, body type, max price, sorting), light and dark themes, car gallery, inquiry form, WhatsApp contact and about modal |
-| Admin | Inventory with admin-only license plate lookup (official Israeli Ministry of Transport open data on `data.gov.il`, including engine displacement and horsepower), photo management, customers, sales with split payments, invoices, inquiries, reports, activity log and account management |
-| Branding | First-run `/setup` wizard plus editable showroom name, tagline, about text, logos, primary colour, contact details, hours, default language and social links |
-| Invoices & messages | Automatic Hebrew thank-you email and SMS after a sale, PDF invoice with editable payment stamp, and invoice regeneration from the sales list |
-| Finance & tools | Bilingual finance calculator, accessibility toolbar with statement page, and AI advisor that answers from live inventory (optional OpenAI-compatible key via `ADVISOR_API_KEY`) |
+| Admin | Inventory with admin-only license plate lookup (official Israeli Ministry of Transport open data on `data.gov.il`, including engine displacement and horsepower), photo management, customers, sales with split payments, tax documents registry with CSV export, inquiries, reports, activity log and account management |
+| Branding | First-run `/setup` wizard (including the showroom's tax identity) plus editable showroom name, tagline, about text, logos, primary colour, contact details, hours, default language and social links |
+| Invoices & messages | Automatic Hebrew thank-you email and SMS after a sale, internal Israeli tax documents (tax invoice, tax invoice/receipt, tax invoice for exempt dealers, receipts, credit notes) rendered as a Hebrew PDF with an editable **שולם** stamp, and document regeneration from the sales list |
+| Finance & tools | Bilingual finance calculator, VAT tracks (standard, margin, exempt) with allocation numbers, accessibility toolbar with statement page, and AI advisor that answers from live inventory (optional OpenAI-compatible key via `ADVISOR_API_KEY`) |
 | API | REST endpoints under `/api/v1`, Sanctum bearer tokens, OpenAPI contract in `docs/api` |
-| Testing | 195 automated feature tests (1275 assertions) |
+| Testing | 213 automated feature tests (2052 assertions) |
 | Packaging | Dockerfile, Render + Supabase free-tier deployment guidance and no external CDN requirement |
 
 ---
@@ -92,8 +92,9 @@ On a fresh database, visiting `/login` redirects to `/setup`, which asks for:
 - Showroom name, optional tagline and default language (Hebrew or Arabic; Hebrew pre-selected)
 - Primary accent colour
 - Contact phone, email, city and street address
+- Business type (`עוסק מורשה`, `חברה בע״מ` or `עוסק פטור`) and business number (`ע.מ` / `ח.פ`, 9 digits with check digit)
 
-When submitted, the wizard creates the administrator account, signs you in, stores all settings and records `setup.completed_at`. The wizard is then permanently locked and `/setup` redirects to `/login`. All of these values can be changed later from **Admin → Settings**.
+When submitted, the wizard creates the administrator account, signs you in, stores all settings (including the tax identity with default 18% VAT and 5,000 ₪ allocation threshold) and records `setup.completed_at`. The wizard is then permanently locked and `/setup` redirects to `/login`. All of these values can be changed later from **Admin → Settings**.
 
 ---
 
@@ -107,6 +108,7 @@ Sign in and open **Admin → Settings**. Only administrators (`admin` role) can 
 | Logos | Upload your own dark-background and light-background lockups, square mark and favicon with live previews; reset any asset to the bundled placeholder |
 | Brand colour | One primary accent colour; lighter, darker, text-safe and document shades are derived automatically while the navy hero and footer sections stay intact |
 | Contact & hours | Phone, email, city and street address, plus opening hours for each day |
+| Tax & business identity | Business type (`עוסק מורשה`, `חברה בע״מ`, `עוסק פטור`), business number (`ע.מ` / `ח.פ`), VAT rate (18% by law since 1.1.2025) and allocation-number threshold (default 5,000 ₪ before VAT). Tax invoices are disabled until a valid business type and number are saved |
 | Social links | Instagram, Facebook and TikTok profile links or handles; an empty field hides that icon, and links open in a new tab |
 | Test email | Send a test message to verify your SMTP settings before going live |
 
@@ -151,13 +153,33 @@ The login form accepts either the email address or the username (case-insensitiv
 
 ## Post-sale invoices and thank-you messages
 
-Every completed sale automatically sends the customer a **Hebrew** thank-you email and SMS. The email includes the sale invoice as a PDF attachment, and the same PDF can be downloaded or regenerated from the invoice number in **Admin → Sales**.
+Every completed sale automatically sends the customer a **Hebrew** thank-you email and SMS, and issues the appropriate Hebrew legal document inside the showroom app. The email includes the sale invoice as a PDF attachment, and the same PDF can be downloaded or regenerated from the invoice number in **Admin → Sales**.
 
 - Invoices use bundled open fonts: **Selawik** (Latin) and **Noto Sans Hebrew** (Hebrew) under the SIL Open Font License; `resources/fonts/mpdf/OFL.txt` contains the licence.
 - Arabic customer names are shaped correctly in the PDF.
-- The payment stamp (e.g. “שולם” / paid) is rendered as an image and can be replaced later without touching the layout.
+- Paid documents show a **שולם** stamp rendered as an image; you can replace its artwork without touching the layout.
 - Message failures are logged and never block the sale.
 - The PDF invoice, email and SMS all use the showroom name, tagline, logo, colours, address, phone and email from Settings.
+
+### Israeli tax documents
+
+The showroom app itself issues the legal documents — no external provider is required:
+
+| Document | When it is issued |
+|---|---|
+| `חשבונית מס/קבלה` (`tax_invoice_receipt`) | Sale paid in full at signing (standard or margin track) |
+| `חשבונית מס` (`tax_invoice`) | Sale with partial payments; one `קבלה` receipt is issued for each payment |
+| `חשבונית עסקה` (`business_invoice`) | Sale by an exempt dealer (`עוסק פטור`); receipts are issued per payment |
+| `קבלה` (`receipt`) | Each payment recorded against a `חשבונית מס` or `חשבונית עסקה` |
+| `תעודת זיכוי` (`credit_note`) | Cancelling a sale or returning a sold car to stock; linked to the original cancelled document |
+| `אישור מכירה` (`sale_confirmation`) | Internal-only fallback while the tax identity is not configured; no receipts and no tax invoice |
+
+- **Tax tracks:** standard (`18%` VAT included in the price), margin (VAT on the profit only, for cars bought from a private seller; requires a purchase cost), and exempt (zero VAT for an exempt dealer). The track is chosen for each car from its purchase source (`purchased_from`: private seller, dealer or auction), and a car's `cost_price` / purchase date / purchase invoice number are stored in the inventory form.
+- **Allocation numbers:** for a business customer on the standard track whose net taxable amount exceeds the threshold (default 5,000 ₪ before VAT), a 9-digit allocation number from the Israel Tax Authority is required. If it is not entered yet the document is issued with a clear "allocation number required" warning; the number can be entered when recording the sale. Margin-track buyers cannot deduct input VAT, so no allocation number is required.
+- **Numbering and immutability:** each document is numbered gap-free per year and type (`YYYY-NNNNNN`, `E-…`, `R-…`, `C-…`, `S-…`). Issued documents store immutable seller, customer and vehicle snapshots (including the admin-only license plate in the document snapshot) and cannot be edited or deleted. Cancellation marks the original as cancelled and issues a credit note dated on the cancellation date.
+- **Documents registry:** **Admin → Documents** lists all issued documents with filters by type, status, month, date range and search, VAT totals, allocation warnings, a Hebrew PDF original and copy, and an accountant-friendly CSV export (UTF-8 with BOM, business name/number columns and cancellation status).
+- **Legacy invoices:** sales and invoices created before this feature keep their original numbers and data. An administrator can issue a proper tax document for such a sale from the sales list, dated on the day of issuance.
+- **Before going live:** have your accountant (`רו״ח`) review a sample invoice and the showroom's tax configuration. This software is not a substitute for professional tax advice.
 
 ---
 
@@ -173,6 +195,10 @@ All customisation is stored in the `settings` table under these keys:
 | `showroom.about.{he,ar}` | About text per language |
 | `showroom.primary_color` | Primary accent colour (`#rrggbb`) |
 | `showroom.phone`, `showroom.email`, `showroom.city`, `showroom.address` | Contact details |
+| `tax.business_type` | Business type: `licensed` (עוסק מורשה), `company` (חברה בע״מ) or `exempt` (עוסק פטור) |
+| `tax.business_number` | 9-digit ע.מ / ח.פ validated with Israeli check digit |
+| `tax.vat_rate` | VAT percentage (default `18`) |
+| `tax.allocation_threshold` | Net taxable threshold above which a business customer on the standard track needs an allocation number (default `5000`) |
 | `working_hours.0` … `working_hours.6` | Opening hours overrides per weekday |
 | `brand.dark`, `brand.light`, `brand.mark`, `brand.favicon` | Uploaded logo paths; empty falls back to bundled placeholders |
 | `social.instagram`, `social.facebook`, `social.tiktok` | Social profile URLs; empty hides the icon |
@@ -218,7 +244,7 @@ curl "http://127.0.0.1:8100/api/v1/cars?sort=price_asc&max_price=1200000&locale=
 │   ├── Http/Middleware/            Role, locale and audit context middleware
 │   ├── Models/                     Eloquent models and query scopes
 │   ├── Notifications/              Sale thank-you email/SMS notification
-│   └── Services/                   Sale service, invoice PDF, activity logger
+│   └── Services/                   Sale service, tax calculator, document issuer/numberer/PDF, activity logger
 ├── config/                         Laravel and showroom configuration
 ├── database/
 │   ├── migrations/                 Schema and SQL objects (MySQL/MariaDB/PostgreSQL)
@@ -261,7 +287,7 @@ Create a separate test database (default name in `phpunit.xml` is `luxury_showro
 php artisan test
 ```
 
-Expected result: **195 passed, 1275 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
+Expected result: **213 passed, 2052 assertions**. Adjust `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` in `phpunit.xml` or your local `.env` if your test database differs.
 
 ---
 

@@ -605,6 +605,12 @@ components:
         national_id: { type: string, example: '034567891', description: '9-digit Israeli ID used to find the customer' }
         sale_price: { type: number, example: 490000 }
         discount: { type: number, example: 10000 }
+        vat_track: { type: string, enum: [standard, margin, exempt], description: 'Optional VAT track; defaults from the car purchase source (margin for a private-seller car with a recorded cost, otherwise standard). Exempt dealers always issue exempt documents' }
+        purchase_price: { type: number, description: 'Purchase cost used for the margin track; falls back to the car cost_price' }
+        customer_type: { type: string, enum: [private, business], description: 'Defaults from the customer record' }
+        business_name: { type: string, description: 'Required when customer_type is business' }
+        business_number: { type: string, example: '034567891', description: '9-digit Israeli ע.מ / ח.פ with check digit; required when customer_type is business' }
+        allocation_number: { type: string, example: '123456789', pattern: '^\d{9}$', description: 'Israel Tax Authority allocation number for business customers on the standard track above the threshold' }
         payment_method: { type: string, enum: [cash, bank_transfer, check, installment, financing, card], description: 'Legacy single method; ignored when payments are sent' }
         payments:
           type: array
@@ -639,9 +645,26 @@ components:
         total_amount: { type: number }
         payment_method: { type: string }
         payment_status: { type: string, enum: [paid, partial, pending] }
+        status: { type: string, enum: [completed, cancelled] }
+        vat_track: { type: string, enum: [standard, margin, exempt, none] }
         payments:
           type: array
           items: { $ref: '#/components/schemas/Payment' }
+        documents:
+          type: array
+          description: Legal documents issued for the sale (the license plate is never exposed by the API)
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              type: { type: string, enum: [tax_invoice, tax_invoice_receipt, business_invoice, receipt, credit_note, sale_confirmation] }
+              number: { type: string, example: '2026-000001' }
+              gross_total: { type: number }
+              net_total: { type: number }
+              vat_amount: { type: number }
+              allocation_status: { type: string, enum: [not_required, provided, missing] }
+              issued_at: { type: string, format: date-time }
+              is_cancelled: { type: boolean }
         sale_date: { type: string, format: date }
     Error:
       type: object

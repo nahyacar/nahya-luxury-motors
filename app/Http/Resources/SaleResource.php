@@ -23,6 +23,8 @@ class SaleResource extends JsonResource
             'total_amount' => (float) $this->total_amount,
             'payment_method' => $this->payment_method,
             'payment_status' => $this->payment_status,
+            'status' => $this->status,
+            'vat_track' => $this->vat_track,
             'sale_date' => $this->sale_date?->toDateString(),
             'notes' => $this->notes,
             'payments' => $this->whenLoaded('payments', fn () => $this->payments->map(fn ($payment) => [
@@ -31,6 +33,17 @@ class SaleResource extends JsonResource
                 'method' => $payment->method,
                 'reference' => $payment->reference,
                 'paid_at' => $payment->paid_at?->toIso8601String(),
+            ])),
+            'documents' => $this->whenLoaded('documents', fn () => $this->documents->map(fn ($document) => [
+                'id' => $document->id,
+                'type' => $document->type,
+                'number' => $document->number_display,
+                'gross_total' => (float) $document->gross_total,
+                'net_total' => (float) $document->net_total,
+                'vat_amount' => (float) $document->vat_amount,
+                'allocation_status' => $document->allocation_status,
+                'issued_at' => $document->issued_at?->toIso8601String(),
+                'is_cancelled' => $document->isCancelled(),
             ])),
         ];
     }

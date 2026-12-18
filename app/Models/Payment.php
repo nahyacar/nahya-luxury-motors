@@ -9,7 +9,7 @@ class Payment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['sale_id', 'amount', 'method', 'reference', 'paid_at'];
+    protected $fillable = ['sale_id', 'amount', 'method', 'reference', 'receipt_document_id', 'paid_at'];
 
     protected function casts(): array
     {
@@ -22,5 +22,10 @@ class Payment extends Model
     public function sale()
     {
         return $this->belongsTo(Sale::class);
+    }
+
+    public function receipt()
+    {
+        return $this->belongsTo(Document::class, 'receipt_document_id');
     }
 }

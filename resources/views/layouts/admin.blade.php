@@ -35,6 +35,7 @@
             <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">📊 {{ __('ui.admin.dashboard.heading') }}</a>
             <a href="{{ route('admin.cars.index') }}" class="{{ request()->routeIs('admin.cars.*') ? 'active' : '' }}">🚗 {{ __('ui.admin.cars.heading') }}</a>
             <a href="{{ route('admin.sales.index') }}" class="{{ request()->routeIs('admin.sales.*') ? 'active' : '' }}">🧾 {{ __('ui.admin.sales.heading') }}</a>
+            <a href="{{ route('admin.documents.index') }}" class="{{ request()->routeIs('admin.documents.*') ? 'active' : '' }}">📄 {{ __('ui.admin.documents.heading') }}</a>
             <a href="{{ route('admin.customers.index') }}" class="{{ request()->routeIs('admin.customers.*') ? 'active' : '' }}">👥 {{ __('ui.admin.customers.heading') }}</a>
             <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
                 <span>📅 {{ __('ui.admin.bookings.heading') }}</span>

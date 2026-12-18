@@ -110,6 +110,31 @@
             </div>
 
             <div class="field">
+                <label for="car-purchased-from">{{ __('ui.admin.form.purchased_from') }}</label>
+                <select id="car-purchased-from" name="purchased_from" class="input">
+                    @foreach (['private', 'dealer', 'auction'] as $value)
+                        <option value="{{ $value }}" @selected(old('purchased_from', $car->purchased_from ?? 'dealer') === $value)>
+                            {{ __('ui.enums.purchased_from.'.$value) }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.admin.form.purchased_from_hint') }}</p>
+            </div>
+
+            <div class="field">
+                <label for="car-purchase-date">{{ __('ui.admin.form.purchase_date') }}</label>
+                <input type="date" id="car-purchase-date" name="purchase_date" class="input"
+                       value="{{ old('purchase_date', $car->purchase_date?->format('Y-m-d')) }}">
+            </div>
+
+            <div class="field">
+                <label for="car-purchase-invoice">{{ __('ui.admin.form.purchase_invoice_no') }}</label>
+                <input type="text" id="car-purchase-invoice" name="purchase_invoice_no" class="input"
+                       value="{{ old('purchase_invoice_no', $car->purchase_invoice_no) }}" maxlength="40"
+                       placeholder="{{ __('ui.admin.form.purchase_invoice_no_placeholder') }}">
+            </div>
+
+            <div class="field">
                 <label>{{ __('ui.admin.form.previous_owners') }}</label>
                 <input type="number" name="previous_owners" class="input" value="{{ old('previous_owners', $car->previous_owners) }}" min="0" max="99" placeholder="0">
                 <p class="muted text-sm" style="margin-top: 6px;">{{ __('ui.admin.form.previous_owners_hint') }}</p>

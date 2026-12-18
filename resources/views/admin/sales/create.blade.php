@@ -11,6 +11,15 @@
         <a href="{{ route('admin.sales.index') }}" class="btn btn-outline">{{ __('ui.admin.sales.back') }}</a>
     </div>
 
+    @php
+        $taxReady = showroom_tax_ready();
+        $businessType = showroom_business_type();
+        $isExemptDealer = $businessType === 'exempt';
+        $vatRate = showroom_vat_rate();
+        $allocationThreshold = showroom_allocation_threshold();
+        $currency = config('app.currency.symbol', '₪');
+    @endphp
+
     @if ($cars->isEmpty())
         <div class="alert alert-error">{{ __('ui.admin.sales.no_cars') }}</div>
     @endif
@@ -26,6 +35,8 @@
                     @foreach ($cars as $car)
                         <option value="{{ $car->id }}"
                                 data-price="{{ (float) $car->price }}"
+                                data-purchased-from="{{ $car->purchased_from }}"
+                                data-cost-price="{{ $car->cost_price }}"
                                 @selected(old('car_id') == $car->id)>
                             {{ $car->title }} — {{ $car->stock_no }} ({{ money($car->price) }})
                         </option>
@@ -113,6 +124,100 @@
             </div>
 
             <div class="field span-3">
+                <div class="panel" style="margin: 0; background: var(--bg-soft);">
+                    <h3 style="margin-bottom: 10px;">{{ __('ui.admin.sales.tax_section') }}</h3>
+                    <p class="muted text-sm" style="margin-bottom: 12px;">{{ __('ui.admin.sales.tax_section_hint') }}</p>
+
+                    @if (! $taxReady)
+                        <div class="alert alert-error" style="margin-bottom: 12px;">
+                            {{ __('ui.admin.sales.tax_not_ready') }}
+                            @if (auth()->user()->isAdmin())
+                                <a href="{{ route('admin.settings.index') }}" style="text-decoration: underline;">{{ __('ui.admin.sales.tax_not_ready_link') }}</a>
+                            @endif
+                        </div>
+                    @elseif ($isExemptDealer)
+                        <p class="text-sm" style="margin-bottom: 12px; color: var(--gold);">{{ __('ui.admin.sales.exempt_note') }}</p>
+                    @endif
+
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="field" id="vat-track-field">
+                            <label for="vat_track">{{ __('ui.admin.sales.vat_track') }}</label>
+                            <select name="vat_track" id="vat_track" class="input" @disabled($isExemptDealer)>
+                                @if ($isExemptDealer)
+                                    <option value="exempt" selected>{{ __('ui.tax.tracks.exempt') }}</option>
+                                @else
+                                    <option value="standard" @selected(old('vat_track', 'standard') === 'standard')>{{ __('ui.tax.tracks.standard') }}</option>
+                                    <option value="margin" @selected(old('vat_track') === 'margin')>{{ __('ui.tax.tracks.margin') }}</option>
+                                @endif
+                            </select>
+                            @if ($isExemptDealer)
+                                <input type="hidden" name="vat_track" value="exempt">
+                            @endif
+                            <span class="muted text-sm">{{ __('ui.admin.sales.vat_track_hint') }}</span>
+                        </div>
+
+                        <div class="field" id="purchase-price-field" @if (old('vat_track') !== 'margin') hidden @endif>
+                            <label for="purchase_price">{{ __('ui.admin.sales.purchase_price') }}</label>
+                            <input type="text" inputmode="numeric" name="purchase_price" id="purchase_price"
+                                   class="input number-input" value="{{ old('purchase_price') }}" data-money>
+                            <span class="muted text-sm">{{ __('ui.admin.sales.purchase_price_hint') }}</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="customer_type">{{ __('ui.admin.sales.customer_type') }}</label>
+                            <select name="customer_type" id="customer_type" class="input">
+                                <option value="private" @selected(old('customer_type', 'private') === 'private')>{{ __('ui.admin.sales.entity_private') }}</option>
+                                <option value="business" @selected(old('customer_type') === 'business')>{{ __('ui.admin.sales.entity_business') }}</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="allocation_number">{{ __('ui.admin.sales.allocation_number') }}</label>
+                            <input type="text" inputmode="numeric" name="allocation_number" id="allocation_number"
+                                   class="input" value="{{ old('allocation_number') }}" dir="ltr" maxlength="9">
+                            <span class="muted text-sm">{{ __('ui.admin.sales.allocation_number_hint', ['threshold' => money($allocationThreshold)]) }}</span>
+                        </div>
+
+                        <div class="field business-field" id="business-name-field" @if (old('customer_type') !== 'business') hidden @endif>
+                            <label for="business_name">{{ __('ui.admin.sales.business_name') }}</label>
+                            <input type="text" name="business_name" id="business_name" class="input"
+                                   value="{{ old('business_name') }}" maxlength="160" autocomplete="off">
+                        </div>
+
+                        <div class="field business-field" id="business-number-field" @if (old('customer_type') !== 'business') hidden @endif>
+                            <label for="business_number">{{ __('ui.admin.sales.business_number') }}</label>
+                            <input type="text" inputmode="numeric" name="business_number" id="business_number"
+                                   class="input" value="{{ old('business_number') }}" dir="ltr" maxlength="9"
+                                   placeholder="{{ __('ui.admin.sales.business_number_placeholder') }}">
+                            <span class="muted text-sm">{{ __('ui.admin.sales.business_fields_hint') }}</span>
+                        </div>
+
+                        <div class="field span-2" id="allocation-warning" hidden>
+                            <span class="badge badge-amber">{{ __('ui.admin.sales.allocation_required_warning') }}</span>
+                        </div>
+
+                        <div class="field span-2">
+                            <div class="payment-summary" style="margin-top: 2px;">
+                                <div>
+                                    <span class="muted">{{ __('ui.admin.sales.before_vat') }}</span>
+                                    <strong id="net-preview">{{ money(0) }}</strong>
+                                </div>
+                                <div>
+                                    <span class="muted" id="vat-label">{{ __('ui.admin.sales.vat_amount', ['rate' => rtrim(rtrim(number_format($vatRate, 2, '.', ''), '0'), '.')]) }}</span>
+                                    <strong id="vat-preview">{{ money(0) }}</strong>
+                                </div>
+                                <div id="margin-preview-wrap" hidden>
+                                    <span class="muted">{{ __('ui.admin.sales.margin_profit') }}</span>
+                                    <strong id="margin-preview">{{ money(0) }}</strong>
+                                </div>
+                            </div>
+                            <p class="muted text-sm" style="margin-top: 8px;">{{ __('ui.admin.sales.tax_ready') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field span-3">
                 <label>{{ __('ui.admin.sales.notes') }}</label>
                 <textarea name="notes" class="input" rows="3">{{ old('notes') }}</textarea>
             </div>
@@ -148,6 +253,11 @@
 
     <script>
         const currency = @json(config('app.currency.symbol', '₪'));
+        const vatRate = @json((float) $vatRate);
+        const allocationThreshold = @json((float) $allocationThreshold);
+        const taxReady = @json($taxReady);
+        const isExemptDealer = @json($isExemptDealer);
+        const vatLabelTemplate = @json(__('ui.admin.sales.vat_amount', ['rate' => '__RATE__']));
         const confirmDeletePayment = @json(__('ui.admin.sales.confirm_delete_payment'));
         const template = document.getElementById('payment-template');
         const list = document.getElementById('payments-list');
@@ -212,6 +322,69 @@
             document.getElementById('total-preview').textContent = money(total);
             document.getElementById('paid-preview').textContent = money(paid);
             document.getElementById('remaining-preview').textContent = money(Math.max(0, total - paid));
+            updateTaxPreview(total);
+        }
+
+        function updateTaxPreview(total) {
+            const trackSelect = document.getElementById('vat_track');
+            const customerSelect = document.getElementById('customer_type');
+            const purchaseField = document.getElementById('purchase-price-field');
+            const purchaseInput = document.getElementById('purchase_price');
+            const marginWrap = document.getElementById('margin-preview-wrap');
+
+            const selectedTrack = isExemptDealer ? 'exempt' : (trackSelect ? trackSelect.value : 'standard');
+            const effectiveTrack = taxReady ? selectedTrack : 'none';
+
+            if (purchaseField) {
+                purchaseField.hidden = effectiveTrack !== 'margin';
+            }
+            if (marginWrap) {
+                marginWrap.hidden = effectiveTrack !== 'margin';
+            }
+
+            const purchase = purchaseInput ? numberValue(purchaseInput.value) : 0;
+            let net = total;
+            let vat = 0;
+            let margin = 0;
+
+            if (effectiveTrack === 'standard') {
+                net = total / (1 + vatRate / 100);
+                vat = total - net;
+            } else if (effectiveTrack === 'margin') {
+                margin = Math.max(0, total - purchase);
+                net = margin / (1 + vatRate / 100);
+                vat = margin - net;
+            }
+
+            const vatLabel = document.getElementById('vat-label');
+            if (vatLabel) {
+                vatLabel.textContent = vatLabelTemplate.replace('__RATE__', String(Number(vatRate.toFixed(2))));
+            }
+
+            document.getElementById('net-preview').textContent = money(Math.round(net * 100) / 100);
+            document.getElementById('vat-preview').textContent = money(Math.round(vat * 100) / 100);
+            const marginPreview = document.getElementById('margin-preview');
+            if (marginPreview) {
+                marginPreview.textContent = money(Math.round(margin * 100) / 100);
+            }
+
+            const customerType = customerSelect ? customerSelect.value : 'private';
+            document.querySelectorAll('.business-field').forEach(field => {
+                field.hidden = customerType !== 'business';
+            });
+
+            const warning = document.getElementById('allocation-warning');
+            const allocation = document.getElementById('allocation_number');
+            const allocationDigits = allocation ? digits(allocation.value).replace(/\D/g, '') : '';
+            const allocationRequired = taxReady
+                && ! isExemptDealer
+                && customerType === 'business'
+                && effectiveTrack === 'standard'
+                && net > allocationThreshold;
+
+            if (warning) {
+                warning.hidden = ! (allocationRequired && allocationDigits.length !== 9);
+            }
         }
 
         const carSelect = document.getElementById('car_id');
@@ -230,8 +403,36 @@
             if (option && option.dataset.price) {
                 priceInput.value = formatNumber(option.dataset.price);
             }
+
+            const trackSelect = document.getElementById('vat_track');
+            const purchaseInput = document.getElementById('purchase_price');
+
+            if (! isExemptDealer && trackSelect) {
+                const useMargin = option && option.dataset.purchasedFrom === 'private' && option.dataset.costPrice !== '';
+                trackSelect.value = useMargin ? 'margin' : 'standard';
+
+                if (purchaseInput) {
+                    purchaseInput.value = useMargin ? formatNumber(option.dataset.costPrice) : '';
+                }
+            }
+
             updateTotals();
         });
+
+        const vatTrackSelect = document.getElementById('vat_track');
+        if (vatTrackSelect) {
+            vatTrackSelect.addEventListener('change', () => {
+                const purchaseInput = document.getElementById('purchase_price');
+                const option = carSelect.selectedOptions[0];
+                if (vatTrackSelect.value === 'margin' && purchaseInput && ! purchaseInput.value && option && option.dataset.costPrice) {
+                    purchaseInput.value = formatNumber(option.dataset.costPrice);
+                }
+                updateTotals();
+            });
+        }
+
+        document.getElementById('customer_type').addEventListener('change', updateTotals);
+        document.getElementById('allocation_number').addEventListener('input', updateTotals);
 
         document.getElementById('add-payment').addEventListener('click', () => addPaymentRow());
 
@@ -259,6 +460,21 @@
             lookupResult.hidden = false;
             lookupResult.className = 'lookup-result found';
             lookupResult.textContent = customer.full_name + ' — ' + (customer.phone || '');
+
+            const typeSelect = document.getElementById('customer_type');
+            const businessName = document.getElementById('business_name');
+            const businessNumber = document.getElementById('business_number');
+
+            if (typeSelect) {
+                typeSelect.value = customer.entity_type === 'business' ? 'business' : 'private';
+            }
+            if (businessName) {
+                businessName.value = customer.business_name || '';
+            }
+            if (businessNumber) {
+                businessNumber.value = customer.business_number || '';
+            }
+            updateTotals();
         }
 
         function requireQuickAdd() {

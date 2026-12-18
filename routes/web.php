@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CarImageController as AdminCarImageController;
 use App\Http\Controllers\Admin\CarLookupController as AdminCarLookupController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SaleController as AdminSaleController;
 use App\Http\Controllers\Admin\SettingController;
@@ -66,6 +67,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
     Route::get('sales/create', [AdminSaleController::class, 'create'])->name('sales.create');
     Route::post('sales', [AdminSaleController::class, 'store'])->name('sales.store');
     Route::get('sales/{sale}/invoice', [AdminSaleController::class, 'invoice'])->name('sales.invoice');
+    Route::post('sales/{sale}/payments', [AdminSaleController::class, 'storePayment'])->name('sales.payments.store');
+    Route::post('sales/{sale}/cancel', [AdminSaleController::class, 'cancel'])->name('sales.cancel');
+    Route::post('sales/{sale}/issue-document', [AdminSaleController::class, 'issueDocument'])->name('sales.issue-document');
+
+    Route::get('documents', [AdminDocumentController::class, 'index'])->name('documents.index');
+    Route::get('documents/export', [AdminDocumentController::class, 'export'])->name('documents.export');
+    Route::get('documents/{document}/pdf', [AdminDocumentController::class, 'pdf'])->name('documents.pdf');
 
     Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
     Route::post('customers', [AdminCustomerController::class, 'store'])->name('customers.store');
@@ -90,6 +98,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.web', 'audit.
         Route::put('settings/colors', [SettingController::class, 'updateColors'])->name('settings.colors');
         Route::put('settings/logos', [SettingController::class, 'updateLogos'])->name('settings.logos');
         Route::put('settings/social', [SettingController::class, 'updateSocial'])->name('settings.social');
+        Route::put('settings/tax', [SettingController::class, 'updateTax'])->name('settings.tax');
         Route::post('settings/test-email', [SettingController::class, 'sendTestEmail'])->name('settings.test-email');
 
         Route::get('users', [AdminUserController::class, 'index'])->name('users.index');

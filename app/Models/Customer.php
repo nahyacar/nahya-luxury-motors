@@ -15,6 +15,9 @@ class Customer extends Model
 
     protected $fillable = [
         'full_name',
+        'entity_type',
+        'business_name',
+        'business_number',
         'email',
         'phone',
         'national_id',
@@ -22,6 +25,11 @@ class Customer extends Model
         'address',
         'notes',
     ];
+
+    public function isBusiness(): bool
+    {
+        return $this->entity_type === 'business';
+    }
 
     protected function phone(): Attribute
     {

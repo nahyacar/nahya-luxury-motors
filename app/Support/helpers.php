@@ -1104,3 +1104,89 @@ if (! function_exists('working_schedule_lines')) {
         return $lines;
     }
 }
+
+if (! function_exists('showroom_business_type')) {
+    /**
+     * The showroom's VAT registration type: licensed (עוסק מורשה),
+     * company (חברה בע״מ) or exempt (עוסק פטור).
+     */
+    function showroom_business_type(): string
+    {
+        $value = Setting::get('tax.business_type', 'licensed');
+
+        return in_array($value, ['licensed', 'company', 'exempt'], true) ? $value : 'licensed';
+    }
+}
+
+if (! function_exists('showroom_business_number')) {
+    /**
+     * The registered business number (ע.מ / ח.פ). While it is empty the
+     * showroom cannot issue a tax invoice and gets a sale confirmation only.
+     */
+    function showroom_business_number(): string
+    {
+        return trim((string) Setting::get('tax.business_number', ''));
+    }
+}
+
+if (! function_exists('showroom_business_number_label')) {
+    /**
+     * The label for the business number: ח.פ for a company, ע.מ otherwise.
+     */
+    function showroom_business_number_label(): string
+    {
+        return showroom_business_type() === 'company' ? 'ח.פ' : 'ע.מ';
+    }
+}
+
+if (! function_exists('showroom_tax_ready')) {
+    /**
+     * Whether the showroom has the details needed to issue a tax document.
+     */
+    function showroom_tax_ready(): bool
+    {
+        return showroom_business_number() !== '';
+    }
+}
+
+if (! function_exists('showroom_is_exempt')) {
+    function showroom_is_exempt(): bool
+    {
+        return showroom_business_type() === 'exempt';
+    }
+}
+
+if (! function_exists('showroom_vat_rate')) {
+    /**
+     * The VAT rate in percent. 18% since 1 January 2025.
+     */
+    function showroom_vat_rate(): float
+    {
+        $rate = (float) Setting::get('tax.vat_rate', '18');
+
+        return ($rate > 0 && $rate <= 100) ? $rate : 18.0;
+    }
+}
+
+if (! function_exists('showroom_allocation_threshold')) {
+    /**
+     * The taxable amount above which a business customer needs an allocation
+     * number. The statutory ceiling has been 5,000 ₪ since 1 June 2026.
+     */
+    function showroom_allocation_threshold(): float
+    {
+        $threshold = Setting::get('tax.allocation_threshold');
+
+        if ($threshold === null || trim($threshold) === '') {
+            return 5000.0;
+        }
+
+        $parsed = parse_number($threshold);
+
+        if ($parsed === null) {
+            return 5000.0;
+        }
+
+        return max(0.0, (float) $parsed);
+    }
+}

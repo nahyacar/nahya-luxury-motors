@@ -178,6 +178,32 @@
                     <p class="muted text-sm" style="margin-top: 10px;">{{ __('ui.setup.address_hint') }}</p>
                 </section>
 
+                <section class="setup-section">
+                    <h2>{{ __('ui.setup.tax_heading') }}</h2>
+                    <p class="muted">{{ __('ui.setup.tax_desc') }}</p>
+
+                    <div class="setup-grid">
+                        <div class="field">
+                            <label for="setup-business-type">{{ __('ui.setup.business_type') }} *</label>
+                            <select id="setup-business-type" name="showroom[business_type]" class="input" required>
+                                @foreach (['licensed', 'company', 'exempt'] as $type)
+                                    <option value="{{ $type }}" @selected(old('showroom.business_type', 'licensed') === $type)>
+                                        {{ __('ui.tax.business_types.'.$type) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="setup-business-number">{{ __('ui.setup.business_number') }} *</label>
+                            <input type="text" id="setup-business-number" name="showroom[business_number]" class="input"
+                                   value="{{ old('showroom.business_number') }}" dir="ltr" inputmode="numeric"
+                                   placeholder="000000000" maxlength="12" required>
+                            <span class="muted text-sm">{{ __('ui.setup.business_number_hint') }}</span>
+                        </div>
+                    </div>
+                </section>
+
                 <button type="submit" class="btn btn-gold btn-block" style="margin-top: 22px;">
                     {{ __('ui.setup.submit') }}
                 </button>

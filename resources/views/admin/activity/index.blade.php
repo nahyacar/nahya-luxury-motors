@@ -135,7 +135,7 @@
                         <span class="badge {{ match (strtoupper($log->action)) {
                             'CREATE', 'SALE' => 'badge-green',
                             'UPDATE' => 'badge-blue',
-                            'DELETE' => 'badge-red',
+                            'DELETE', 'CANCEL' => 'badge-red',
                             'LOGIN', 'LOGOUT' => 'badge-amber',
                             default => 'badge-muted',
                         } }}">

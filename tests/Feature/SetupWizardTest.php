@@ -31,6 +31,8 @@ class SetupWizardTest extends TestCase
                 'email' => 'hello@danamotors.example',
                 'city' => 'herzliya',
                 'address' => '5 Hertsliya Road',
+                'business_type' => 'licensed',
+                'business_number' => '034567891',
             ],
         ], $overrides);
     }
@@ -50,6 +52,8 @@ class SetupWizardTest extends TestCase
             ->assertSee('name="showroom[locale]"', false)
             ->assertSee('name="showroom[primary_color]"', false)
             ->assertSee('name="showroom[phone]"', false)
+            ->assertSee('name="showroom[business_type]"', false)
+            ->assertSee('name="showroom[business_number]"', false)
             ->assertSee(route('setup.store'), false);
 
         $this->get(route('setup.show').'?locale=ar')
@@ -87,6 +91,11 @@ class SetupWizardTest extends TestCase
         $this->assertSame('hello@danamotors.example', Setting::get('showroom.email'));
         $this->assertSame('herzliya', Setting::get('showroom.city'));
         $this->assertSame('5 Hertsliya Road', Setting::get('showroom.address'));
+        $this->assertSame('licensed', Setting::get('tax.business_type'));
+        $this->assertSame('034567891', Setting::get('tax.business_number'));
+        $this->assertSame('18', Setting::get('tax.vat_rate'));
+        $this->assertSame('5000', Setting::get('tax.allocation_threshold'));
+        $this->assertTrue(showroom_tax_ready());
 
         $this->assertSame('he', session('locale'));
         $this->assertSame('Dana Motors', showroom_name());
@@ -134,6 +143,8 @@ class SetupWizardTest extends TestCase
                     'email' => 'bad',
                     'city' => 'unknown',
                     'address' => '',
+                    'business_type' => 'not-a-type',
+                    'business_number' => '123',
                 ],
             ])
             ->assertRedirect(route('setup.show'))
@@ -148,6 +159,8 @@ class SetupWizardTest extends TestCase
                 'showroom.email',
                 'showroom.city',
                 'showroom.address',
+                'showroom.business_type',
+                'showroom.business_number',
             ]);
 
         $this->assertSame(0, User::count());

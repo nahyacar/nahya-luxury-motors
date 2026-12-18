@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Sale;
 use App\Notifications\Channels\SmsChannel;
+use App\Services\DocumentPdf;
 use App\Services\InvoicePdf;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -66,15 +67,28 @@ class SaleThankYou extends Notification
             $mail->replyTo($replyTo);
         }
 
-        // Attach the invoice as PDF documentation. A PDF failure must never
-        // stop the thank-you email itself from being delivered.
+        // Attach the legal document as PDF documentation (the primary tax
+        // document when available, otherwise the legacy invoice). A PDF
+        // failure must never stop the thank-you email itself from being sent.
         try {
-            $invoices = app(InvoicePdf::class);
-            $mail->attachData(
-                $invoices->render($this->sale),
-                $invoices->filename($this->sale),
-                ['mime' => 'application/pdf'],
-            );
+            $sale = $this->sale->loadMissing(['documents', 'car.brand', 'customer', 'user', 'payments']);
+            $primary = $sale->primaryDocument();
+
+            if ($primary) {
+                $documents = app(DocumentPdf::class);
+                $mail->attachData(
+                    $documents->render($primary),
+                    $documents->filename($primary),
+                    ['mime' => 'application/pdf'],
+                );
+            } else {
+                $invoices = app(InvoicePdf::class);
+                $mail->attachData(
+                    $invoices->render($this->sale),
+                    $invoices->filename($this->sale),
+                    ['mime' => 'application/pdf'],
+                );
+            }
         } catch (Throwable $e) {
             Log::warning('Sale invoice attachment failed', [
                 'sale_id' => $this->sale->id,
